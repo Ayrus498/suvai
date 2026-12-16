@@ -56,7 +56,7 @@ your folder, and every write or command passes through a permission engine you c
 
 More screens and every command: [docs/COMMANDS.md](docs/COMMANDS.md).
 
-*The first screenshot is the start page of the current build (new Suvai bowl logo); the others are from real runs on a demo project (model: `qwen3.5:9b` for the mission, `qwen2.5-coder:7b` for the others). The terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
+*All screenshots are taken from the installed Suvai Agent 0.2.1 on a demo project, with real local models (`qwen3-coder:30b` for the mission and the terminal agent run, `qwen2.5-coder:7b` for the rest). The desktop screens are the app's own interface; the terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
 
 ## Features
 
