@@ -6,11 +6,11 @@ from rich.table import Table
 from rich.text import Text
 
 from ..ui.chooser import Option
-from ..ui.theme import DIM, ERR, OK, PURPLE, WARN
+from ..ui.theme import DIM, ERR, OK, GOLD, WARN
 
 ALIASES = {"code": "code", "coding": "code", "webdev": "code", "agentcode": "agentcode", "agentic": "agentcode", "agent-coding": "agentcode", "agents": "agent", "agent": "agent",
            "chat": "chat", "reasoning": "chat", "vision": "vision", "images": "vision", "documents": "document", "document": "document", "docs": "document"}
-COLOR = {"great": OK, "ok": PURPLE, "slow": WARN, "no": ERR}
+COLOR = {"great": OK, "ok": GOLD, "slow": WARN, "no": ERR}
 
 
 def activity_of(text: str) -> str | None:
@@ -39,18 +39,18 @@ def render(ov: dict, activity: str, limit: int = 12, only_fit: bool = True) -> G
     a = next((x for x in ov["activities"] if x["id"] == activity), ov["activities"][0])
     hw = ov["hardware"]
     gpu = f"{hw['gpu']} · {hw['vram_gb']} GB" if hw.get("gpu") else "no GPU detected (models run from RAM)"
-    parts: list = [Text.assemble(("  ", ""), (a["label"], f"bold {PURPLE}"), (f"  {a['blurb']}", DIM)),
+    parts: list = [Text.assemble(("  ", ""), (a["label"], f"bold {GOLD}"), (f"  {a['blurb']}", DIM)),
                    Text(f"  Your computer: {gpu} · {hw['ram_gb']} GB RAM · context {ov['ctx']:,} tokens", style=DIM)]
     b = a.get("best_here")
     if b:
         pull = f"  ·  ollama pull {b['ollama']['tag']}" if b.get("ollama") and b["ollama"].get("local") else ""
-        parts.append(Text.assemble(("\n  ♨ Best for you: ", f"bold {PURPLE}"), (b["name"], "bold"), (f"  score {b['score']}, rank #{b['rank']} of {a['total']}", DIM), (pull, "bold")))
+        parts.append(Text.assemble(("\n  ♨ Best for you: ", f"bold {GOLD}"), (b["name"], "bold"), (f"  score {b['score']}, rank #{b['rank']} of {a['total']}", DIM), (pull, "bold")))
         q = a.get("best_quality")
         if q:
             parts.append(Text.assemble(("  Highest quality that runs at all: ", DIM), (q["name"], "bold"), (f"  score {q['score']}, rank #{q['rank']}", DIM), ("  (slow: ", DIM), (f"~{q['fit']['tps']:g} tok/s" if q["fit"].get("tps") else "speed unknown", WARN), (")", DIM)))
     else:
         parts.append(Text("\n  No ranked open model for this activity fits this computer.", style=WARN))
-    t = Table(show_header=True, header_style=f"bold {PURPLE}", box=None, padding=(0, 2), expand=False)
+    t = Table(show_header=True, header_style=f"bold {GOLD}", box=None, padding=(0, 2), expand=False)
     for col, kw in (("Rank", {"justify": "right"}), ("Model", {"overflow": "fold", "max_width": 34}), ("Score", {"justify": "right"}), ("Size", {"justify": "right"}), ("On your computer", {}), ("Ollama", {"overflow": "fold"})):
         t.add_column(col, **kw)
     shown = [m for m in a["models"] if not only_fit or (m.get("fit") and m["fit"]["where"] != "no")][:limit]

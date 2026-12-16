@@ -34,7 +34,7 @@ from .ui.cards import THEME, output_card, preview_text, user_card, clean_output
 from .ui.render import Renderer, permission_panel
 from .ui.chooser import Option, ask_text, choose, confirm
 from .ui.screen import FullUI
-from .ui.theme import DIM, ERR, OK, PURPLE, WARN
+from .ui.theme import DIM, ERR, OK, GOLD, WARN
 
 PERM_OPTIONS = [
     ("read_only", "Read only", "Suvai Agent can read files but cannot change anything or run commands"),
@@ -247,7 +247,7 @@ class Cli:
         self.session = None
         self.cwd = path
         if announce:
-            self.c.print(Text.assemble(("  ✓ ", OK), "project is now ", (short_path(path, 70), f"bold {PURPLE}")))
+            self.c.print(Text.assemble(("  ✓ ", OK), "project is now ", (short_path(path, 70), f"bold {GOLD}")))
 
     async def ensure_session(self) -> dict:
         if self.session is None:
@@ -259,21 +259,21 @@ class Cli:
         if self.session:
             self.session = await self.api.patch(f"/api/sessions/{self.session['id']}", {"model": name})
         await self.api.put("/api/settings", {"default_model": name})
-        self.c.print(Text.assemble(("  ✓ ", OK), "model: ", (name, f"bold {PURPLE}")))
+        self.c.print(Text.assemble(("  ✓ ", OK), "model: ", (name, f"bold {GOLD}")))
 
     async def set_ctx(self, n: int):
         self.ctx = n
         if self.session:
             self.session = await self.api.patch(f"/api/sessions/{self.session['id']}", {"num_ctx": n})
         await self.api.put("/api/settings", {"default_num_ctx": n})
-        self.c.print(Text.assemble(("  ✓ ", OK), "context window: ", (f"{n:,} tokens", f"bold {PURPLE}")))
+        self.c.print(Text.assemble(("  ✓ ", OK), "context window: ", (f"{n:,} tokens", f"bold {GOLD}")))
 
     async def set_perm(self, mode: str, announce: bool = True):
         await self.api.put(f"/api/projects/{self.project['id']}/permissions", {"mode": mode})
         self.perm = mode
         if announce:
             label = next(l for m, l, _ in PERM_OPTIONS if m == mode)
-            self.c.print(Text.assemble(("  ✓ ", OK), "permissions: ", (label, f"bold {PURPLE}")))
+            self.c.print(Text.assemble(("  ✓ ", OK), "permissions: ", (label, f"bold {GOLD}")))
 
     # ------------------------------------------------------------------ dialogs
     # Selection lists and text prompts are drawn inside the full-screen layout, above the (disabled) input box.
@@ -297,12 +297,12 @@ class Cli:
         ok = self.engine_ok
         label = next((l for k, l, _ in PERM_OPTIONS if k == self.perm), self.perm)
         name = "Ollama"
-        frags = [("fg:ansibrightblack", "  "), ("fg:#a78bfa bold", "♨ "), ("fg:ansibrightblack", f"{name} · "), ("", f"{m}"),
+        frags = [("fg:ansibrightblack", "  "), ("fg:#F5A524 bold", "♨ "), ("fg:ansibrightblack", f"{name} · "), ("", f"{m}"),
                  ("fg:ansibrightblack", f" · ctx {fmt_ctx(self.ctx)} · "), ("", label), ("fg:ansibrightblack", f" · {short_path(self.project['path'] if self.project else self.cwd, 40)} · "),
                  ("fg:ansigreen" if ok else "fg:ansired", f"● {name}" if ok else f"● {name} offline")]
         if self.working:
             frame = SPINNER[int(time.time() * 10) % len(SPINNER)]
-            frags = [("fg:#a78bfa bold", f"  {frame} {self.r.label}"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
+            frags = [("fg:#F5A524 bold", f"  {frame} {self.r.label}"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
         return FormattedText(frags)
 
     # ------------------------------------------------------------------ commands
@@ -317,7 +317,7 @@ class Cli:
 
     async def cmd_help(self, arg):
         t = Table.grid(padding=(0, 3))
-        t.add_column(style=f"bold {PURPLE}", no_wrap=True)
+        t.add_column(style=f"bold {GOLD}", no_wrap=True)
         t.add_column(style=DIM)
         for n, (al, d) in COMMANDS.items():
             t.add_row("/" + n, d + (f"  (also {', '.join('/' + a for a in al)})" if al else ""))
@@ -672,7 +672,7 @@ class Cli:
         for m in msgs[-6:]:
             who = "you" if m.get("role") == "user" else "suvai" if m.get("role") == "assistant" else None
             if who and m.get("content"):
-                self.c.print(Text.assemble((f"  {who}: ", f"bold {PURPLE}" if who == "suvai" else "bold"), (clip(m["content"], 160), DIM)))
+                self.c.print(Text.assemble((f"  {who}: ", f"bold {GOLD}" if who == "suvai" else "bold"), (clip(m["content"], 160), DIM)))
         self.c.print(Text(f"  ✓ resumed '{clip(self.session['title'], 50)}'", style=OK))
 
     async def cmd_changes(self, arg):
@@ -756,7 +756,7 @@ class Cli:
             return
         if self.model == "auto":
             plan = await self.api.get("/api/auto/plan")
-            self.c.print(Text.assemble(("  Auto mode", f"bold {PURPLE}"), f" · {plan.get('chat_models', 0)} chat models available"))
+            self.c.print(Text.assemble(("  Auto mode", f"bold {GOLD}"), f" · {plan.get('chat_models', 0)} chat models available"))
             for role, r in (plan.get("roles") or {}).items():
                 self.c.print(Text.assemble((f"  {role:<6}", DIM), (r["name"] if r else "none", "bold"), (f"  {clip((r or {}).get('why', ''), 90)}" if r else "", DIM)))
             for w in plan.get("warnings", []):
@@ -831,7 +831,7 @@ class Cli:
         m = await self._choose("Download a model  (type to search)", catalog_options(cat["models"], have), searchable=True, page=14)
         if not m:
             return
-        self.c.print(Text.assemble((f"  {m['title']}", f"bold {PURPLE}"), (f" · {m['maker']}", DIM)))
+        self.c.print(Text.assemble((f"  {m['title']}", f"bold {GOLD}"), (f" · {m['maker']}", DIM)))
         self.c.print(Text("  " + clip(m.get("about") or m["description"], 400), style=DIM))
         self.c.print(Text("  Best for: " + m["best_for"], style=DIM))
         for e in (m.get("examples") or [])[:2]:
@@ -848,7 +848,7 @@ class Cli:
             self.c.print(Text(f"  ✗ {e}", style=ERR))
             return
         from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TransferSpeedColumn
-        prog = Progress(TextColumn(f"  [bold {PURPLE}]{tag}[/]"), BarColumn(complete_style=PURPLE), DownloadColumn(), TransferSpeedColumn(),
+        prog = Progress(TextColumn(f"  [bold {GOLD}]{tag}[/]"), BarColumn(complete_style=GOLD), DownloadColumn(), TransferSpeedColumn(),
                         TextColumn("[grey62]{task.fields[detail]}"), console=self.c, transient=True)
         task = prog.add_task("dl", total=None, detail="starting")
         loop = asyncio.get_running_loop()
@@ -963,7 +963,7 @@ class Cli:
         """The agent's questions: each with its choices (and 'Something else' to type), or typed when it has none; Esc skips the rest."""
         qs = (ev.get("detail") or {}).get("questions") or []
         answers: list[str] = []
-        self.c.print(Text.assemble(("  ? ", PURPLE), (f"{ev.get('agent', 'The agent')} asks " + ("a question" if len(qs) == 1 else f"{len(qs)} questions"), "bold")))
+        self.c.print(Text.assemble(("  ? ", GOLD), (f"{ev.get('agent', 'The agent')} asks " + ("a question" if len(qs) == 1 else f"{len(qs)} questions"), "bold")))
         for i, q in enumerate(qs):
             self.c.print(Text(f"  {i + 1}. {q['question']}", style="bold"))
             picked: list[str] = []
@@ -1128,14 +1128,14 @@ class Cli:
         self.show_banner()
         if self.resumed:
             src = {"gui": "the desktop app", "cli": "the terminal"}.get(self.resumed.get("client") or "", None)
-            self.c.print(Text.assemble(("  ↻ ", f"bold {PURPLE}"), "resumed ", (f"'{clip(self.resumed.get('title') or 'your last conversation', 50)}'", "bold"),
+            self.c.print(Text.assemble(("  ↻ ", f"bold {GOLD}"), "resumed ", (f"'{clip(self.resumed.get('title') or 'your last conversation', 50)}'", "bold"),
                                        (f" from {src}" if src else "", DIM), (f" · {self.model or 'no model'}", DIM)))
             if self.session:
                 try:
                     for m in (await self.api.get(f"/api/sessions/{self.session['id']}/messages"))[-4:]:
                         who = "you" if m.get("role") == "user" else "suvai" if m.get("role") == "assistant" else None
                         if who and m.get("content"):
-                            self.c.print(Text.assemble((f"    {who}: ", f"bold {PURPLE}" if who == "suvai" else "bold"), (clip(m["content"], 150), DIM)))
+                            self.c.print(Text.assemble((f"    {who}: ", f"bold {GOLD}" if who == "suvai" else "bold"), (clip(m["content"], 150), DIM)))
                 except ApiError:
                     pass
         if not self.engine_ok:
@@ -1152,7 +1152,7 @@ class Cli:
                 t.cancel()
         await asyncio.gather(work_task, app_task, return_exceptions=True)
         self.ui, self.c = None, real_console
-        self.c.print(Text("  ♨ goodbye", style=f"bold {PURPLE}"))
+        self.c.print(Text("  ♨ goodbye", style=f"bold {GOLD}"))
 
     def echo(self, text: str):
         """What the user sent, as a shaded bubble in the message window."""

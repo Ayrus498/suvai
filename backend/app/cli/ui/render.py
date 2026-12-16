@@ -10,7 +10,7 @@ from rich.text import Text
 
 from .cards import answer_card, clean_output, output_card, preview_text
 from .fmt import clip
-from .theme import DIM, ERR, OK, PHASE_COOKING, PHASE_PREPARING, PHASE_SERVED, PURPLE, WARN
+from .theme import DIM, ERR, OK, PHASE_COOKING, PHASE_PREPARING, PHASE_SERVED, GOLD, WARN
 
 READ_TOOLS = {"list_files": "listed", "read_file": "read", "search_files": "searched", "git_status": "git status", "git_diff": "git diff"}
 FILE_OPS = {"create": ("✚", OK, "created"), "edit": ("✎", WARN, "edited"), "delete": ("✖", ERR, "deleted")}
@@ -55,12 +55,12 @@ class Renderer:
         """First sign of real work in this run: print the "Cooking…" phase once."""
         if not self.cooking:
             self.cooking = True
-            self._row(("  ♨ ", PURPLE), (PHASE_COOKING, f"bold {PURPLE}"))
+            self._row(("  ♨ ", GOLD), (PHASE_COOKING, f"bold {GOLD}"))
 
     # ------------------------------------------------------------------ spinner (print mode)
     def wait(self):
         if self.ui is None and self.status is None and self.c.is_terminal:
-            self.status = self.c.status(Text(self.label, style=PURPLE), spinner="dots", spinner_style=PURPLE)
+            self.status = self.c.status(Text(self.label, style=GOLD), spinner="dots", spinner_style=GOLD)
             self.status.start()
 
     def quiet(self):
@@ -101,12 +101,12 @@ class Renderer:
 
     def on_run_start(self, ev):
         self.edited, self.usage, self.cooking = [], None, False
-        self._row(("  ♨ ", PURPLE), (PHASE_PREPARING, f"bold {PURPLE}"))
+        self._row(("  ♨ ", GOLD), (PHASE_PREPARING, f"bold {GOLD}"))
         self.wait()
 
     def on_model_selected(self, ev):
         why = f" · {clip(ev['reason'], 100)}" if ev.get("reason") else ""
-        self._row(("  ↪ ", PURPLE), (f"{ev.get('model')}", "bold"), (f" ({ev.get('role')}){why}", DIM))
+        self._row(("  ↪ ", GOLD), (f"{ev.get('model')}", "bold"), (f" ({ev.get('role')}){why}", DIM))
 
     def on_model_loading(self, ev):
         self.wait()
@@ -150,7 +150,7 @@ class Renderer:
         elif name in READ_TOOLS:
             n = len(out.splitlines()) if out else 0
             detail = {"list_files": f"{n} entries", "read_file": f"{n} lines", "search_files": f"{n} matches"}.get(name, clip(out.splitlines()[0], 80) if out else "clean")
-            self._row(("  ◦ ", PURPLE), (READ_TOOLS[name], "bold"), (f"  {tool_summary(name, call['args'])}", ""), (f"  · {detail}", DIM))
+            self._row(("  ◦ ", GOLD), (READ_TOOLS[name], "bold"), (f"  {tool_summary(name, call['args'])}", ""), (f"  · {detail}", DIM))
         elif not ok:
             self._row(("  ✗ ", ERR), (name, "bold"), (f"  {tool_summary(name, call['args'])}", ""), (f"  {clip(out.splitlines()[0], 120) if out else 'failed'}", ERR))
         # successful file operations are reported by the file_change event right before this
@@ -197,34 +197,34 @@ class Renderer:
 
     def on_compaction(self, ev):
         self._flush_answer()
-        self._row(("  Σ ", PURPLE), ("summarised", "bold"), (f"  the first {ev.get('covers')} messages (about {ev.get('tokens_before', 0):,} → {ev.get('tokens_after', 0):,} tokens); /summary shows it", DIM))
+        self._row(("  Σ ", GOLD), ("summarised", "bold"), (f"  the first {ev.get('covers')} messages (about {ev.get('tokens_before', 0):,} → {ev.get('tokens_after', 0):,} tokens); /summary shows it", DIM))
 
     def on_memory_saved(self, ev):
         where = {"user": "your profile", "notes": "Suvai Agent's notes"}.get(ev.get("target"), "project memory")
         what = {"patch": "updated ", "remove": "removed from "}.get(ev.get("action"), "" if ev.get("added") else "already in ")
         if ev.get("learned"):
             return
-        self._row(("  ✎ ", PURPLE), (what + where, "bold"), (f"  {ev.get('note', '')}", DIM))
+        self._row(("  ✎ ", GOLD), (what + where, "bold"), (f"  {ev.get('note', '')}", DIM))
 
     def on_skills_used(self, ev):
-        self._row(("  ✦ ", PURPLE), ("skills ", "bold"), ("; ".join(f"{s['name']} ({', '.join(s['why'][:2])})" for s in ev.get("skills", [])), DIM))
+        self._row(("  ✦ ", GOLD), ("skills ", "bold"), ("; ".join(f"{s['name']} ({', '.join(s['why'][:2])})" for s in ev.get("skills", [])), DIM))
 
     def on_skill_saved(self, ev):
         if ev.get("learned"):
             return                                                       # (announced by the "Learned: ..." notice)
-        self._row(("  ✦ ", PURPLE), ("improved the skill " if ev.get("patched") else "saved the skill ", "bold"), (ev.get("name", ""), ""), (f" ({ev.get('scope')})", DIM))
+        self._row(("  ✦ ", GOLD), ("improved the skill " if ev.get("patched") else "saved the skill ", "bold"), (ev.get("name", ""), ""), (f" ({ev.get('scope')})", DIM))
 
     def on_todo_updated(self, ev):
         mark = {"pending": "☐", "in_progress": "▶", "completed": "☑", "cancelled": "✗"}
         todos = ev.get("todos", [])
         done = sum(t["status"] in ("completed", "cancelled") for t in todos)
-        self._row(("  ☰ ", PURPLE), (f"plan {done}/{len(todos)}", "bold"))
+        self._row(("  ☰ ", GOLD), (f"plan {done}/{len(todos)}", "bold"))
         for t in todos:
             self._row(("     ", ""), (f"{mark.get(t['status'], '☐')} {'  ' if t.get('parent') else ''}{t['content']}", "" if t["status"] != "completed" else DIM))
 
     def on_subagent(self, ev):
         if ev.get("status") == "started":
-            self._row(("  ⇉ ", PURPLE), (f"subagent {ev.get('index')} ", "bold"), (f"({ev.get('role')}) {ev.get('goal', '')[:100]}", DIM))
+            self._row(("  ⇉ ", GOLD), (f"subagent {ev.get('index')} ", "bold"), (f"({ev.get('role')}) {ev.get('goal', '')[:100]}", DIM))
         else:
             self._row(("  ⇇ ", OK if ev.get("status") == "completed" else ERR), (f"subagent {ev.get('index')} {ev.get('status')} ", "bold"), (" ".join(str(ev.get("summary", "")).split())[:160], DIM))
 
@@ -244,13 +244,13 @@ class Renderer:
         body.append(f"{ev.get('objective') or ev.get('title') or ''}\n", style="bold")
         for c in crit:
             body.append(f"  ☐ {clip(c.get('text', c) if isinstance(c, dict) else c, 110)}\n", style=DIM)
-        self.c.print(Panel(body, title=Text(f" Mission · {ev.get('name', '')} ", style=f"bold {PURPLE}"), title_align="left", border_style=PURPLE, padding=(0, 1)))
+        self.c.print(Panel(body, title=Text(f" Mission · {ev.get('name', '')} ", style=f"bold {GOLD}"), title_align="left", border_style=GOLD, padding=(0, 1)))
         self.wait()
 
     def on_mission_round(self, ev):
         self._cook()
         self.mission_round = ev.get("round", 0)
-        self._row((f"▶ Round {ev.get('round')}", f"bold {PURPLE}"))
+        self._row((f"▶ Round {ev.get('round')}", f"bold {GOLD}"))
         self.wait()
 
     def on_mission_verifying(self, ev):

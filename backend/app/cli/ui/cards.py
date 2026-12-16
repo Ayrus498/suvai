@@ -14,16 +14,16 @@ from rich.text import Text
 from rich.theme import Theme
 
 from .fmt import clip, short_path
-from .theme import DIM, ERR, OK, PURPLE, PURPLE_DEEP, WARN
+from .theme import DIM, ERR, OK, GOLD, GOLD_DEEP, WARN
 
 CODE_THEME = "monokai"
 MAX_OUTPUT_LINES = 40
 USER_BG = "on #1c1c21"
 
 THEME = Theme({
-    "markdown.code": "bold #c4b5fd on #27272a", "markdown.link": f"underline {PURPLE}", "markdown.link_url": DIM,
-    "markdown.item.bullet": f"bold {PURPLE}", "markdown.item.number": f"bold {PURPLE}", "markdown.block_quote": "italic grey70",
-    "markdown.hr": PURPLE_DEEP, "markdown.em": "italic", "markdown.strong": "bold",
+    "markdown.code": "bold #FFE3B0 on #27272a", "markdown.link": f"underline {GOLD}", "markdown.link_url": DIM,
+    "markdown.item.bullet": f"bold {GOLD}", "markdown.item.number": f"bold {GOLD}", "markdown.block_quote": "italic grey70",
+    "markdown.hr": GOLD_DEEP, "markdown.em": "italic", "markdown.strong": "bold",
 })
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Z0-9]")
@@ -36,18 +36,18 @@ def clean_output(text: str) -> str:
 
 
 class _Heading(Heading):
-    """# and ## become a purple bar + title; deeper levels a small marker. (rich's default is a boxed, centered title.)"""
+    """# and ## become a gold bar + title; deeper levels a small marker. (rich's default is a boxed, centered title.)"""
 
     def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         text = self.text
         text.justify = "left"
         level = int(self.tag[1:])
         if level <= 2:
-            yield Text.assemble(("▍ ", f"bold {PURPLE}"), (text.plain, "bold #ddd6fe"))
+            yield Text.assemble(("▍ ", f"bold {GOLD}"), (text.plain, "bold #FFE3B0"))
             if level == 1:
-                yield Rule(style=PURPLE_DEEP, characters="─")
+                yield Rule(style=GOLD_DEEP, characters="─")
         else:
-            yield Text.assemble(("▸ ", PURPLE), (text.plain, "bold"))
+            yield Text.assemble(("▸ ", GOLD), (text.plain, "bold"))
 
 
 class _Code(CodeBlock):
@@ -57,7 +57,7 @@ class _Code(CodeBlock):
         code = str(self.text).rstrip("\n")
         lang = self.lexer_name or "text"
         syn = Syntax(code, lang if lang != "text" else "text", theme=self.theme, word_wrap=True, background_color="default", padding=0)
-        yield Panel(syn, title=Text(f" {lang} ", style=f"bold {PURPLE}"), title_align="left", border_style=PURPLE_DEEP, box=box.ROUNDED, padding=(0, 1))
+        yield Panel(syn, title=Text(f" {lang} ", style=f"bold {GOLD}"), title_align="left", border_style=GOLD_DEEP, box=box.ROUNDED, padding=(0, 1))
 
 
 class ZMarkdown(Markdown):
@@ -68,13 +68,13 @@ class ZMarkdown(Markdown):
 
 
 def answer_card(text: str, title: str = "Suvai Agent") -> Panel:
-    return Panel(ZMarkdown(text.strip()), title=Text.assemble(("♨ ", f"bold {PURPLE}"), (title, f"bold {PURPLE}")), title_align="left",
-                 border_style=PURPLE_DEEP, box=box.ROUNDED, padding=(0, 1))
+    return Panel(ZMarkdown(text.strip()), title=Text.assemble(("♨ ", f"bold {GOLD}"), (title, f"bold {GOLD}")), title_align="left",
+                 border_style=GOLD_DEEP, box=box.ROUNDED, padding=(0, 1))
 
 
 def user_card(text: str) -> Padding:
     lines = text.splitlines() or [""]
-    t = Text.assemble(("❯ ", f"bold {PURPLE}"), (lines[0], "bold"))
+    t = Text.assemble(("❯ ", f"bold {GOLD}"), (lines[0], "bold"))
     for extra in lines[1:]:
         t.append("\n  " + extra, style="bold")
     return Padding(t, (0, 1), style=USER_BG, expand=True)
@@ -104,7 +104,7 @@ def output_card(cmd: str, output: str, *, exit_code: int | None, duration: float
         parts.append(Text(f"… {hidden} more line{'s' if hidden != 1 else ''} · /copy copies everything", style=DIM))
     state = f"exit {exit_code}" if status in ("done", "completed", "ok") and exit_code is not None else status
     sub = Text.assemble(("●", colour), (f" {state}", colour), (f" · {duration:.1f}s" if duration else "", DIM), (f" · {short_path(cwd, 40)}" if cwd else "", DIM))
-    return Panel(Group(*parts), title=Text.assemble(("$ ", f"bold {PURPLE}"), (clip(cmd, 110), "bold")), title_align="left", subtitle=sub, subtitle_align="right",
+    return Panel(Group(*parts), title=Text.assemble(("$ ", f"bold {GOLD}"), (clip(cmd, 110), "bold")), title_align="left", subtitle=sub, subtitle_align="right",
                  border_style=colour, box=box.ROUNDED, padding=(0, 1))
 
 

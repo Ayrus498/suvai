@@ -32,7 +32,7 @@ from rich.console import Console, ConsoleDimensions
 from .chooser import STYLE as CHOOSER_STYLE
 from .chooser import Option, _State, render as render_choices
 from .cards import THEME
-from .theme import PURPLE, PURPLE_DEEP
+from .theme import GOLD, GOLD_DEEP
 
 MAX_LOG_LINES = 20000
 WHEEL_STEP = 3
@@ -47,10 +47,10 @@ PLACEHOLDERS = [
 ]
 
 BOX_STYLE = Style.from_dict({
-    "box": PURPLE, "prompt": f"bold {PURPLE}", "placeholder": "ansibrightblack italic", "hint": "ansibrightblack",
-    "completion-menu": "bg:#1f1f23", "completion-menu.completion": "bg:#1f1f23 fg:default", "completion-menu.completion.current": f"bg:{PURPLE_DEEP} fg:#ffffff",
-    "completion-menu.meta.completion": "bg:#1f1f23 fg:ansibrightblack", "completion-menu.meta.completion.current": f"bg:{PURPLE_DEEP} fg:#e5e7eb",
-    "scrollbar.background": "bg:#1f1f23", "scrollbar.button": f"bg:{PURPLE_DEEP}", "dialog": "", "dialog.rule": PURPLE_DEEP,
+    "box": GOLD, "prompt": f"bold {GOLD}", "placeholder": "ansibrightblack italic", "hint": "ansibrightblack",
+    "completion-menu": "bg:#1f1f23", "completion-menu.completion": "bg:#1f1f23 fg:default", "completion-menu.completion.current": f"bg:{GOLD_DEEP} fg:#ffffff",
+    "completion-menu.meta.completion": "bg:#1f1f23 fg:ansibrightblack", "completion-menu.meta.completion.current": f"bg:{GOLD_DEEP} fg:#e5e7eb",
+    "scrollbar.background": "bg:#1f1f23", "scrollbar.button": f"bg:{GOLD_DEEP}", "dialog": "", "dialog.rule": GOLD_DEEP,
 })
 
 

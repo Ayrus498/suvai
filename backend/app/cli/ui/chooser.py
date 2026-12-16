@@ -12,10 +12,10 @@ from prompt_toolkit.keys import Keys
 from prompt_toolkit.layout import FormattedTextControl, HSplit, Layout, Window
 from prompt_toolkit.styles import Style
 
-from .theme import PURPLE
+from .theme import GOLD
 
 STYLE = Style.from_dict({
-    "title": f"bold {PURPLE}", "pointer": f"bold {PURPLE}", "sel": f"bold {PURPLE}", "dim": "ansibrightblack",
+    "title": f"bold {GOLD}", "pointer": f"bold {GOLD}", "sel": f"bold {GOLD}", "dim": "ansibrightblack",
     "cur": "ansigreen", "off": "ansibrightblack italic", "hint": "ansibrightblack", "q": "bold",
 })
 

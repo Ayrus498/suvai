@@ -5,11 +5,11 @@ from rich.console import Group
 from rich.text import Text
 
 from ..ui.fmt import fmt_bytes
-from ..ui.theme import DIM, ERR, OK, PURPLE, WARN
+from ..ui.theme import DIM, ERR, OK, GOLD, WARN
 
 
 def plan_view(plan: dict) -> Group:
-    parts: list = [Text.assemble(("  Reset Suvai Agent  ", f"bold {PURPLE}"), ("this cannot be undone", f"bold {ERR}"))]
+    parts: list = [Text.assemble(("  Reset Suvai Agent  ", f"bold {GOLD}"), ("this cannot be undone", f"bold {ERR}"))]
     for it in plan["items"]:
         mark = ("✓", OK) if it["default"] else ("·", DIM)
         parts.append(Text.assemble(("  ", ""), (mark[0] + " ", mark[1]), (it["label"], "bold"), (f"  {it['summary']}" + (f" · {fmt_bytes(it['bytes'])}" if it["bytes"] else ""), DIM)))

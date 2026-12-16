@@ -9,7 +9,7 @@ from rich.text import Text
 
 from .fmt import fmt_bytes, fmt_ctx, short_path
 from .pixels import logo_size, logo_text
-from .theme import MARK, DIM, PURPLE, PURPLE_DEEP
+from .theme import MARK, DIM, GOLD, GOLD_DEEP
 
 MODE_LABEL = {"read_only": "Read only", "approval": "Approval (ask first)", "trusted": "Trusted workspace", "custom": "Custom"}
 
@@ -24,7 +24,7 @@ def _kv(rows: list[tuple[str, str | Text]]) -> Table:
 
 
 def _heading(s: str) -> Text:
-    return Text(s.upper(), style=f"bold {PURPLE}")
+    return Text(s.upper(), style=f"bold {GOLD}")
 
 
 def session_rows(st: dict) -> list[tuple[str, str | Text]]:
@@ -61,8 +61,8 @@ def info_panel(st: dict, about: dict | None) -> Group:
 def banner(st: dict, about: dict | None, width: int, color: bool = True) -> RenderableType:
     """Side-by-side when the terminal is wide enough, stacked otherwise."""
     version = (about or {}).get("version") or st.get("version") or ""
-    mark = logo_text() if color else Text("\n".join(MARK), style=f"bold {PURPLE}")
-    left = Group(mark, Text(""), Text("Suvai Agent", style=f"bold {PURPLE}"), Text("local coding agent", style=DIM),
+    mark = logo_text() if color else Text("\n".join(MARK), style=f"bold {GOLD}")
+    left = Group(mark, Text(""), Text("Suvai Agent", style=f"bold {GOLD}"), Text("local coding agent", style=DIM),
                  Text("powered by Ollama", style=DIM))
     right = info_panel(st, about)
     if width >= 96:
@@ -70,13 +70,13 @@ def banner(st: dict, about: dict | None, width: int, color: bool = True) -> Rend
         grid.add_column(width=max(24, logo_size()[0] + 2), justify="center", vertical="middle")
         grid.add_column(width=1)
         grid.add_column(ratio=1)
-        divider = Text("\n".join("│" for _ in range(logo_size()[1] + 5)), style=PURPLE_DEEP)
+        divider = Text("\n".join("│" for _ in range(logo_size()[1] + 5)), style=GOLD_DEEP)
         grid.add_row(left, divider, right)
         body: RenderableType = grid
     else:
         body = Group(Text.assemble(mark), Text(""), right)
-    return Panel(body, title=Text(f" Suvai Agent {('v' + version) if version else ''} ", style=f"bold {PURPLE}"), title_align="left",
-                 border_style=PURPLE_DEEP, box=box.ROUNDED, padding=(1, 2))
+    return Panel(body, title=Text(f" Suvai Agent {('v' + version) if version else ''} ", style=f"bold {GOLD}"), title_align="left",
+                 border_style=GOLD_DEEP, box=box.ROUNDED, padding=(1, 2))
 
 
 TIPS = [
@@ -88,7 +88,7 @@ TIPS = [
 def tips() -> Text:
     t = Text("  ")
     for i, (c, d) in enumerate(TIPS):
-        t.append(c, style=f"bold {PURPLE}")
+        t.append(c, style=f"bold {GOLD}")
         t.append(f" {d}", style=DIM)
         t.append("   " if i < len(TIPS) - 1 else "")
     t.append("\n  Enter sends · Alt+Enter new line · PageUp/PageDown scroll · Ctrl+C stops a run · Ctrl+D exits", style=DIM)

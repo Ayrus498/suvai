@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Target, FilePlus, FileEdit, FileSearch, FolderOpen, GitBranch, ArrowDown, Loader2, Search, Terminal, Trash2, X, Zap } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Target, FilePlus, FileEdit, FileSearch, FolderOpen, GitBranch, ArrowDown, Loader2, Search, Terminal, Trash2, X, Wrench } from "lucide-react";
 import type { TimelineItem } from "../../services/types";
 import { cn } from "../../lib/utils";
 import { LocalCard } from "../commands/LocalCard";
@@ -11,6 +11,7 @@ import { MissionCard } from "./MissionCard";
 import { CodeBox } from "../../components/ui/copy";
 import { useStickScroll } from "../../hooks/useStickScroll";
 import { Linkify } from "../tools/browser/Linkify";
+import { Logo } from "../../components/Logo";
 
 const ICONS: Record<string, typeof Terminal> = {
   list_files: FolderOpen, read_file: FileSearch, search_files: Search, create_file: FilePlus, edit_file: FileEdit,
@@ -19,7 +20,7 @@ const ICONS: Record<string, typeof Terminal> = {
 
 const ToolCard = memo(function ToolCard({ item }: { item: Extract<TimelineItem, { kind: "tool" }> }) {
   const [open, setOpen] = useState(false);
-  const Icon = ICONS[item.name] ?? Zap;
+  const Icon = ICONS[item.name] ?? Wrench;
   const target = String(item.args.path ?? item.args.command ?? item.args.pattern ?? "");
   const pending = item.result === undefined;
   return (
@@ -89,7 +90,7 @@ function WorkingIndicator() {
   const waiting = pending.length > 0;
   return (
     <div className="flex items-center gap-2 py-1 text-sm text-muted" role="status" aria-live="polite" data-testid="working-indicator">
-      <Zap size={16} className={cn("text-accent", waiting ? "" : "animate-pulse")} />
+      <Logo size={20} className={waiting ? "" : "animate-pulse"} />
       <span>{waiting ? "Waiting for your approval" : reviewing ? "Reviewing the mission" : "Cooking something up"}<Dots /></span>
     </div>
   );
@@ -103,7 +104,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   useLayoutEffect(() => { if (items[items.length - 1]?.kind === "user") jump(); }, [items, jump]);     // you just sent something: go down
   if (!items.length) return (
     <div className="grid h-full place-items-center text-center text-muted">
-      <div><Zap className="mx-auto mb-2 text-accent" size={28} /><div className="text-foreground">What should we build?</div>
+      <div><Logo size={44} className="mx-auto mb-2" /><div className="text-foreground">What should we build?</div>
         <div className="mt-1 text-xs">Suvai Agent reads, edits and runs code in your project — with your approval.</div></div>
     </div>
   );
@@ -117,7 +118,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
             <Markdown text={it.text} streaming={!!it.streaming} /></div>);
         if (it.kind === "route") return (
           <div key={i} className="flex items-start gap-1.5 text-[11px] text-muted" title={it.reason} data-testid="route-note">
-            <Zap size={12} className="mt-0.5 shrink-0 text-accent" />
+            <Logo size={14} className="mt-0.5 shrink-0" />
             <span>Auto picked <span className="font-mono text-foreground">{it.model}</span> for {it.role === "think" ? "reasoning" : it.role === "code" ? "coding" : "this follow-up"}
               {it.previous && it.previous !== it.model ? <> (switching from <span className="font-mono">{it.previous}</span>; loading may take a few seconds)</> : null}
               {!it.tools ? " · no tools this turn (reasoning-only model)" : ""}</span></div>);

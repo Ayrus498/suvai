@@ -1,6 +1,6 @@
 """Colours and the steaming-bowl mark used by the terminal UI."""
-PURPLE = "#a78bfa"       # brand
-PURPLE_DEEP = "#7c3aed"
+GOLD = "#F5A524"         # brand: saffron gold, as on the website
+GOLD_DEEP = "#B45309"
 DIM = "grey62"
 OK = "green3"
 WARN = "orange3"
