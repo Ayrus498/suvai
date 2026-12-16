@@ -105,7 +105,7 @@ STAGES: tuple[Stage, ...] = (
           "Write the test plan from the planned test cases (TC-n of the detailed design, same IDs), and write the automated tests as real files in tests/ that cover every functional requirement; name each test or cite its TC-n in a comment. Run them and fix mistakes in the tests; "
           "if you find a defect in src/, note it in the test plan under 'Defects' rather than hiding it. The tests MUST be runnable with one command from the project root: for Node add a package.json with a \"test\" script and the test runner (mocha, jest or vitest) in devDependencies and run `npm install`; for Python make `python -m pytest` work. Run that command yourself, fix what is broken, and write it in the test plan under 'How to run' as the line: Run: `<command>`.", TEST_PLAN, "tests"),
     Stage(7, "verification", "Verification", "verifier", "review", "07-test-results.md", ("01-srs.md", "06-test-plan.md"), READ_TOOLS,
-          "Zeus-Agent runs the project's real test runner itself and records the result in 07-test-results.md; this stage needs no model.", ""),
+          "Suvai Agent runs the project's real test runner itself and records the result in 07-test-results.md; this stage needs no model.", ""),
 )
 DEPLOY_TEMPLATE = """# Deployment
 
@@ -155,14 +155,14 @@ def suggest_from_stage(change: str) -> int:
     return 1
 
 
-# What each phase is about, in the words the skills' triggers and tags use: added to the request when Zeus-Agent chooses the skills for a phase, so a design phase and a testing phase of the
+# What each phase is about, in the words the skills' triggers and tags use: added to the request when Suvai Agent chooses the skills for a phase, so a design phase and a testing phase of the
 # same project get different skills (a change request adds its own words, a repair round the words of fixing).
 STAGE_FOCUS = {9: "debug fix error failing test bug broken crash",
                1: "requirements", 2: "system design", 3: "architecture design", 4: "detailed design", 5: "implement build code source code document comments doxygen", 6: "write tests unit test pytest", 7: "fix failing test error debug",
                8: "deploy deployment docker release"}
 CHANGE_FOCUS = "change request update refactor fix"
 
-PERSONA = ("\n\nYou are the {agent} in a staged development process run by Zeus-Agent's Orchestrator. You do ONE stage. Write your document with create_file at the exact path given, using the template headings; "
+PERSONA = ("\n\nYou are the {agent} in a staged development process run by Suvai Agent's Orchestrator. You do ONE stage. Write your document with create_file at the exact path given, using the template headings; "
            "when the document already exists, rewrite it COMPLETELY with create_file and overwrite true (keep everything that does not change; do not guess snippets for edit_file). Be concrete and short; no filler. "
            "Use RELATIVE paths. Finish with one sentence saying what you wrote.")
 
@@ -223,17 +223,17 @@ def build_prompt(st: Stage, request: str, docs: dict[str, str], previous: str = 
     return "\n\n".join(parts)
 
 
-DEBUG_PERSONA = ("\n\nYou are the debugger of a staged development process run by Zeus-Agent's Orchestrator. The user reports an error or a concern about the project they are building. "
+DEBUG_PERSONA = ("\n\nYou are the debugger of a staged development process run by Suvai Agent's Orchestrator. The user reports an error or a concern about the project they are building. "
                  "Work like this: (1) read the report and the context given; (2) find the cause: read the files involved, run the failing command or the tests with run_command to see the real error "
                  "(never guess from the message alone); (3) make the smallest change that fixes the cause, with edit_file for existing files (RELATIVE paths); (4) run it again to confirm; "
                  "(5) if the cause is a gap in the design (for example the server does not serve the front end), fix the code and say which document is now out of date. "
                  "If the report is a question or a concern and not an error, investigate and answer it; change code only when it is needed. End with a short report: the cause, what you changed (file names), "
                  "how you checked it, and anything the user should do or decide. If you could not fix it, say what you found and what you would try next. "
-                 "Never answer with steps for the user to run: you run the command yourself (create the virtual environment and install the requirements when the project needs them), and Zeus-Agent will start the project once more after you finish to confirm it comes up.")
+                 "Never answer with steps for the user to run: you run the command yourself (create the virtual environment and install the requirements when the project needs them), and Suvai Agent will start the project once more after you finish to confirm it comes up.")
 
 
 def debug_prompt(report: str, context: dict[str, str], history: list[dict]) -> str:
-    """The task for a debug run: the user's report first, then what Zeus-Agent already knows (the request, the last test results, the launch and run logs) and what earlier reports found."""
+    """The task for a debug run: the user's report first, then what Suvai Agent already knows (the request, the last test results, the launch and run logs) and what earlier reports found."""
     parts = ["DEBUG REQUEST from the user (an error, a log, or a concern about the project):\n" + report.strip()[:8000]]
     if context.get("request"):
         parts.append("The project the user asked for:\n" + context["request"][:2000])

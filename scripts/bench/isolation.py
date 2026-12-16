@@ -1,4 +1,4 @@
-"""AC3: a run must not write to the owner's real ~/.zeus, data folder or any project outside its temporary folder. Take a listing of those places before and after and compare them."""
+"""AC3: a run must not write to the owner's real ~/.suvai, data folder or any project outside its temporary folder. Take a listing of those places before and after and compare them."""
 from __future__ import annotations
 
 import os
@@ -30,6 +30,6 @@ def changes(before: dict, after: dict) -> list[str]:
 
 
 def owner_places() -> list[Path]:
-    """The places a benchmark must never touch: the owner's ~/.zeus and Zeus-Agent's data folder (database, workspace)."""
-    home = Path(os.environ.get("ZEUS_BENCH_REAL_HOME", Path.home()))
-    return [home / ".zeus", home / ".local" / "share" / "zeus"]
+    """The places a benchmark must never touch: the owner's ~/.suvai and Suvai Agent's data folder (database, workspace)."""
+    home = Path(os.environ.get("SUVAI_BENCH_REAL_HOME", Path.home()))
+    return [home / ".suvai", home / ".local" / "share" / "suvai"]

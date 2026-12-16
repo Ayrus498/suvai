@@ -1,7 +1,7 @@
 ---
 title: "Testing"
 aliases: ["TESTING"]
-tags: [zeus, zeus/process]
+tags: [suvai, suvai/process]
 updated: 2026-12-04
 ---
 
@@ -15,7 +15,7 @@ document to decide whether gates G3 to G5 in [Agent orchestration](ORCHESTRATION
 1. **A test is evidence only if it can fail.** New behaviour comes with a test that fails without the change; a fix comes with a test that reproduces the defect first.
 2. **Reproduce against the previous build.** A claim that a user-visible defect is fixed includes the same check run on the build before the fix, showing the defect.
 3. **Real beats mocked for behaviour that depends on models, terminals or browsers.** Unit tests cover logic; real-model, pseudo-terminal and browser runs cover behaviour.
-4. **Isolate.** Tests use throw-away `ZEUS_HOME` and `ZEUS_DATA_DIR` and never touch the owner's data. The pytest suite does this automatically (`backend/tests/conftest.py`).
+4. **Isolate.** Tests use throw-away `SUVAI_HOME` and `SUVAI_DATA_DIR` and never touch the owner's data. The pytest suite does this automatically (`backend/tests/conftest.py`).
 5. **Own your processes.** Start servers with recorded pids and stop exactly those.
 6. **Report what was not verified.**
 
@@ -52,7 +52,7 @@ flowchart BT
 Backend tests live in `backend/tests/<package>/`, mirroring `backend/app` (`packaging/` holds the install-script and version tests); shared helpers stay at the top (`conftest.py`, `paths.py`, `fixtures/`). `test_architecture.py` checks the layering rules of [Project structure](../STRUCTURE.md), that every router is mounted and that tests sit in the right folder; `modelconnectors/test_connector_contract.py` checks that the connector keeps the contract.
 
 Backend files: `test_convert` 38, `test_cli` 34, `test_auto_router` 28, `test_mission` 24, `test_permissions` 23, `test_rescue` 20,
-`test_models_library` 20, `test_tools` 18, `test_library` 10, `test_api` 16, `test_agent` 14, `test_zeusdir` 11, `test_modelprefs` 11, `test_model_details` 8,
+`test_models_library` 20, `test_tools` 18, `test_library` 10, `test_api` 16, `test_agent` 14, `test_suvaidir` 11, `test_modelprefs` 11, `test_model_details` 8,
 `test_about` 5, `test_runner` 2. Frontend files: `modelGroups`, `timeline`, `stickScroll`.
 
 The counts change as the code does; snapshot-style totals in tests are updated in the same change that alters the content.
@@ -64,14 +64,14 @@ The counts change as the code does; snapshot-style totals in tests are updated i
 | Permissions and tools | every mode against every action; traversal, absolute path, symlink escape; no overwrite; delete always asks; rejected or unanswered request never runs |
 | Agent loop | native and text tool calls, unparsable-call retry, step limit, denied actions, printed-file rescue, fabricated tool results |
 | Providers and models | status, listing, catalogue grouping, live-detail parsing against a saved fixture, download and delete rules |
-| Persistence | restore after the database is deleted, schema validation of imported sessions, `.zeus/` is not writable by the agent |
+| Persistence | restore after the database is deleted, schema validation of imported sessions, `.suvai/` is not writable by the agent |
 | Terminal app | parsing and aliases, selection lists, event rendering, cards, live preview, scrolling, shell runs (stdout, stderr, cap, timeout, stop), copy, launcher with a project that has its own `app/` folder |
 | Desktop UI logic | timeline reconstruction, model grouping, scroll following (see §6) |
 | Shell | the detach decision for every input combination |
 
 ## 5. Terminal app checks (pseudo-terminal)
 
-Method: start `packaging/zeus-cli --port <free port>` inside a pseudo-terminal, answer the terminal's cursor-position requests with the
+Method: start `packaging/suvai-cli --port <free port>` inside a pseudo-terminal, answer the terminal's cursor-position requests with the
 real cursor row, feed the output to a screen emulator (`pyte`), send keys and assert on the emulated screen. Use real models
 (`qwen2.5-coder:7b` for behaviour, `qwen3:0.6b` for speed) and a throw-away project folder.
 Cases: banner, every slash command and selector, model switch, `/project`, streaming answer, approve and reject, Ctrl+C, `/shell` success and failure,
@@ -89,20 +89,20 @@ Result recorded on 2026-11-22 with `qwen3.5:4b`: previous build, position moved 
 
 **Models window and the Ollama library (FR-03a).** `scripts/manual/models_library_check.py` opens Settings, Models, checks the library group, searches for a model that is only in the public library (`ornith`), opens it, checks the description, the `ollama pull` command and the version table, and presses Download with the request intercepted so nothing is pulled. It needs internet access to ollama.com.
 
-How to run it safely: start a throw-away backend (`ZEUS_HOME=… ZEUS_DATA_DIR=… .venv/bin/python -m app` from `backend/`), start `npm run dev`, add one project through `POST /api/projects`, run the script, then stop those processes by pid.
+How to run it safely: start a throw-away backend (`SUVAI_HOME=… SUVAI_DATA_DIR=… .venv/bin/python -m app` from `backend/`), start `npm run dev`, add one project through `POST /api/projects`, run the script, then stop those processes by pid.
 
 ## 7. Shell and launcher
 
 | Check | How | Expected |
 |---|---|---|
-| Decision logic | `cargo test --lib` | detaches only from a terminal, in a release build, when not already detached and without `--foreground`, `--no-detach` or `ZEUS_FOREGROUND` |
+| Decision logic | `cargo test --lib` | detaches only from a terminal, in a release build, when not already detached and without `--foreground`, `--no-detach` or `SUVAI_FOREGROUND` |
 | Detaches | release binary in a pseudo-terminal, `DISPLAY` pointing at a virtual display (`Xvfb`) | the prompt returns at once with the "started" line and exit status 0 |
 | New session | `ps -o sid,tty` of the app | its own session, no controlling terminal |
 | Survives the terminal | close the pseudo-terminal | the app is still running |
-| Logging | `~/.local/share/zeus/zeus.log` (or `ZEUS_DATA_DIR`) | output of the detached copy is appended there |
-| Foreground | `zeus --foreground` | the process stays attached |
+| Logging | `~/.local/share/suvai/suvai.log` (or `SUVAI_DATA_DIR`) | output of the detached copy is appended there |
+| Foreground | `suvai --foreground` | the process stays attached |
 | No terminal | launch with null stdin, stdout and stderr (as a desktop menu does) | runs in-process, no extra copy |
-| Terminal app dispatch | `zeus --cli --version`, `-cli`, `cli`, `-code` | all print the version and exit |
+| Terminal app dispatch | `suvai --cli --version`, `-cli`, `cli`, `-code` | all print the version and exit |
 
 Recorded on 2026-11-22: all of the above passed (returned in 0.04 s; own session; no terminal; alive after the terminal closed; `--foreground` and the no-terminal launch stayed in-process). The bare release binary has no bundled Python environment, so it logged a backend start-up error; that does not apply to the installed package.
 
@@ -116,7 +116,7 @@ Run when a change affects prompts, tools, parsing or the agent loop.
 
 ### 8.0 The sandbox (FR-21)
 
-`backend/tests/toolchain/test_sandbox.py` runs real commands in the real sandbox (they skip where bubblewrap cannot run) with the project under `~/.cache`, not `/tmp`, so that `..` is a real folder outside the project. `tests/conftest.py` shows the test interpreter to the sandbox read-only (`ZEUS_SANDBOX_RO`) and, where bubblewrap cannot start at all, sets `ZEUS_SANDBOX=off` for the session so the rest of the suite still runs; the e2e harness does the same for its backend. `scripts/bench/sandbox_overhead.py` measures the cost per command.
+`backend/tests/toolchain/test_sandbox.py` runs real commands in the real sandbox (they skip where bubblewrap cannot run) with the project under `~/.cache`, not `/tmp`, so that `..` is a real folder outside the project. `tests/conftest.py` shows the test interpreter to the sandbox read-only (`SUVAI_SANDBOX_RO`) and, where bubblewrap cannot start at all, sets `SUVAI_SANDBOX=off` for the session so the rest of the suite still runs; the e2e harness does the same for its backend. `scripts/bench/sandbox_overhead.py` measures the cost per command.
 
 ### 8.1 The Orchestrator benchmark (FR-19)
 
@@ -124,10 +124,10 @@ Run when a change affects prompts, tools, parsing or the agent loop.
 
 ## 9. Package checks (release only)
 
-* `dpkg-deb -f dist/zeus_<v>_amd64.deb Version Package` shows the version.
-* `dpkg-deb -c` lists `/usr/bin/zeus`, `/usr/bin/zeus-cli`, `/usr/bin/zeus-code` and the desktop entry.
+* `dpkg-deb -f dist/suvai_<v>_amd64.deb Version Package` shows the version.
+* `dpkg-deb -c` lists `/usr/bin/suvai`, `/usr/bin/suvai-cli`, `/usr/bin/suvai-code` and the desktop entry.
 * Extract and grep the shipped code for the new behaviour (for example `fold_all` in `cli/ui/screen.py`, the run-means-run rule in `agents/prompts.py`).
-* The desktop entry shows `Name=Zeus-Agent` and `Exec=zeus`.
+* The desktop entry shows `Name=Suvai Agent` and `Exec=suvai`.
 * Record the SHA-256 in the release notes.
 * Not verified in development: installing with `apt` (needs `sudo`) and launching the window against the installed package.
 
@@ -171,6 +171,6 @@ Not verified: <list>
 |---|---|
 | `--layer gui\|cli` | one side only (CLI resume cases skip without the GUI cases) |
 | `--keep`, `--headed`, `--fail-fast`, `--out DIR` | keep logs, watch the browser, stop at the first failure, report folder (default `e2e-report/`) |
-| `ZEUS_E2E=skip` | bypass the suite and print that it was not run (for machines without a browser) |
+| `SUVAI_E2E=skip` | bypass the suite and print that it was not run (for machines without a browser) |
 
 Reports: `report.md`, `report.json`, `junit.xml`, plus a screenshot, the terminal screen and the backend log for every failure. Exit code 0 passed, 1 a case failed, 2 the suite could not run. `packaging/build-deb.sh` runs it after the backend tests and stops the build on a non-zero exit (reports in `dist/e2e-report/`). The agent definition `.claude/agents/e2e-tester.md` runs it and triages failures. Setup: `pip install -r backend/requirements-dev.txt` and `playwright install chromium` (Playwright is pinned to the version whose Chromium is cached).

@@ -3,7 +3,7 @@ import { MAX_SESSIONS, parseUsageFile, summarize, toDetail, toList } from "../fe
 
 const turn = (o: Record<string, unknown> = {}) => ({ created: 1000, model: "m", ctx: 4096, prompt_tokens: 50, completion_tokens: 5, first_token_ms: 300, total_ms: 1100, load_ms: null, prompt_eval_ms: null, eval_ms: 500, tokens_per_sec: 10, tool_calls: 2, ...o });
 const sess = (o: Record<string, unknown> = {}) => ({ id: 3, title: "T", model: "m", num_ctx: 4096, created: 1, updated: 5, input_tokens: 50, output_tokens: 5, project: "proj", has_folder: true, turns: [turn()], ...o });
-const doc = (o: Record<string, unknown> = {}) => JSON.stringify({ format: "zeus-usage", version: 1, exported: 99, app_version: "0.2.1", scope: "all", sessions: [sess()], ...o });
+const doc = (o: Record<string, unknown> = {}) => JSON.stringify({ format: "suvai-usage", version: 1, exported: 99, app_version: "0.2.1", scope: "all", sessions: [sess()], ...o });
 
 describe("parseUsageFile", () => {
   it("reads an export", () => {
@@ -13,8 +13,8 @@ describe("parseUsageFile", () => {
   });
   it("says why a file is refused", () => {
     expect(parseUsageFile("nope")).toEqual({ ok: false, error: "This is not a JSON file." });
-    expect((parseUsageFile('{"a":1}') as { error: string }).error).toMatch(/not a Zeus-Agent token usage export/);
-    expect((parseUsageFile(doc({ version: 2 })) as { error: string }).error).toMatch(/newer Zeus-Agent/);
+    expect((parseUsageFile('{"a":1}') as { error: string }).error).toMatch(/not a Suvai Agent token usage export/);
+    expect((parseUsageFile(doc({ version: 2 })) as { error: string }).error).toMatch(/newer Suvai Agent/);
     expect((parseUsageFile(doc({ version: 0 })) as { error: string }).error).toMatch(/version/);
     expect((parseUsageFile(doc({ sessions: "x" })) as { error: string }).error).toMatch(/no list of conversations/);
     expect((parseUsageFile(doc({ sessions: [{ id: 1 }] })) as { error: string }).error).toMatch(/Conversation 1 .* damaged/);

@@ -8,7 +8,7 @@ tags: docs, obsidian, markdown, notes
 You write a document of the project (requirements, design, architecture, notes, test plan, deployment) or a note the user wants to read in Obsidian.
 
 ## Procedure
-1. Begin with YAML properties between `---` lines: `title`, `tags` (a list, for example `[zeus, design]`), and `aliases` when the document has another name. Keep them plain `key: value` lines.
+1. Begin with YAML properties between `---` lines: `title`, `tags` (a list, for example `[suvai, design]`), and `aliases` when the document has another name. Keep them plain `key: value` lines.
 2. Link the project's other documents with wikilinks: `[[01-srs]]`, or with a label `[[03-hld|Architecture]]`: the file name without `.md`, no folders unless a pipeline lives in a sub-folder of `docs/` (then `[[name/01-srs]]`). Link to the thing, do not paste it again.
 3. Mark what a reader must not miss with callouts: `> [!note] Assumption`, `> [!warning] Risk`, `> [!tip] Decision`, `> [!question] Open question`, `> [!success]` / `> [!failure]` for results. A callout is a block quote whose first line is `[!type] Title`.
 4. Draw structure instead of describing it: a fenced block with the language `mermaid` (`flowchart LR`, `sequenceDiagram`, `erDiagram`, `classDiagram`). Keep each diagram small enough to read.

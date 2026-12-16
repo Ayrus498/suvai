@@ -90,7 +90,7 @@ def router(ctx) -> APIRouter:
             raise HTTPException(404, "unknown session")
         rt = runtimes.get(sid)
         if rt and rt.running:
-            raise HTTPException(409, "Zeus-Agent is working on this conversation; wait for it to finish or stop it first.")
+            raise HTTPException(409, "Suvai Agent is working on this conversation; wait for it to finish or stop it first.")
         try:
             if b.project_id is not None:
                 pid = proj_or_404(b.project_id)["id"]

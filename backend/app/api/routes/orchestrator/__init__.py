@@ -1,4 +1,4 @@
-"""The Orchestrator's API: a project's staged development pipeline. State and approvals live in <project>/.zeus/orchestrator/state.json, the documents in <project>/docs/. A stage runs as a normal agent
+"""The Orchestrator's API: a project's staged development pipeline. State and approvals live in <project>/.suvai/orchestrator/state.json, the documents in <project>/docs/. A stage runs as a normal agent
 run in the project's "Orchestrator" conversation, so its progress streams over the usual session WebSocket.
 
 One module per concern (the order matters: FastAPI matches routes in the order they are added, and `/api/orchestrator/studio` must come before `/api/orchestrator/{pid}`):

@@ -45,7 +45,7 @@ def _probe(url: str) -> tuple[bool, str]:
 
 
 async def check(root: Path, override: dict | None = None, seconds: float = 20.0, sandbox: sbx.Sandbox | None = None) -> dict:
-    """{"ok": bool | None, "kind", "command", "detail", "output"}; ok is None when there is nothing to run (the project is not a program Zeus-Agent can start)."""
+    """{"ok": bool | None, "kind", "command", "detail", "output"}; ok is None when there is nothing to run (the project is not a program Suvai Agent can start)."""
     plan = launcher.detect(root, override)
     kind, command = plan["kind"], plan.get("command") or ""
     out = {"ok": None, "kind": kind, "command": command, "detail": plan["why"], "output": ""}

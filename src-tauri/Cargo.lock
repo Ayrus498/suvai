@@ -4437,7 +4437,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zeus"
+name = "suvai"
 version = "0.2.1"
 dependencies = [
  "serde",

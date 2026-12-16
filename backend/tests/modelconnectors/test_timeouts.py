@@ -9,13 +9,13 @@ from app.modelconnectors.ollama.provider import OllamaError, OllamaProvider, rea
 
 
 def test_the_wait_is_thirty_minutes_unless_set(monkeypatch):
-    monkeypatch.delenv("ZEUS_MODEL_TIMEOUT", raising=False)
+    monkeypatch.delenv("SUVAI_MODEL_TIMEOUT", raising=False)
     assert read_timeout() == 1800.0
-    monkeypatch.setenv("ZEUS_MODEL_TIMEOUT", "3600")
+    monkeypatch.setenv("SUVAI_MODEL_TIMEOUT", "3600")
     assert read_timeout() == 3600.0
-    monkeypatch.setenv("ZEUS_MODEL_TIMEOUT", "5")
+    monkeypatch.setenv("SUVAI_MODEL_TIMEOUT", "5")
     assert read_timeout() == 30.0                       # never so short that a model that is only loading fails
-    monkeypatch.setenv("ZEUS_MODEL_TIMEOUT", "soon")
+    monkeypatch.setenv("SUVAI_MODEL_TIMEOUT", "soon")
     assert read_timeout() == 1800.0
 
 
@@ -44,7 +44,7 @@ async def test_a_model_that_does_not_answer_in_time_gets_an_explaining_error(slo
         async for _ in OllamaProvider(slow_server).chat_stream("m", [{"role": "user", "content": "hi"}], None, 2048):
             pass
     msg = str(e.value)
-    assert "did not answer within" in msg and "ReadTimeout" in msg and "ZEUS_MODEL_TIMEOUT" in msg and "smaller model" in msg
+    assert "did not answer within" in msg and "ReadTimeout" in msg and "SUVAI_MODEL_TIMEOUT" in msg and "smaller model" in msg
 
 
 async def test_an_unreachable_ollama_says_so():

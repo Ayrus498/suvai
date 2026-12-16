@@ -120,7 +120,7 @@ def refresh_merge(parent: Store) -> dict:
 
 
 def run_merge(project_path: str, parent: Store) -> dict:
-    """The merge step, after the owner approved it: the children's branches are merged, in order, into a new branch `zeus/<parent>/merged` (in its own worktree under .zeus/worktrees). It stops at the first
+    """The merge step, after the owner approved it: the children's branches are merged, in order, into a new branch `suvai/<parent>/merged` (in its own worktree under .suvai/worktrees). It stops at the first
     conflict and tells the owner which files. Nothing is committed to the owner's branch and nothing is pushed. Returns the new merge state."""
     state = parent.load()
     kids = {c["id"]: c for c in state["children"]}
@@ -136,11 +136,11 @@ def run_merge(project_path: str, parent: Store) -> dict:
         parent.say("system", "note", new["message"], status="approved")
         return new
     home = Path(project_path)
-    target = f"zeus/{parent.pipeline}/merged"
-    worktree = home / ".zeus" / "worktrees" / f"_merge-{parent.pipeline}"
+    target = f"suvai/{parent.pipeline}/merged"
+    worktree = home / ".suvai" / "worktrees" / f"_merge-{parent.pipeline}"
     parent.mutate(state, lambda s: s["merge"].update(status="running", updated=now))
     try:
-        base = gitwork.snapshot(home, "Zeus-Agent: the project as it is, the base of the merge")
+        base = gitwork.snapshot(home, "Suvai Agent: the project as it is, the base of the merge")
         res = gitwork.merge_branches(home, worktree, target, base, branches)
     except gitwork.GitError as e:
         new = {"status": "conflict", "order": [c["id"] for c in order], "merged": [], "skipped": skipped, "conflicts": [], "message": f"The merge could not run: {e}", "updated": now}

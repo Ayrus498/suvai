@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Real end-to-end demo against a running Zeus-Agent backend and a real Ollama model (no mocks).
+"""Real end-to-end demo against a running Suvai Agent backend and a real Ollama model (no mocks).
 
 An auto-approver stands in for the human clicking "Approve"; every request is printed.
-Usage: e2e_demo.py [--model qwen2.5-coder:7b] [--parent /tmp/dir] [--name zeus-notes] [--url http://127.0.0.1:8765]
+Usage: e2e_demo.py [--model qwen2.5-coder:7b] [--parent /tmp/dir] [--name suvai-notes] [--url http://127.0.0.1:8765]
 """
 import argparse, asyncio, json, sys, urllib.request
 
@@ -21,7 +21,7 @@ def http(url, method="GET", body=None):
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen2.5-coder:7b"); ap.add_argument("--parent", required=True)
-    ap.add_argument("--name", default="zeus-notes"); ap.add_argument("--url", default="http://127.0.0.1:8765")
+    ap.add_argument("--name", default="suvai-notes"); ap.add_argument("--url", default="http://127.0.0.1:8765")
     ap.add_argument("--ctx", type=int, default=16384); ap.add_argument("--session", type=int)
     ap.add_argument("--prompt", default=PROMPT); ap.add_argument("--mode", default="approval")
     a = ap.parse_args()

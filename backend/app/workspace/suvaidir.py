@@ -1,11 +1,11 @@
-"""Durable, human-readable copies of Zeus-Agent's conversations, kept where they belong (the full map is in workspace/layout.py):
+"""Durable, human-readable copies of Suvai Agent's conversations, kept where they belong (the full map is in workspace/layout.py):
 
-  <project>/.zeus/chat/sessions/        the conversations of that folder's chat       <project>/.zeus/orchestrator/sessions/   the Orchestrator's
-  ~/.zeus/chat/<session id>/            a conversation that has no folder
-  ~/.zeus/settings.json                 the tool's settings (Ollama endpoint, default model/context, ...): no list of projects, no conversations
+  <project>/.suvai/chat/sessions/        the conversations of that folder's chat       <project>/.suvai/orchestrator/sessions/   the Orchestrator's
+  ~/.suvai/chat/<session id>/            a conversation that has no folder
+  ~/.suvai/settings.json                 the tool's settings (Ollama endpoint, default model/context, ...): no list of projects, no conversations
 
 SQLite is the live index; these files are the durable copy, so a conversation survives a lost database and travels with its folder (and goes when the folder goes).
-On start-up, and when a project is added or opened, anything found here that the database lacks is restored; older layouts (`<project>/.zeus/sessions`) are moved to the new one.
+On start-up, and when a project is added or opened, anything found here that the database lacks is restored; older layouts (`<project>/.suvai/sessions`) are moved to the new one.
 
 Security: permission modes are NEVER read from these files (a cloned repo must not be able to pre-grant itself "trusted" mode); imported sessions are schema-validated and size-limited;
 the agent's file tools cannot write here.
@@ -24,7 +24,7 @@ from pathlib import Path
 from ..core.database import Database, now
 from . import eventlog, layout, usagefiles
 
-log = logging.getLogger("zeus.persist")
+log = logging.getLogger("suvai.persist")
 VERSION = 1
 UID_RE = re.compile(r"^[0-9a-f]{32}$")
 MAX_SESSION_BYTES = 64 * 1024 * 1024
@@ -32,9 +32,9 @@ ROLES = {"user", "assistant", "tool", "system"}
 SETTING_KEYS = ("ollama_url", "default_model", "default_num_ctx", "auto_code_model", "auto_think_model", "auto_skills", "learning", "orchestrator_created", "sandbox")
 DEBOUNCE_S = 1.0
 
-PROJECT_README = """# .zeus
+PROJECT_README = """# .suvai
 
-This folder is written by the Zeus-Agent desktop app. Everything Zeus-Agent keeps about this folder is here, so it moves and goes with the folder.
+This folder is written by the Suvai Agent desktop app. Everything Suvai Agent keeps about this folder is here, so it moves and goes with the folder.
 
 - `chat/sessions/<id>.json` - one file per conversation of the chat (messages, tool calls, model, context size, token counts); `chat/usage/<id>.jsonl` - its token usage
 - `chat/events/<id>.jsonl`, `orchestrator/events/<id>.jsonl` - the event log of each conversation: one JSON line per thing that happened (model calls, tool calls and results, permission decisions, notices), numbered
@@ -43,11 +43,11 @@ This folder is written by the Zeus-Agent desktop app. Everything Zeus-Agent keep
 - `project.json` - project preferences (never permissions)
 
 It is git-ignored by default (`.gitignore` inside contains `*`) because conversations may contain code or secrets you pasted.
-Delete this folder to forget the history for this project. Do not edit session files while Zeus-Agent is running.
+Delete this folder to forget the history for this project. Do not edit session files while Suvai Agent is running.
 """
 
 
-def zeus_home() -> Path:
+def suvai_home() -> Path:
     return layout.tool_home()
 
 
@@ -67,17 +67,17 @@ def _atomic_write(path: Path, data: str) -> None:
         raise
 
 
-class ZeusFiles:
+class SuvaiFiles:
     def __init__(self, db: Database, home: Path | None = None):
         self.db = db
-        self.home = Path(home) if home else zeus_home()
+        self.home = Path(home) if home else suvai_home()
         self._timers: dict[int, threading.Timer] = {}
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------ paths
     @staticmethod
     def project_dir(project_path: str | Path) -> Path:
-        return Path(project_path) / ".zeus"
+        return Path(project_path) / ".suvai"
 
     def _prepare_project_dir(self, project_path: str, scope: str = "chat") -> Path:
         d = self.project_dir(project_path)
@@ -116,7 +116,7 @@ class ZeusFiles:
                    "created": s["created"], "updated": s["updated"], "input_tokens": s["input_tokens"],
                    "output_tokens": s["output_tokens"], "messages": msgs}
             text = json.dumps(doc, ensure_ascii=False, indent=1)
-            if scratch:                                                                           # no folder: ~/.zeus/chat/<id>/session.json
+            if scratch:                                                                           # no folder: ~/.suvai/chat/<id>/session.json
                 target = layout.folderless_session(s["uid"], self.home)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 os.chmod(target.parent, 0o700)
@@ -129,7 +129,7 @@ class ZeusFiles:
             self._drop_stale_copies(s["uid"], None if scratch else p["path"], target, sid)
             return True
         except Exception as e:  # noqa: BLE001
-            log.warning("could not write session %s to .zeus: %s", sid, e)
+            log.warning("could not write session %s to .suvai: %s", sid, e)
             return False
 
     def _drop_stale_copies(self, uid: str, project_path: str | None, keep: Path, sid: int) -> None:
@@ -206,7 +206,7 @@ class ZeusFiles:
 
     # ------------------------------------------------------------ user-level settings
     def write_home(self) -> None:
-        """~/.zeus/settings.json: the tool's settings only. Which projects exist is not recorded here: that is the folders' own business (each has its `.zeus`)."""
+        """~/.suvai/settings.json: the tool's settings only. Which projects exist is not recorded here: that is the folders' own business (each has its `.suvai`)."""
         try:
             doc = {"version": VERSION, **{k: self.db.get_setting(k) for k in SETTING_KEYS}}
             self.home.mkdir(parents=True, exist_ok=True)
@@ -216,7 +216,7 @@ class ZeusFiles:
             log.warning("could not write %s: %s", self.home / "settings.json", e)
 
     def restore_home(self) -> dict:
-        """Fill in settings and projects the database lacks from ~/.zeus/settings.json, then restore their sessions."""
+        """Fill in settings and projects the database lacks from ~/.suvai/settings.json, then restore their sessions."""
         out = {"settings": 0, "projects": 0, "sessions": 0}
         f = self.home / "settings.json"
         try:
@@ -251,7 +251,7 @@ class ZeusFiles:
 
     # ------------------------------------------------------------ restoring sessions
     def restore_project(self, project: dict) -> int:
-        """Import the conversations found in <project>/.zeus/chat/sessions and .zeus/orchestrator/sessions that the database does not have yet (after moving an older layout to this one),
+        """Import the conversations found in <project>/.suvai/chat/sessions and .suvai/orchestrator/sessions that the database does not have yet (after moving an older layout to this one),
         and bring back the token usage of every conversation of the folder."""
         if not Path(project["path"]).is_dir():
             return 0
@@ -271,7 +271,7 @@ class ZeusFiles:
         return n
 
     def restore_folderless(self, scratch_project: dict) -> int:
-        """Conversations that have no folder: ~/.zeus/chat/<id>/session.json (and their usage)."""
+        """Conversations that have no folder: ~/.suvai/chat/<id>/session.json (and their usage)."""
         root = self.home / "chat"
         if not root.is_dir() or root.is_symlink():
             return 0
@@ -298,7 +298,7 @@ class ZeusFiles:
             return 0
 
     def migrate_legacy(self, project: dict) -> int:
-        """Move what older versions kept in <project>/.zeus/sessions and .zeus/usage to chat/ or orchestrator/ (a conversation the Orchestrator made, known from the database or from its title,
+        """Move what older versions kept in <project>/.suvai/sessions and .suvai/usage to chat/ or orchestrator/ (a conversation the Orchestrator made, known from the database or from its title,
         goes to orchestrator/). Returns how many session files moved. Never overwrites a file that is already in the new place."""
         z = self.project_dir(project["path"])
         old = z / "sessions"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in for Ollama used by the end-to-end suite: the endpoints Zeus-Agent calls, with scripted answers (no model, no GPU).
+"""A stand-in for Ollama used by the end-to-end suite: the endpoints Suvai Agent calls, with scripted answers (no model, no GPU).
 
 Chosen by the last user message: "CREATE" streams a create_file tool call (hello.py), "LINK <address>" answers with a Markdown link to it, anything else streams "Hello from fake ollama".
 After a tool result it answers "Done." Usage: fake_ollama.py PORT

@@ -33,8 +33,8 @@ def router(ctx) -> APIRouter:
         require_local_caller(request)
         home, data_dir, projs = reset_locations()
         return {"confirm": zreset.CONFIRM, "items": zreset.plan(db, str(config.DB_PATH), home, data_dir, projs),
-                "keeps": ["Your project files (only each project's .zeus history and memory folder can be removed)", "Ollama and every model installed in it",
-                          "The installed program (remove it with: sudo apt remove zeus)"]}
+                "keeps": ["Your project files (only each project's .suvai history and memory folder can be removed)", "Ollama and every model installed in it",
+                          "The installed program (remove it with: sudo apt remove suvai)"]}
 
     @r.post("/api/reset")
     async def reset_everything(b: ResetBody, request: Request):

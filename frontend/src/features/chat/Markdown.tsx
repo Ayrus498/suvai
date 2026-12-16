@@ -30,7 +30,7 @@ const REHYPE: [typeof rehypeHighlight, { detect: boolean; ignoreMissing: boolean
 
 export const Markdown = memo(function Markdown({ text, streaming = false }: { text: string; streaming?: boolean }) {
   return (
-    <div className="prose-zeus">
+    <div className="prose-suvai">
       <StreamingContext.Provider value={streaming}>
         <ReactMarkdown remarkPlugins={REMARK} rehypePlugins={REHYPE} components={COMPONENTS}>{text}</ReactMarkdown>
       </StreamingContext.Provider>

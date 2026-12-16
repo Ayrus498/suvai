@@ -7,7 +7,7 @@ from app.workspace import agentkit, skillgen, skillselect as ss
 from ..api.scripted_ollama import MODEL, api, project, run_prompt  # noqa: F401
 
 
-# ------------------------------------------------------------------ what comes with Zeus-Agent
+# ------------------------------------------------------------------ what comes with Suvai Agent
 def test_the_builtin_skills_are_listed_read_only_and_can_be_replaced():
     skills = {s["slug"]: s for s in agentkit.list_skills(None)}
     assert {"python-project", "node-project", "test-writing", "debugging", "code-review", "git-workflow", "documentation", "refactoring", "web-page", "rest-api"} <= set(skills)
@@ -35,7 +35,7 @@ def test_a_user_skill_replaces_a_builtin_one_with_the_same_name(ws_dir):
 def test_triggers_tags_and_applies_to_are_saved_and_read_back(ws_dir):
     e = agentkit.save("skill", "project", str(ws_dir), "Deploy", "Deploy it", "1. Run make deploy", triggers=["Deploy", "ship it", "deploy"], tags=["ops"], applies_to=["Node", "python"])
     assert e["triggers"] == ["deploy", "ship it"] and e["tags"] == ["ops"] and e["applies_to"] == ["node", "python"]
-    text = (ws_dir / ".zeus" / "skills" / "deploy" / "SKILL.md").read_text()
+    text = (ws_dir / ".suvai" / "skills" / "deploy" / "SKILL.md").read_text()
     assert "triggers: deploy, ship it" in text and "applies_to: node, python" in text
 
 

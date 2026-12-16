@@ -7,7 +7,7 @@ project already added, and Playwright with Chromium (pip install playwright && p
 
 It sends a prompt that produces a long answer, scrolls up with the mouse wheel while the text is still arriving and
 reports whether the scroll position held, whether the "Jump to latest" button appeared and whether it returns to the end.
-Exit code 0 means the position held. Use a throw-away ZEUS_HOME/ZEUS_DATA_DIR for the backend so your own data is untouched."""
+Exit code 0 means the position held. Use a throw-away SUVAI_HOME/SUVAI_DATA_DIR for the backend so your own data is untouched."""
 import sys
 import time
 

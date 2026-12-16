@@ -1,4 +1,4 @@
-"""app.maintenance.cleanup: what `apt remove zeus` takes from a user's home folder, and what it must never touch."""
+"""app.maintenance.cleanup: what `apt remove suvai` takes from a user's home folder, and what it must never touch."""
 import json
 import os
 import sqlite3
@@ -12,9 +12,9 @@ PY3 = "/usr/bin/python3"
 
 
 def build_home(tmp_path):
-    """A home folder as Zeus-Agent leaves it, with a project that has its own files, a project known only to the database, and things that must survive."""
+    """A home folder as Suvai Agent leaves it, with a project that has its own files, a project known only to the database, and things that must survive."""
     home = tmp_path / "home"
-    z, data = home / ".zeus", home / ".local/share/zeus"
+    z, data = home / ".suvai", home / ".local/share/suvai"
     z.mkdir(parents=True)
     (data / "shims").mkdir(parents=True)
     proj1, proj2 = tmp_path / "work/proj1", tmp_path / "work/proj2"
@@ -22,12 +22,12 @@ def build_home(tmp_path):
         (p / "src").mkdir(parents=True)
         (p / "src/main.py").write_text("print('mine')\n")
         (p / "README.md").write_text("# mine\n")
-        (p / ".zeus/sessions").mkdir(parents=True)
-        (p / ".zeus/sessions/abc.json").write_text("{}")
-        (p / ".zeus/memory.md").write_text("- uses FastAPI\n")
-        (p / ".zeus/project.json").write_text("{}")
-        (p / ".zeus/README.md").write_text("# .zeus")
-        (p / ".zeus/.gitignore").write_text("*\n")
+        (p / ".suvai/sessions").mkdir(parents=True)
+        (p / ".suvai/sessions/abc.json").write_text("{}")
+        (p / ".suvai/memory.md").write_text("- uses FastAPI\n")
+        (p / ".suvai/project.json").write_text("{}")
+        (p / ".suvai/README.md").write_text("# .suvai")
+        (p / ".suvai/.gitignore").write_text("*\n")
     (z / "settings.json").write_text(json.dumps({"projects": [{"path": str(proj1), "name": "proj1"}]}))
     (z / "state.json").write_text("{}")
     (z / "skills/my-skill").mkdir(parents=True)                                              # the tool's own folder: its skills, notes about the user and chats with no folder
@@ -36,15 +36,15 @@ def build_home(tmp_path):
     (z / "memories/USER.md").write_text("likes tabs")
     (z / "chat" / ("a" * 32)).mkdir(parents=True)
     (z / "chat" / ("a" * 32) / "session.json").write_text("{}")
-    con = sqlite3.connect(data / "zeus.db")
+    con = sqlite3.connect(data / "suvai.db")
     con.execute("CREATE TABLE projects(id INTEGER PRIMARY KEY, name TEXT, path TEXT)")
     con.execute("INSERT INTO projects(name,path) VALUES('proj2', ?)", (str(proj2),))
     con.commit()
     con.close()
-    for n in ("zeus.log", "cli-backend.log", "cli_history"):
+    for n in ("suvai.log", "cli-backend.log", "cli_history"):
         (data / n).write_text("log\n")
     (data / "shims/python").symlink_to(PY3)
-    for d in (".local/share/ai.zeus.desktop/localstorage", ".cache/ai.zeus.desktop/WebKitCache", ".config/ai.zeus.desktop"):
+    for d in (".local/share/ai.suvai.desktop/localstorage", ".cache/ai.suvai.desktop/WebKitCache", ".config/ai.suvai.desktop"):
         (home / d).mkdir(parents=True)
         (home / d / "f").write_text("x")
     # things that must survive
@@ -60,9 +60,9 @@ def build_home(tmp_path):
 
 
 def paths(home):
-    return {"settings": home / ".zeus/settings.json", "state": home / ".zeus/state.json", "db": home / ".local/share/zeus/zeus.db", "log": home / ".local/share/zeus/zeus.log",
-            "hist": home / ".local/share/zeus/cli_history", "shim": home / ".local/share/zeus/shims", "web": home / ".local/share/ai.zeus.desktop", "cache": home / ".cache/ai.zeus.desktop",
-            "cfg": home / ".config/ai.zeus.desktop"}
+    return {"settings": home / ".suvai/settings.json", "state": home / ".suvai/state.json", "db": home / ".local/share/suvai/suvai.db", "log": home / ".local/share/suvai/suvai.log",
+            "hist": home / ".local/share/suvai/cli_history", "shim": home / ".local/share/suvai/shims", "web": home / ".local/share/ai.suvai.desktop", "cache": home / ".cache/ai.suvai.desktop",
+            "cfg": home / ".config/ai.suvai.desktop"}
 
 
 def run_main(home, *args, env=None, capsys=None):
@@ -78,19 +78,19 @@ def test_remove_cleans_the_home_locations_but_keeps_everything_inside_projects(t
     for name, p in paths(home).items():
         assert not os.path.lexists(p), f"{name} should be gone: {p}"
     for proj in (proj1, proj2):                                                           # one project is listed in settings.json, the other only in the database
-        assert (proj / ".zeus/memory.md").read_text() == "- uses FastAPI\n" and (proj / ".zeus/sessions/abc.json").exists()      # project data stays with the project
-        assert (proj / ".zeus/project.json").exists() and (proj / ".zeus/README.md").exists() and (proj / ".zeus/.gitignore").exists()
+        assert (proj / ".suvai/memory.md").read_text() == "- uses FastAPI\n" and (proj / ".suvai/sessions/abc.json").exists()      # project data stays with the project
+        assert (proj / ".suvai/project.json").exists() and (proj / ".suvai/README.md").exists() and (proj / ".suvai/.gitignore").exists()
         assert (proj / "src/main.py").read_text() == "print('mine')\n" and (proj / "README.md").read_text() == "# mine\n"
-    assert "removed the Zeus-Agent settings" in out.out
+    assert "removed the Suvai Agent settings" in out.out
 
 
-def test_the_empty_zeus_folders_are_removed_too(tmp_path, capsys):
+def test_the_empty_suvai_folders_are_removed_too(tmp_path, capsys):
     home, *_ = build_home(tmp_path)
     run_main(home, capsys=capsys)
-    assert not (home / ".local/share/zeus").exists() and not (home / ".zeus").exists()
+    assert not (home / ".local/share/suvai").exists() and not (home / ".suvai").exists()
 
 
-def test_everything_that_is_not_zeus_agents_survives(tmp_path, capsys):
+def test_everything_that_is_not_suvai_agents_survives(tmp_path, capsys):
     home, *_ = build_home(tmp_path)
     run_main(home, capsys=capsys)
     assert (home / ".ollama/models/blobs/sha256-keep").read_bytes() == b"O" * 100          # Ollama's store
@@ -100,29 +100,29 @@ def test_everything_that_is_not_zeus_agents_survives(tmp_path, capsys):
 
 def test_the_tools_own_folder_goes_whole_and_files_next_to_the_database_are_kept(tmp_path, capsys):
     home, proj1, _ = build_home(tmp_path)
-    (home / ".local/share/zeus/tools").mkdir()
-    (home / ".local/share/zeus/tools/my-script").write_text("a program the user put here")
+    (home / ".local/share/suvai/tools").mkdir()
+    (home / ".local/share/suvai/tools/my-script").write_text("a program the user put here")
     run_main(home, capsys=capsys)
-    assert not (home / ".zeus").exists()                                                      # settings, skills, notes about the user and chats with no folder: all of ~/.zeus
-    assert (home / ".local/share/zeus/tools/my-script").exists()                              # (the data folder only loses what Zeus-Agent made there)
-    assert (proj1 / ".zeus/memory.md").exists() and (proj1 / ".zeus/sessions/abc.json").exists()      # and a project's own .zeus is never touched
+    assert not (home / ".suvai").exists()                                                      # settings, skills, notes about the user and chats with no folder: all of ~/.suvai
+    assert (home / ".local/share/suvai/tools/my-script").exists()                              # (the data folder only loses what Suvai Agent made there)
+    assert (proj1 / ".suvai/memory.md").exists() and (proj1 / ".suvai/sessions/abc.json").exists()      # and a project's own .suvai is never touched
 
 
 def test_the_user_can_keep_their_data(tmp_path, capsys):
     home, proj1, _ = build_home(tmp_path)
-    (home / ".zeus/keep-data").write_text("")
+    (home / ".suvai/keep-data").write_text("")
     rc, out = run_main(home, capsys=capsys)
-    assert rc == 0 and "kept the Zeus-Agent data" in out.out and (home / ".zeus/settings.json").exists() and (proj1 / ".zeus/memory.md").exists() and paths(home)["web"].exists()
-    (home / ".zeus/keep-data").unlink()
-    rc, out = run_main(home, env={"ZEUS_KEEP_USER_DATA": "1"}, capsys=capsys)
-    assert rc == 0 and (home / ".zeus/settings.json").exists()
+    assert rc == 0 and "kept the Suvai Agent data" in out.out and (home / ".suvai/settings.json").exists() and (proj1 / ".suvai/memory.md").exists() and paths(home)["web"].exists()
+    (home / ".suvai/keep-data").unlink()
+    rc, out = run_main(home, env={"SUVAI_KEEP_USER_DATA": "1"}, capsys=capsys)
+    assert rc == 0 and (home / ".suvai/settings.json").exists()
 
 
 def test_dry_run_lists_and_removes_nothing(tmp_path, capsys):
     home, proj1, _ = build_home(tmp_path)
     before = sorted(str(p) for p in tmp_path.rglob("*"))
     rc, out = run_main(home, "--dry-run", capsys=capsys)
-    assert rc == 0 and "would remove" in out.out and "would free" in out.out and f"would remove {home / '.zeus'}/" in out.out
+    assert rc == 0 and "would remove" in out.out and "would free" in out.out and f"would remove {home / '.suvai'}/" in out.out
     assert str(proj1) not in out.out                                                      # nothing inside a project is even listed
     assert sorted(str(p) for p in tmp_path.rglob("*")) == before
 
@@ -141,34 +141,34 @@ def test_nothing_to_clean_is_silent_and_it_is_safe_to_run_twice(tmp_path, capsys
 def test_symlinks_are_never_followed(tmp_path, capsys):
     home, proj1, _ = build_home(tmp_path)
     import shutil
-    shutil.rmtree(home / ".local/share/ai.zeus.desktop")
+    shutil.rmtree(home / ".local/share/ai.suvai.desktop")
     precious = tmp_path / "precious-window-data"
     precious.mkdir()
     (precious / "keep").write_text("x")
-    (home / ".local/share/ai.zeus.desktop").symlink_to(precious)                           # the window folder itself is a link
-    (home / ".cache/ai.zeus.desktop/WebKitCache/link").symlink_to(precious)                # a link inside a real window folder
+    (home / ".local/share/ai.suvai.desktop").symlink_to(precious)                           # the window folder itself is a link
+    (home / ".cache/ai.suvai.desktop/WebKitCache/link").symlink_to(precious)                # a link inside a real window folder
     outside = tmp_path / "outside-data"
     outside.mkdir()
-    (outside / "zeus.log").write_text("keep")
-    (home / ".local/share/zeus/cli-backend.log").unlink(missing_ok=True)
-    (home / ".local/share/zeus/cli-backend.log").symlink_to(outside / "zeus.log")          # a log file that is a link
+    (outside / "suvai.log").write_text("keep")
+    (home / ".local/share/suvai/cli-backend.log").unlink(missing_ok=True)
+    (home / ".local/share/suvai/cli-backend.log").symlink_to(outside / "suvai.log")          # a log file that is a link
     run_main(home, capsys=capsys)
-    assert (precious / "keep").read_text() == "x" and not (home / ".local/share/ai.zeus.desktop").is_symlink()   # the link went, not its target
-    assert not (home / ".cache/ai.zeus.desktop").exists() and (precious / "keep").exists()
-    assert (outside / "zeus.log").read_text() == "keep"                                    # a linked log is not followed (nor deleted through the link)
-    assert (proj1 / ".zeus/memory.md").exists()
+    assert (precious / "keep").read_text() == "x" and not (home / ".local/share/ai.suvai.desktop").is_symlink()   # the link went, not its target
+    assert not (home / ".cache/ai.suvai.desktop").exists() and (precious / "keep").exists()
+    assert (outside / "suvai.log").read_text() == "keep"                                    # a linked log is not followed (nor deleted through the link)
+    assert (proj1 / ".suvai/memory.md").exists()
 
 
 def test_paths_written_in_the_data_files_are_never_used_to_delete_anything(tmp_path, capsys):
-    """settings.json and the database are the user's files: a path in them must never make the cleanup delete anything outside Zeus-Agent's own folders."""
+    """settings.json and the database are the user's files: a path in them must never make the cleanup delete anything outside Suvai Agent's own folders."""
     home, proj1, proj2 = build_home(tmp_path)
     target = tmp_path / "work/precious"
-    (target / ".zeus/sessions").mkdir(parents=True)
-    (target / ".zeus/sessions/s.json").write_text("{}")
-    (target / ".zeus/memory.md").write_text("- keep")
-    s = json.loads((home / ".zeus/settings.json").read_text())
+    (target / ".suvai/sessions").mkdir(parents=True)
+    (target / ".suvai/sessions/s.json").write_text("{}")
+    (target / ".suvai/memory.md").write_text("- keep")
+    s = json.loads((home / ".suvai/settings.json").read_text())
     s["projects"] += [{"path": str(target)}, {"path": "/"}, {"path": str(home)}, {"path": str(tmp_path)}, {"path": "../../etc"}]
-    (home / ".zeus/settings.json").write_text(json.dumps(s))
+    (home / ".suvai/settings.json").write_text(json.dumps(s))
     before = {str(p) for p in (tmp_path / "work").rglob("*")}
     run_main(home, capsys=capsys)
     assert {str(p) for p in (tmp_path / "work").rglob("*")} == before
@@ -177,16 +177,16 @@ def test_paths_written_in_the_data_files_are_never_used_to_delete_anything(tmp_p
 
 def test_a_broken_database_or_settings_file_does_not_stop_the_cleanup(tmp_path, capsys):
     home, proj1, proj2 = build_home(tmp_path)
-    (home / ".local/share/zeus/zeus.db").write_bytes(b"this is not a database")
-    (home / ".zeus/settings.json").write_text("{ not json")
+    (home / ".local/share/suvai/suvai.db").write_bytes(b"this is not a database")
+    (home / ".suvai/settings.json").write_text("{ not json")
     rc, out = run_main(home, capsys=capsys)
     assert rc == 0 and not paths(home)["db"].exists() and not paths(home)["settings"].exists()
-    assert (proj1 / ".zeus/memory.md").exists() and (proj2 / ".zeus/memory.md").exists() and (proj1 / "src/main.py").exists()
+    assert (proj1 / ".suvai/memory.md").exists() and (proj2 / ".suvai/memory.md").exists() and (proj1 / "src/main.py").exists()
 
 
 def test_a_failure_is_reported_but_never_fails_the_removal(tmp_path, capsys):
     home, *_ = build_home(tmp_path)
-    locked = home / ".local/share/zeus"
+    locked = home / ".local/share/suvai"
     locked.chmod(0o500)                                                                    # files in it cannot be deleted
     try:
         if os.access(locked, os.W_OK):
@@ -201,10 +201,10 @@ def test_the_environment_can_move_the_folders(tmp_path, capsys):
     home, *_ = build_home(tmp_path)
     elsewhere = tmp_path / "elsewhere-data"
     elsewhere.mkdir()
-    (elsewhere / "zeus.log").write_text("x")
-    rc, _ = run_main(home, env={"ZEUS_DATA_DIR": str(elsewhere), "ZEUS_HOME": str(tmp_path / "elsewhere-home")}, capsys=capsys)
-    assert not (elsewhere / "zeus.log").exists()
-    assert (home / ".zeus/settings.json").exists() and (home / ".local/share/zeus/zeus.db").exists()    # the default folders were not the ones in use
+    (elsewhere / "suvai.log").write_text("x")
+    rc, _ = run_main(home, env={"SUVAI_DATA_DIR": str(elsewhere), "SUVAI_HOME": str(tmp_path / "elsewhere-home")}, capsys=capsys)
+    assert not (elsewhere / "suvai.log").exists()
+    assert (home / ".suvai/settings.json").exists() and (home / ".local/share/suvai/suvai.db").exists()    # the default folders were not the ones in use
 
 
 def test_it_only_imports_the_standard_library():
@@ -216,7 +216,7 @@ def test_it_only_imports_the_standard_library():
 
 def test_reset_lists_the_event_logs_of_a_folder_and_of_a_chat_without_one(tmp_path):
     from app.maintenance.reset import folderless_files, project_files
-    z = tmp_path / "p" / ".zeus"
+    z = tmp_path / "p" / ".suvai"
     (z / "chat" / "events").mkdir(parents=True)
     (z / "orchestrator" / "events").mkdir(parents=True)
     for f in (z / "chat" / "events" / "a.jsonl", z / "chat" / "events" / "a.000001.jsonl", z / "orchestrator" / "events" / "b.jsonl"):

@@ -256,7 +256,7 @@
     {
       "id": "c31fe10d9b21405b8997af06c4f3359b",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-nb3yrm1h/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\nprint('Debugging gaps function...')\nresult = intervals.gaps([(1, 3), (6, 8)], ",
+      "target": "cd /tmp/suvai-bench-nb3yrm1h/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\nprint('Debugging gaps function...')\nresult = intervals.gaps([(1, 3), (6, 8)], ",
       "decision": "once",
       "why": "a command inside the project"
     },
@@ -431,7 +431,7 @@
     {
       "id": "d7180918f03045949f81735a10f2ecbf",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-nb3yrm1h/workspace/intervals-lib && PYTHONPATH=/tmp/zeus-bench-nb3yrm1h/workspace/intervals-lib/src python3 -m pytest tests/test_intervals.py -v",
+      "target": "cd /tmp/suvai-bench-nb3yrm1h/workspace/intervals-lib && PYTHONPATH=/tmp/suvai-bench-nb3yrm1h/workspace/intervals-lib/src python3 -m pytest tests/test_intervals.py -v",
       "decision": "once",
       "why": "a command inside the project"
     },

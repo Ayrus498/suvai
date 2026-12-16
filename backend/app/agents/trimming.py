@@ -90,7 +90,7 @@ def trim_to_budget(msgs: list[dict], budget: int) -> tuple[list[dict], dict]:
     note = []
     if dropped:
         shown = dropped[-25:]
-        note = [{"role": "user", "content": "[Zeus-Agent removed the oldest %d step(s) of this run to fit the context window. What they were, oldest first%s:\n- %s\nFiles you wrote are on disk: read them again when you need their content.]" % (
+        note = [{"role": "user", "content": "[Suvai Agent removed the oldest %d step(s) of this run to fit the context window. What they were, oldest first%s:\n- %s\nFiles you wrote are on disk: read them again when you need their content.]" % (
             len(dropped), "" if len(shown) == len(dropped) else f" (the last {len(shown)})", "\n- ".join(shown))}]
     res = out[:head] + note + [m for u in units for m in u] + out[tail_from:]
     if est_tokens(res) > budget:                                    # the newest messages alone are too big: cut huge results among them (never the last one)

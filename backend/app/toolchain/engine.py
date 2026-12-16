@@ -83,11 +83,11 @@ def _warn_invalid(rel: str, content: str) -> str:
 
 
 def _resolve_write(root, path, write_set=None):
-    """Like resolve_in_workspace, but the agent may not modify Zeus-Agent's own data folder (.zeus/), and a child pipeline may only write inside its write set."""
+    """Like resolve_in_workspace, but the agent may not modify Suvai Agent's own data folder (.suvai/), and a child pipeline may only write inside its write set."""
     p = resolve_in_workspace(root, path)
     rel = p.relative_to(Path(root).resolve())
-    if rel.parts and rel.parts[0] == ".zeus":
-        raise PathViolation("the .zeus folder is Zeus-Agent's own data (session history) and cannot be modified by the agent")
+    if rel.parts and rel.parts[0] in (".suvai", ".zeus"):
+        raise PathViolation("the .suvai folder is Suvai Agent's own data (session history) and cannot be modified by the agent")
     if write_set is not None and not path_locks.allowed(rel.as_posix(), write_set):
         raise PathViolation(f"{rel.as_posix()} is outside this child pipeline's write set ({', '.join(write_set)}). Another pipeline may own it: report it to the parent instead of writing it")
     return p
@@ -141,7 +141,7 @@ class ToolEngine:
 
     async def t_memory(self, ctx, target, action, content="", old_text="", reason=""):
         from ..memory import project_memory, user_memory
-        label = {"user": "~/.zeus/memories/USER.md", "notes": "~/.zeus/memories/MEMORY.md", "project": ".zeus/memory.md"}[target]
+        label = {"user": "~/.suvai/memories/USER.md", "notes": "~/.suvai/memories/MEMORY.md", "project": ".suvai/memory.md"}[target]
         if action == "add" and not content.strip():
             return {"ok": False, "output": "content is empty"}
         if action in ("patch", "remove") and not old_text.strip():
@@ -207,7 +207,7 @@ class ToolEngine:
             return {"ok": False, "output": "Saving skills is not available here."}
         scope = scope or ("user" if ctx.project.get("scratch") else "project")
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
-        label = f"{'~' if scope == 'user' else ''}/.zeus/skills/{slug}/SKILL.md" if scope == "user" else f".zeus/skills/{slug}/SKILL.md"
+        label = f"{'~' if scope == 'user' else ''}/.suvai/skills/{slug}/SKILL.md" if scope == "user" else f".suvai/skills/{slug}/SKILL.md"
         op = Operation("create_file", label, reason or f"save the skill '{name}'", {"content": instructions[:1500], "diff": "+ " + description})
         d = await self._authorize(ctx, op)
         if not d.allowed:
@@ -223,7 +223,7 @@ class ToolEngine:
     async def t_skill_patch(self, ctx, name, old_string, new_string, reason=""):
         if not ctx.skill_patcher:
             return {"ok": False, "output": "Improving skills is not available here."}
-        op = Operation("edit_file", f".zeus/skills/{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:48]}/SKILL.md", reason or f"improve the skill '{name}'", {"diff": f"- {old_string[:300]}\n+ {new_string[:300]}", "content": new_string[:1500]})
+        op = Operation("edit_file", f".suvai/skills/{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:48]}/SKILL.md", reason or f"improve the skill '{name}'", {"diff": f"- {old_string[:300]}\n+ {new_string[:300]}", "content": new_string[:1500]})
         d = await self._authorize(ctx, op)
         if not d.allowed:
             return {"ok": False, "output": f"Permission denied: {d.why}. The skill was not changed."}
@@ -307,11 +307,11 @@ class ToolEngine:
         root = self._root(ctx).resolve()
         c2p_r, c2p_w = os.pipe()
         p2c_r, p2c_w = os.pipe()
-        with tempfile.TemporaryDirectory(prefix="zeus-code-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="suvai-code-") as tmp:
             script = Path(tmp) / "script.py"
             script.write_text(orch.PRELUDE + "\n" + code)
             env = orch.script_env()
-            env["ZEUS_RPC"] = f"{c2p_w},{p2c_r}"
+            env["SUVAI_RPC"] = f"{c2p_w},{p2c_r}"
             py = orch.python_for(root)
             argv, penv, plan = [py, str(script)], env, None
             sb = ctx.sandbox if ctx.sandbox is not None and ctx.sandbox.active else None
@@ -319,7 +319,7 @@ class ToolEngine:
                 try:
                     pyroot = Path(py).resolve().parent.parent
                     pyvenv = Path(py).parent.parent                                      # (a venv's own folder: its pyvenv.cfg decides where its packages are)
-                    plan = sb.plan(argv=[py, "/tmp/zeus-code/script.py"], network="off", extra_env={k: v for k, v in env.items() if k.startswith("ZEUS_")}, ro_files={str(script): "/tmp/zeus-code/script.py"},
+                    plan = sb.plan(argv=[py, "/tmp/suvai-code/script.py"], network="off", extra_env={k: v for k, v in env.items() if k.startswith("SUVAI_")}, ro_files={str(script): "/tmp/suvai-code/script.py"},
                                    ro_dirs=[str(pyvenv), str(pyroot)], pass_fds=(c2p_w, p2c_r))
                 except SandboxError as e:
                     os.close(c2p_w); os.close(p2c_r); os.close(c2p_r); os.close(p2c_w)
@@ -500,7 +500,7 @@ class ToolEngine:
             line = "- " + memory.clean_note(note)
         except ValueError as e:
             return {"ok": False, "output": str(e)}
-        op = Operation("edit_file", ".zeus/memory.md", reason or "save to project memory", {"content": line, "diff": f"+ {line}"})
+        op = Operation("edit_file", ".suvai/memory.md", reason or "save to project memory", {"content": line, "diff": f"+ {line}"})
         d = await self._authorize(ctx, op)
         if not d.allowed:
             return {"ok": False, "output": f"Permission denied: {d.why}. Nothing was saved to project memory."}

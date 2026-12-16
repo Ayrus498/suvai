@@ -5,7 +5,7 @@ import { Dialog } from "../../components/ui/dialog";
 import { api } from "../../services/api";
 import { useApp } from "../../stores/app";
 
-const LAST_KEY = "zeus.orch.lastParent";
+const LAST_KEY = "suvai.orch.lastParent";
 
 /** A new Orchestrator project: a name and the folder to create it in (any location; the last one used is remembered). */
 export function NewOrchProjectDialog({ open, onClose, onCreate }: { open: boolean; onClose: () => void; onCreate: (name: string, parent: string) => Promise<void> }) {

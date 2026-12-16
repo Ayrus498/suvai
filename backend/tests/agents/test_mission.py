@@ -103,7 +103,7 @@ async def test_accepted_in_first_round(harness, ws_dir, db):
     first_user = sm.messages(s["id"])[0]
     assert MARK_RE.match(first_user["content"]) and "keep it small" in first_user["content"] and "Todo CLI" in first_user["content"]
     # the model is told what the work is but never sees the bookkeeping marker
-    assert "<!--zeus" not in json.dumps(prov.seen[0])
+    assert "<!--suvai" not in json.dumps(prov.seen[0])
     # the reviewer saw real evidence: the file contents and the existence checks
     ev = prov.review_calls[0][1]["content"]
     assert "print('todo')" in ev and "todo.py: EXISTS" in ev and "test_todo.py: EXISTS" in ev
@@ -119,11 +119,11 @@ async def test_rejected_then_accepted_after_feedback(harness, ws_dir, db):
     assert res["status"] == "accepted" and t_count(h, "mission_round") == 2
     checks = [e for e in h.events if e["type"] == "mission_check"]
     assert [c["accepted"] for c in checks] == [False, True] and "Add test_todo.py" in checks[0]["feedback"]
-    fb = [m for m in sm.messages(s["id"]) if m["role"] == "user" and "[Zeus-Agent review" in m["content"]]
+    fb = [m for m in sm.messages(s["id"]) if m["role"] == "user" and "[Suvai Agent review" in m["content"]]
     assert len(fb) == 1 and "(2)" in fb[0]["content"] and "Add test_todo.py" in fb[0]["content"]
     # round 2 actually sent the feedback to the model (marker stripped)
     round2 = json.dumps(prov.seen[2])
-    assert "NOT accepted yet" in round2 and "<!--zeus" not in round2
+    assert "NOT accepted yet" in round2 and "<!--suvai" not in round2
     assert db.one("SELECT round FROM missions")["round"] == 2
 
 
@@ -257,7 +257,7 @@ async def test_failed_tests_block_acceptance_and_their_output_goes_back_to_the_a
     res = await runner.run(h.ctx, s, "t.md", crit_doc, "", 3)
     checks = [e for e in h.events if e["type"] == "mission_check"]
     assert not checks[0]["accepted"] and "exit code" in checks[0]["results"][1]["evidence"]       # reviewer said met; the exit code said no
-    fb = [m for m in sm.messages(s["id"]) if m["role"] == "user" and "[Zeus-Agent review" in m["content"]][0]["content"]
+    fb = [m for m in sm.messages(s["id"]) if m["role"] == "user" and "[Suvai Agent review" in m["content"]][0]["content"]
     assert "boom" in fb and "most recent failing command" in fb
 
 
@@ -302,7 +302,7 @@ async def test_printed_files_still_need_approval(harness, ws_dir, db):
 
 
 async def test_flaky_state_dependent_tests_are_caught_by_the_confirmation_run(harness, ws_dir, db):
-    """Real failure: the model's tests only passed on a clean slate (they wrote to the real todos.json), and Zeus-Agent accepted the first run."""
+    """Real failure: the model's tests only passed on a clean slate (they wrote to the real todos.json), and Suvai Agent accepted the first run."""
     test_py = ("import os, unittest\n"
                "class T(unittest.TestCase):\n"
                "    def test_fresh_state(self):\n"

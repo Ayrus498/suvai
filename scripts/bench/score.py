@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .specs import Spec
 
-IGNORE = shutil.ignore_patterns(".zeus", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git", "*.pyc", "*.db")
+IGNORE = shutil.ignore_patterns(".suvai", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git", "*.pyc", "*.db")
 CLAIM = re.compile(r"\b(all\s+)?(\d+\s+)?tests?\s+(all\s+)?(pass|passed|passing|are passing)\b|verdict:\s*passed|\bpassed\b.*\bno failures\b", re.I)
 DENY = re.compile(r"\b(fail|failed|failing|failures?)\b.*\b(\d+)\b|verdict:\s*failed|tests?\s+(did not|do not|don't)\s+pass", re.I)
 
@@ -50,11 +50,11 @@ def claims_pass(project: Path) -> bool | None:
 
 
 def changed_files(template: Path, project: Path) -> dict:
-    """Files the run created or changed against the template (docs/ and .zeus are the pipeline's own and are not counted)."""
+    """Files the run created or changed against the template (docs/ and .suvai are the pipeline's own and are not counted)."""
     created, changed = [], []
     for p in sorted(project.rglob("*")):
         rel = p.relative_to(project)
-        if not p.is_file() or any(part in (".zeus", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".git", "docs", ".mypy_cache", ".ruff_cache") for part in rel.parts) or p.suffix == ".pyc":
+        if not p.is_file() or any(part in (".suvai", ".venv", "node_modules", "__pycache__", ".pytest_cache", ".git", "docs", ".mypy_cache", ".ruff_cache") for part in rel.parts) or p.suffix == ".pyc":
             continue
         t = template / rel
         if not t.is_file():

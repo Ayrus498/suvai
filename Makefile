@@ -1,4 +1,4 @@
-# One entry point for developing, testing and packaging Zeus-Agent. The scripts under packaging/ and scripts/ do the work;
+# One entry point for developing, testing and packaging Suvai Agent. The scripts under packaging/ and scripts/ do the work;
 # this file only orders them. `make help` lists the targets.
 PY      ?= backend/.venv/bin/python
 TAG     ?=

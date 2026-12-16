@@ -1,6 +1,6 @@
 /** Opens the Token usage window: a window of its own, so charts and polling never share a thread with the conversation. In the desktop app it is a second Tauri window
  *  (`usage`); in a browser it is a pop-up. If it is already open it is brought forward and told which conversation to show (over a BroadcastChannel). */
-export const USAGE_CHANNEL = "zeus-usage";
+export const USAGE_CHANNEL = "suvai-usage";
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 let popup: Window | null = null;
 
@@ -13,11 +13,11 @@ export async function openUsageWindow(sessionId?: number | null): Promise<void> 
     const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
     const existing = await WebviewWindow.getByLabel("usage");
     if (existing) { tell(); await existing.show(); await existing.unminimize(); await existing.setFocus(); return; }
-    const w = new WebviewWindow("usage", { url: `index.html${query}`, title: "Zeus-Agent · Token usage", width: 1100, height: 780, minWidth: 760, minHeight: 520, center: true });
+    const w = new WebviewWindow("usage", { url: `index.html${query}`, title: "Suvai Agent · Token usage", width: 1100, height: 780, minWidth: 760, minHeight: 520, center: true });
     await new Promise<void>((resolve, reject) => { void w.once("tauri://created", () => resolve()); void w.once("tauri://error", (e) => reject(new Error(String((e as { payload?: unknown }).payload ?? "the window could not be created")))); });
     return;
   }
   if (popup && !popup.closed) { tell(); popup.focus(); return; }
-  popup = window.open(`${window.location.pathname}${query}`, "zeus-usage", "popup=yes,width=1100,height=780");
+  popup = window.open(`${window.location.pathname}${query}`, "suvai-usage", "popup=yes,width=1100,height=780");
   if (!popup) throw new Error("The browser blocked the window: allow pop-ups for this page and try again.");
 }

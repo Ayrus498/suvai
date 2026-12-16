@@ -3,7 +3,7 @@ import type { UsageSessionData, UsageSessions, UsageStat, UsageSummary, UsageTur
 
 /** The usage export: one JSON document with every model call of the chosen conversations (backend/app/agents/usagelog.py `export`). The window's Import loads it again to
  *  draw the same charts, on this or another computer. Nothing is written to the database: an imported file is only looked at. */
-export const FORMAT = "zeus-usage";
+export const FORMAT = "suvai-usage";
 export const VERSION = 1;
 export const MAX_BYTES = 60 * 1024 * 1024;
 export const MAX_SESSIONS = 1000;
@@ -32,10 +32,10 @@ export function parseUsageFile(text: string): Parsed {
   if (text.length > MAX_BYTES) return { ok: false, error: `The file is larger than ${MAX_BYTES / 1024 / 1024} MB.` };
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return { ok: false, error: "This is not a JSON file." }; }
-  if (!isObj(raw) || raw.format !== FORMAT) return { ok: false, error: "This is not a Zeus-Agent token usage export (the file does not say format \"zeus-usage\")." };
+  if (!isObj(raw) || raw.format !== FORMAT) return { ok: false, error: "This is not a Suvai Agent token usage export (the file does not say format \"suvai-usage\")." };
   const version = num(raw.version) ?? 0;
   if (version < 1) return { ok: false, error: "The file has no usable version number." };
-  if (version > VERSION) return { ok: false, error: `The file is version ${version}, made by a newer Zeus-Agent. Update Zeus-Agent to open it.` };
+  if (version > VERSION) return { ok: false, error: `The file is version ${version}, made by a newer Suvai Agent. Update Suvai Agent to open it.` };
   if (!Array.isArray(raw.sessions)) return { ok: false, error: "The file has no list of conversations." };
   if (raw.sessions.length > MAX_SESSIONS) return { ok: false, error: `The file has more than ${MAX_SESSIONS} conversations.` };
   const sessions: FileSession[] = [];

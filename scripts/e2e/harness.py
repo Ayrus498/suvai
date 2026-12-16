@@ -1,7 +1,7 @@
-"""Builds a throw-away Zeus-Agent stack for the end-to-end suite and tears it down again.
+"""Builds a throw-away Suvai Agent stack for the end-to-end suite and tears it down again.
 
-Everything is isolated: a temp ZEUS_HOME / ZEUS_DATA_DIR, free ports, a fake Ollama, a project folder, and the frontend built into a temp folder against this backend's port. Child processes are recorded by pid and
-only those are stopped. The owner's ~/.zeus, database and installed app (port 8765) are never touched.
+Everything is isolated: a temp SUVAI_HOME / SUVAI_DATA_DIR, free ports, a fake Ollama, a project folder, and the frontend built into a temp folder against this backend's port. Child processes are recorded by pid and
+only those are stopped. The owner's ~/.suvai, database and installed app (port 8765) are never touched.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def free_port() -> int:
 
 
 def backend_python() -> str:
-    for c in (os.environ.get("ZEUS_E2E_BACKEND_PYTHON", ""), str(BACKEND / ".venv" / "bin" / "python"), sys.executable):
+    for c in (os.environ.get("SUVAI_E2E_BACKEND_PYTHON", ""), str(BACKEND / ".venv" / "bin" / "python"), sys.executable):
         if c and Path(c).exists():
             return c
     raise RuntimeError("no Python for the backend: create backend/.venv")
@@ -50,7 +50,7 @@ def http(method: str, url: str, body=None, timeout=15):
 
 class Stack:
     def __init__(self, workdir: Path | None = None, build_ui: bool = True):
-        self.tmp = Path(workdir or tempfile.mkdtemp(prefix="zeus-e2e-"))
+        self.tmp = Path(workdir or tempfile.mkdtemp(prefix="suvai-e2e-"))
         self.home, self.data, self.project_dir = self.tmp / "home", self.tmp / "data", self.tmp / "proj"
         self.dist = self.tmp / "dist"
         for d in (self.home, self.data, self.project_dir):
@@ -63,10 +63,10 @@ class Stack:
         self._ui_server: ThreadingHTTPServer | None = None
         self.user_home = self.tmp / "userhome"                    # the stack's own HOME, never the real one
         self.user_home.mkdir(parents=True, exist_ok=True)
-        self.env = dict(os.environ, HOME=str(self.user_home), ZEUS_HOME=str(self.home), ZEUS_DATA_DIR=str(self.data), ZEUS_PORT=str(self.api_port),
-                        ZEUS_OLLAMA_URL=f"http://127.0.0.1:{self.ollama_port}", PYTHONUNBUFFERED="1", NO_COLOR="")
+        self.env = dict(os.environ, HOME=str(self.user_home), SUVAI_HOME=str(self.home), SUVAI_DATA_DIR=str(self.data), SUVAI_PORT=str(self.api_port),
+                        SUVAI_OLLAMA_URL=f"http://127.0.0.1:{self.ollama_port}", PYTHONUNBUFFERED="1", NO_COLOR="")
         py = Path(backend_python())                                  # the sandbox of the Orchestrator's commands shows only the project and the system: it is told to show the interpreter the fake project's tests use
-        self.env["ZEUS_SANDBOX_RO"] = os.pathsep.join(sorted({str(py.parent.parent), str(py.resolve().parent.parent), sys.base_prefix}))
+        self.env["SUVAI_SANDBOX_RO"] = os.pathsep.join(sorted({str(py.parent.parent), str(py.resolve().parent.parent), sys.base_prefix}))
         self.ollama_log = self.tmp / "ollama-requests.jsonl"
         self.env["FAKE_OLLAMA_LOG"] = str(self.ollama_log)
         # Launch opens the system browser and a terminal window: stand-ins that only write what they were asked to open, so it can be tested without a desktop
@@ -109,7 +109,7 @@ class Stack:
         return self
 
     def _build_and_serve_ui(self):
-        env = dict(os.environ, VITE_ZEUS_API=self.api)
+        env = dict(os.environ, VITE_SUVAI_API=self.api)
         vite = FRONTEND / "node_modules" / ".bin" / "vite"
         if not vite.exists():
             raise RuntimeError("frontend dependencies missing: run `npm ci` in frontend/")

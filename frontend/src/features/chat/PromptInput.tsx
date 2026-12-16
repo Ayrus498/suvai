@@ -77,7 +77,7 @@ export function PromptInput() {
       return;
     }
     if (!exts.includes(ext)) {
-      toast(`"${f.name}" cannot be attached: .${ext || "?"} is not supported. Zeus-Agent accepts ${exts.map((e) => "." + e).join(", ")}. Images and audio are not supported.`, "error");
+      toast(`"${f.name}" cannot be attached: .${ext || "?"} is not supported. Suvai Agent accepts ${exts.map((e) => "." + e).join(", ")}. Images and audio are not supported.`, "error");
       return;
     }
     if (f.size > MAX_UPLOAD) { toast(`"${f.name}" is ${(f.size / 2 ** 20).toFixed(1)} MB; the limit is ${MAX_UPLOAD / 2 ** 20} MB.`, "error"); return; }
@@ -91,7 +91,7 @@ export function PromptInput() {
       if (/document converter\) is not installed/.test(msg)) {                // first use: ask, download once, then convert
         setConfirmReq({
           title: "Download the document converter?", confirmLabel: "Download",
-          description: `Attaching ${f.name} needs MarkItDown, which is not part of the installed package. Zeus-Agent can download it once (about 350 MB, needs the network) and keeps it in your user folder.`,
+          description: `Attaching ${f.name} needs MarkItDown, which is not part of the installed package. Suvai Agent can download it once (about 350 MB, needs the network) and keeps it in your user folder.`,
           onConfirm: async () => {
             setConverting("the document converter");
             try { await api.convertInstall(); } catch (err) { toast(err instanceof Error ? err.message : String(err), "error"); setConverting(null); return; }
@@ -117,7 +117,7 @@ export function PromptInput() {
       if (disabled) { toast(!project ? "Open a project first." : noModel ? "Select a model first." : `${engineName} is not available. Start it with ollama serve, or see zeus-agent.web.app`, "error"); return; }
       deliver(typed, () => sendPrompt(sk[2].trim() || `Apply the "${skill.name}" skill to the current task.`, skill.slug)); return;
     }
-    if (typed.startsWith("/") && !attachment) {                               // a command runs even without a model or while Zeus-Agent works
+    if (typed.startsWith("/") && !attachment) {                               // a command runs even without a model or while Suvai Agent works
       void runSlash(typed).then((handled) => { if (handled) setText(""); else if (!running && !disabled) deliver(typed, () => sendPrompt(typed)); });
       return;
     }
@@ -161,7 +161,7 @@ export function PromptInput() {
                   {["2", "3", "5", "8", "10"].map((n) => <option key={n} value={n}>{n}</option>)}</Select></label>
               {isAuto && <label className="flex cursor-pointer items-center gap-1.5" title="Use the reasoning model (when one is installed) to review the work. Slower if it has to be loaded.">
                 <input type="checkbox" checked={verifier === "think"} onChange={(e) => setVerifier(e.target.checked ? "think" : "same")} />Reasoning model reviews</label>}
-              <span className="ml-auto">Zeus-Agent works in rounds and reviews against the criteria until they are all met.</span>
+              <span className="ml-auto">Suvai Agent works in rounds and reviews against the criteria until they are all met.</span>
             </div>
           </div>)}
         <div className="relative">
@@ -181,7 +181,7 @@ export function PromptInput() {
           }}
           placeholder={!project ? "Open a project to begin" : noModel ? "Select a model to begin  (type / for commands)" : !engineOk ? `${engineName} is not available  (type / for commands)`
             : attachment ? "Optional: add instructions for this document…  (Enter to start the mission)"
-            : `Ask Zeus-Agent to build, modify or explain code…  (Enter to send, Shift+Enter for newline, / for commands${isAuto ? "; /think or /code forces a model" : ""}; attach a .md, PDF, Word… file to run it as a mission)`}
+            : `Ask Suvai Agent to build, modify or explain code…  (Enter to send, Shift+Enter for newline, / for commands${isAuto ? "; /think or /code forces a model" : ""}; attach a .md, PDF, Word… file to run it as a mission)`}
           disabled={!project && !running}
           className="w-full resize-none bg-transparent px-2 py-1 outline-none placeholder:text-muted" />
         </div>
@@ -189,7 +189,7 @@ export function PromptInput() {
           <div className="flex items-center gap-1">
             <input ref={file} type="file" accept={exts.map((e) => "." + e).join(",")} className="hidden" aria-label="Attach Markdown file" data-testid="attach-input"
               onChange={async (e) => { const input = e.target; await attach(input.files?.[0]); input.value = ""; }} />
-            <button type="button" aria-label="Attach a Markdown file" title={`Attach a document (.md, PDF, Word, PowerPoint, Excel, HTML, CSV…): Zeus-Agent converts it to Markdown, reads it as the task and works on it until it is verified`} disabled={disabled || running || !!converting}
+            <button type="button" aria-label="Attach a Markdown file" title={`Attach a document (.md, PDF, Word, PowerPoint, Excel, HTML, CSV…): Suvai Agent converts it to Markdown, reads it as the task and works on it until it is verified`} disabled={disabled || running || !!converting}
               onClick={() => file.current?.click()} className="grid h-8 w-8 cursor-pointer place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"><Paperclip size={16} /></button>
             <ContextChip />
           </div>

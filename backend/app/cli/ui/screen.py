@@ -1,6 +1,6 @@
 """The full-screen terminal layout: a scrolling message window on top, the input box pinned to the bottom row, a status line
 under it. Dialogs (selection lists, text prompts) and the slash-command menu are drawn inside the same screen, so the box never
-moves. Everything Zeus-Agent prints goes to the message window through `LogConsole`."""
+moves. Everything Suvai Agent prints goes to the message window through `LogConsole`."""
 from __future__ import annotations
 
 import asyncio
@@ -38,7 +38,7 @@ MAX_LOG_LINES = 20000
 WHEEL_STEP = 3
 
 PLACEHOLDERS = [
-    "Ask Zeus-Agent to build, fix or explain code…",
+    "Ask Suvai Agent to build, fix or explain code…",
     "Try: fix the failing tests in this project",
     "Try: explain what this folder does",
     "Try: add input validation and tests for the signup form",
@@ -146,7 +146,7 @@ class FullUI:
         self.cur_turn = 0
         self._row_turn: list[int] = []        # turn id of every row currently drawn (non-zero on a turn's header row)
         self.scroll = 0                       # lines scrolled back from the bottom (0 = follow the newest output)
-        self.live, self.live_glyph, self.live_max = "", "⚡ ", 6
+        self.live, self.live_glyph, self.live_max = "", "♨ ", 6
         self.dialog: _Dialog | None = None
         self._cols, self._rows = shutil.get_terminal_size((100, 30))
         history = FileHistory(str(history_path)) if history_path else InMemoryHistory()
@@ -284,7 +284,7 @@ class FullUI:
                 rows.append(ln); meta.append(0)
         return rows, meta
 
-    def set_live(self, text: str, glyph: str = "⚡ ", max_rows: int = 6) -> None:
+    def set_live(self, text: str, glyph: str = "♨ ", max_rows: int = 6) -> None:
         """Preview of what is being produced right now (the model's text, a running command): the last few rows, dimmed.
         It is replaced by the finished card, so the log only ever holds formatted results."""
         self.live, self.live_glyph, self.live_max = text, glyph, max_rows

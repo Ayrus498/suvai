@@ -80,8 +80,8 @@ def test_the_conversations_of_orchestrator_projects_are_not_recent_chats(api, wh
 def test_projects_with_a_pipeline_from_before_are_orchestrator_projects(api, where):
     from app.workspace.projects import ProjectManager
     old = where / "old"
-    (old / ".zeus" / "orchestrator").mkdir(parents=True)
-    (old / ".zeus" / "orchestrator" / "state.json").write_text("{}")
+    (old / ".suvai" / "orchestrator").mkdir(parents=True)
+    (old / ".suvai" / "orchestrator" / "state.json").write_text("{}")
     p = api.post("/api/projects", json={"path": str(old)}).json()                        # (a plain add: kind chat...)
     pm = ProjectManager(api.app.state.db)
     assert pm.backfill_kinds() == 1                                                      # ...until the start-up check finds the pipeline
@@ -91,6 +91,6 @@ def test_projects_with_a_pipeline_from_before_are_orchestrator_projects(api, whe
 
 def test_opening_a_folder_that_was_used_before_brings_its_conversations_back(api, where):
     d = where / "kept"
-    (d / ".zeus" / "orchestrator").mkdir(parents=True)
+    (d / ".suvai" / "orchestrator").mkdir(parents=True)
     r = api.post("/api/orchestrator/projects", json={"path": str(d)})
     assert r.status_code == 200 and r.json()["project"]["kind"] == "orchestrator" and "workspace" not in r.json()["project"]

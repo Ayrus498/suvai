@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build the Zeus-Agent .deb for the version stored in the VERSION file. Run from anywhere.
+# Build the Suvai Agent .deb for the version stored in the VERSION file. Run from anywhere.
 #
-#   packaging/build-deb.sh                     build the stored version (dist/zeus_<version>_amd64.deb)
+#   packaging/build-deb.sh                     build the stored version (dist/suvai_<version>_amd64.deb)
 #   packaging/build-deb.sh --tag subrelease    x.y.z -> x.y.(z+1), then build it
 #   packaging/build-deb.sh --tag mainrelease   x.y.z -> x.(y+1).0, then build it
 #
@@ -47,9 +47,9 @@ fi
 # Every build: all version files must agree with VERSION, so the package, the app and the release notes cannot drift apart.
 python3 packaging/version.py check
 VERSION="$(tr -d '[:space:]' < VERSION)"
-DEB="zeus_${VERSION}_amd64.deb"
+DEB="suvai_${VERSION}_amd64.deb"
 RELEASE_TAG="$(python3 -c "import sys; sys.path.insert(0, 'packaging'); import version; print(version.tag_name('$VERSION'))")"
-echo "Building Zeus-Agent $VERSION ($RELEASE_TAG, $(python3 -c "import sys; sys.path.insert(0, 'packaging'); import version; print(version.kind_of('$VERSION'))")) -> dist/$DEB"
+echo "Building Suvai Agent $VERSION ($RELEASE_TAG, $(python3 -c "import sys; sys.path.insert(0, 'packaging'); import version; print(version.kind_of('$VERSION'))")) -> dist/$DEB"
 grep -q "^## $VERSION\b" RELEASE_NOTES.md || echo "warning: RELEASE_NOTES.md has no section for $VERSION" >&2
 grep -q "^## $VERSION: UNRELEASED" RELEASE_NOTES.md && echo "warning: the $VERSION release notes still say UNRELEASED: write them before publishing" >&2
 
@@ -72,12 +72,12 @@ if [ -n "$MISSING" ]; then
   exit 1
 fi
 
-# The test gates need the backend venv (make setup). Without it the build stops, unless ZEUS_ALLOW_NO_TESTS=1 says to ship untested.
+# The test gates need the backend venv (make setup). Without it the build stops, unless SUVAI_ALLOW_NO_TESTS=1 says to ship untested.
 if [ ! -x backend/.venv/bin/python ]; then
-  if [ "${ZEUS_ALLOW_NO_TESTS:-}" = "1" ]; then
-    echo "WARNING: backend/.venv is missing, so the backend and end-to-end tests are SKIPPED (ZEUS_ALLOW_NO_TESTS=1)." >&2
+  if [ "${SUVAI_ALLOW_NO_TESTS:-}" = "1" ]; then
+    echo "WARNING: backend/.venv is missing, so the backend and end-to-end tests are SKIPPED (SUVAI_ALLOW_NO_TESTS=1)." >&2
   else
-    echo "backend/.venv is missing: the backend and end-to-end tests cannot run. Run 'make setup' first (or set ZEUS_ALLOW_NO_TESTS=1 to build untested)." >&2
+    echo "backend/.venv is missing: the backend and end-to-end tests cannot run. Run 'make setup' first (or set SUVAI_ALLOW_NO_TESTS=1 to build untested)." >&2
     exit 1
   fi
 fi
@@ -88,11 +88,11 @@ if [ -x backend/.venv/bin/python ]; then
 fi
 
 # End-to-end tests of the real GUI (Chromium) and the real terminal app (pty) against fake model engines. See scripts/e2e/run.py.
-# They gate the package: a failure stops the build. ZEUS_E2E=skip bypasses them (loudly) on a machine that cannot run a browser.
+# They gate the package: a failure stops the build. SUVAI_E2E=skip bypasses them (loudly) on a machine that cannot run a browser.
 if [ -x backend/.venv/bin/python ]; then
   echo "Running end-to-end tests (GUI + CLI)..."
   (cd frontend && npm ci --silent)
-  backend/.venv/bin/python scripts/e2e/run.py --out "$ROOT/dist/e2e-report" || { rc=$?; [ "$rc" -eq 2 ] && echo "End-to-end suite could not run (exit 2): install Playwright (backend/.venv/bin/pip install -r backend/requirements-dev.txt; backend/.venv/bin/playwright install chromium) or set ZEUS_E2E=skip" >&2; exit "$rc"; }
+  backend/.venv/bin/python scripts/e2e/run.py --out "$ROOT/dist/e2e-report" || { rc=$?; [ "$rc" -eq 2 ] && echo "End-to-end suite could not run (exit 2): install Playwright (backend/.venv/bin/pip install -r backend/requirements-dev.txt; backend/.venv/bin/playwright install chromium) or set SUVAI_E2E=skip" >&2; exit "$rc"; }
 fi
 
 # Never ship developer bytecode caches inside the package.

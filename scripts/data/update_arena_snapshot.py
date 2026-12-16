@@ -18,7 +18,7 @@ from app.modelhub.arena import normalize  # noqa: E402
 
 src = sys.argv[1] if len(sys.argv) > 1 else "https://freellmarena.com/data.json"
 if src.startswith("http"):
-    req = urllib.request.Request(src, headers={"User-Agent": "zeus-agent snapshot builder"})
+    req = urllib.request.Request(src, headers={"User-Agent": "suvai-agent snapshot builder"})
     raw = urllib.request.urlopen(req, timeout=60).read()
 else:
     raw = Path(src).read_bytes()

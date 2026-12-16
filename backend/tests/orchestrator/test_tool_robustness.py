@@ -1,4 +1,4 @@
-"""Small models get tool calls slightly wrong: loose argument names, a string for a list, a reply that talks about the document without writing it. Zeus-Agent repairs what is unambiguous and tells
+"""Small models get tool calls slightly wrong: loose argument names, a string for a list, a reply that talks about the document without writing it. Suvai Agent repairs what is unambiguous and tells
 the model exactly what is missing, instead of failing the stage."""
 from app.modelconnectors.ollama.provider import OllamaProvider
 from app.toolchain.engine import normalize_args, validate_args

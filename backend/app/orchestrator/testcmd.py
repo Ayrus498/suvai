@@ -8,7 +8,7 @@ import re
 import shlex
 from pathlib import Path
 
-SKIP = {"node_modules", ".git", ".zeus", "dist", "build", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache", "coverage"}
+SKIP = {"node_modules", ".git", ".suvai", ".zeus", "dist", "build", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache", "coverage"}
 PLACEHOLDER = re.compile(r"no test specified", re.I)                       # the script `npm init` writes
 JS_TEST = re.compile(r"\.(?:test|spec)\.(?:[cm]?js|[jt]sx?)$")
 RUNNERS = ("mocha", "jest", "vitest")
@@ -60,9 +60,19 @@ def from_test_plan(plan: str | None) -> str | None:
     return None
 
 
+MAKE_TARGET = re.compile(r"(?m)^(test|check)\s*:(?!=)")
+
+
+def _read_text(p: Path) -> str:
+    try:
+        return p.read_text(errors="replace")[:200_000]
+    except OSError:
+        return ""
+
+
 def detect(root: Path, override: str = "", plan: str | None = None) -> str | None:
     """The command that runs the project's tests (from the project root), or None.
-    Order: the user's own command; a package.json with a real "test" script (root first, then sub-folders); go.mod / Cargo.toml; Python tests; JavaScript tests with mocha, jest
+    Order: the user's own command; a package.json with a real "test" script (root first, then sub-folders); go.mod / Cargo.toml; a Makefile `test` or `check` target; Python tests; JavaScript tests with mocha, jest
     or vitest installed somewhere in the project (NODE_PATH points at that node_modules so tests outside it can still require their packages); a command named in the test plan."""
     if override.strip():
         return override.strip()
@@ -76,6 +86,10 @@ def detect(root: Path, override: str = "", plan: str | None = None) -> str | Non
         d = next((x for x in dirs if (x / name).exists()), None)
         if d:
             return f"{_cd(root, d)}{cmd}"
+    for d in dirs:                                                           # a Makefile with a test (or check) target: C, C++ and other projects built with make
+        mk = next((d / n for n in ("Makefile", "makefile", "GNUmakefile") if (d / n).is_file()), None)
+        if mk and (m := MAKE_TARGET.search(_read_text(mk))):
+            return f"{_cd(root, d)}make {m.group(1)}"
     py = ".venv/bin/python" if (root / ".venv/bin/python").exists() else "python3"
     tests = root / "tests"
     if (tests.is_dir() and any(tests.rglob("*.py"))) or (root / "pyproject.toml").exists() or (root / "pytest.ini").exists():
@@ -105,7 +119,7 @@ def explain_missing(root: Path) -> str:
     """Why nothing was found, in words the user can act on."""
     tests = [str(p.relative_to(root)) for p in js_test_files(root)][:3]
     seen = tests and f" Test files exist ({', '.join(tests)}{', ...' if len(js_test_files(root)) > 3 else ''}) but no runner (mocha, jest or vitest) is installed or listed in a package.json."
-    return ("No way to run the tests was found: no package.json with a \"test\" script, go.mod, Cargo.toml or Python tests." + (seen or "")
+    return ("No way to run the tests was found: no package.json with a \"test\" script, go.mod, Cargo.toml, Makefile with a test target or Python tests." + (seen or "")
             + " Fix: set the test command in Settings (for example `cd src && npx mocha ../tests`), or run Testing again so the tester adds a test script and installs the runner.")
 
 

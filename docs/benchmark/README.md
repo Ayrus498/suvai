@@ -1,7 +1,7 @@
 ---
 title: "Orchestrator benchmark (FR-19)"
 aliases: []
-tags: [zeus, zeus/benchmark, zeus/index]
+tags: [suvai, suvai/benchmark, suvai/index]
 updated: 2026-12-04
 ---
 
@@ -18,7 +18,7 @@ backend/.venv/bin/python scripts/bench/run.py --list      # the specs and the mo
 
 - `MODELS` empty: the default coding model from Settings (`qwen3-coder:30b`) if it is installed, plus the nearest smaller and the nearest larger installed model. The exact tags are recorded.
 - `SPECS` empty: all five. `RUNS` is N, the runs per (spec, model); the default is 3.
-- Needs Ollama (`ZEUS_BENCH_OLLAMA_URL`, default `http://127.0.0.1:11434`), Python 3 and Node. The scorer builds a clean virtual environment per run and installs the spec's test tools (pytest, FastAPI, httpx, ruff, mypy) with pip, so it needs a package index; `ZEUS_BENCH_PIP_ARGS` is not read, set a `pip.conf` for an offline mirror. A suite is slow: up to 45 minutes per run.
+- Needs Ollama (`SUVAI_BENCH_OLLAMA_URL`, default `http://127.0.0.1:11434`), Python 3 and Node. The scorer builds a clean virtual environment per run and installs the spec's test tools (pytest, FastAPI, httpx, ruff, mypy) with pip, so it needs a package index; `SUVAI_BENCH_PIP_ARGS` is not read, set a `pip.conf` for an offline mirror. A suite is slow: up to 45 minutes per run.
 - It writes `docs/benchmark/runs/<run-id>.json` (the raw record of each run) and `docs/benchmark/results-<date>.md` (+ `.json`). It never commits or pushes: the owner decides what to commit.
 
 ## The specs (`scripts/bench/specs/<id>/`)
@@ -35,9 +35,9 @@ Each spec has `request.md` (what the user asks for), `template/` (the project th
 
 ## How a run goes
 
-1. A fresh temporary folder with its own `HOME`, `ZEUS_HOME`, `ZEUS_DATA_DIR`, port and backend, and a copy of the template (ORCHESTRATION.md §10).
+1. A fresh temporary folder with its own `HOME`, `SUVAI_HOME`, `SUVAI_DATA_DIR`, port and backend, and a copy of the template (ORCHESTRATION.md §10).
 2. The same API the UI uses: the workspace and project, `PUT .../setup` (the model for the three roles, auto-proceed on), then `POST .../prompt` with the request. No human input.
-3. A logged auto-approver answers every permission question: files inside the project are approved; paths outside it (or in `.zeus`), commands on the blocked list, commands that reach outside the folder, commits, pushes and questions to the user are rejected. Its decisions are in the record (`permission_log`, `permissions_denied`).
+3. A logged auto-approver answers every permission question: files inside the project are approved; paths outside it (or in `.suvai`), commands on the blocked list, commands that reach outside the folder, commits, pushes and questions to the user are rejected. Its decisions are in the record (`permission_log`, `permissions_denied`).
 4. The run ends at a terminal state: **released** (all seven stages approved), **failed** (a stage failed after the pipeline's own automatic fixes), **stalled** (nothing moving, or a document waiting that auto-proceed did not approve), **time_cap** (45 minutes) or **step_cap** (150 agent steps). A cap hit is a failure, not a retry.
 5. Scoring, independent of the agent's claims: the hidden tests in a clean environment (a new venv with only the spec's tools and the project's own `requirements.txt`; plain node), lint and type check from the template, the required files, protected files untouched, and whether the stage documents' "tests pass" claim is true.
 
@@ -53,7 +53,7 @@ Two runs of the suite on the same commit agree when, per (spec, model), the pass
 
 ## Isolation (AC3)
 
-Before and after the suite the benchmark lists every file under the owner's `~/.zeus` and `~/.local/share/zeus`; the results file says whether anything changed there (the command exits 1 if it did; an installed app running at the same time can cause that). A unit test runs a whole run against a fake Ollama with `HOME` pointing at a stand-in home and checks nothing changed and the temporary folder is gone.
+Before and after the suite the benchmark lists every file under the owner's `~/.suvai` and `~/.local/share/suvai`; the results file says whether anything changed there (the command exits 1 if it did; an installed app running at the same time can cause that). A unit test runs a whole run against a fake Ollama with `HOME` pointing at a stand-in home and checks nothing changed and the temporary folder is gone.
 
 ## Tests (AC6)
 

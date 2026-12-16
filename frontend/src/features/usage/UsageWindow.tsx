@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, Copy, Download, FileUp, Pause, Play, RefreshCw, TriangleAlert, X, Zap } from "lucide-react";
+import { Activity, Copy, Download, FileUp, Pause, Play, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { Logo } from "../../components/Logo";
 import { Select } from "../../components/ui/select";
 import { cn } from "../../lib/utils";
 import { Chart, Legend, type Series } from "./charts";
@@ -154,7 +155,7 @@ export function UsageWindow() {
   const list = imported ? importedList : live_.list;
   const detail = imported ? importedDetail : live_.detail;
   const { error, updatedAt, loading, refresh } = imported ? { error: null, updatedAt: null, loading: false, refresh: () => undefined } : live_;
-  useEffect(() => { document.title = "Zeus-Agent · Token usage"; }, []);
+  useEffect(() => { document.title = "Suvai Agent · Token usage"; }, []);
   const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
   const exportData = async (copy: boolean) => {                                             // the conversation on screen, or all of them
     const sid = typeof selected === "number" ? selected : undefined;
@@ -163,7 +164,7 @@ export function UsageWindow() {
         ? JSON.stringify({ ...imported.file, scope: sid ? "session" : imported.file.scope, sessions: sid ? imported.file.sessions.filter((x) => x.id === sid) : imported.file.sessions })
         : await api.usageExportText(sid);
       if (copy) { await navigator.clipboard.writeText(text); setNote({ tone: "ok", text: "The usage data (JSON) is on the clipboard." }); }
-      else { const name = `zeus-usage-${sid ? `session-${sid}` : "all"}-${stamp()}.json`; downloadText(name, text); setNote({ tone: "ok", text: `Saved ${name} (${(text.length / 1024).toFixed(0)} KB) to your downloads.` }); }
+      else { const name = `suvai-usage-${sid ? `session-${sid}` : "all"}-${stamp()}.json`; downloadText(name, text); setNote({ tone: "ok", text: `Saved ${name} (${(text.length / 1024).toFixed(0)} KB) to your downloads.` }); }
     } catch (e) { setNote({ tone: "error", text: `Could not export: ${e instanceof Error ? e.message : String(e)}` }); }
   };
   const importFile = async (f: File | undefined | null) => {
@@ -188,7 +189,7 @@ export function UsageWindow() {
   return (
     <div className="flex h-full flex-col bg-background text-foreground" data-testid="usage-window">
       <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2.5">
-        <Zap size={18} className="text-accent" fill="currentColor" />
+        <Logo size={20} />
         <h1 className="text-sm font-semibold">Token usage</h1>
         <div className="ml-2 min-w-[16rem] max-w-[34rem] flex-1">
           <Select aria-label="Conversation" value={selected === undefined ? "" : String(selected)} onChange={(e) => setSelected(e.target.value === "all" ? "all" : Number(e.target.value))} disabled={!list}>
@@ -217,12 +218,12 @@ export function UsageWindow() {
       {imported && (
         <div className="flex flex-wrap items-center gap-2 border-b border-accent/40 bg-accent/10 px-4 py-1.5 text-xs" role="status" data-testid="usage-imported-banner">
           <FileUp size={13} className="text-accent" /><span>Showing <b className="font-medium">{imported.name}</b> · {imported.file.sessions.length} conversation{imported.file.sessions.length === 1 ? "" : "s"}
-            {imported.file.exported ? ` · exported ${new Date(imported.file.exported * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : ""}{imported.file.app_version ? ` · Zeus-Agent ${imported.file.app_version}` : ""}. Not live.</span>
+            {imported.file.exported ? ` · exported ${new Date(imported.file.exported * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : ""}{imported.file.app_version ? ` · Suvai Agent ${imported.file.app_version}` : ""}. Not live.</span>
           <button type="button" onClick={backToLive} data-testid="usage-back-live" className="ml-auto flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 hover:bg-surface-2"><X size={12} />Back to live data</button>
         </div>)}
       {note && <div className={cn("flex items-center gap-2 px-4 py-1.5 text-xs", note.tone === "error" ? "bg-danger/15 text-danger" : "bg-ok/10 text-ok")} role={note.tone === "error" ? "alert" : "status"} data-testid="usage-note">{note.text}
         <button type="button" aria-label="Dismiss" className="ml-auto cursor-pointer" onClick={() => setNote(null)}><X size={12} /></button></div>}
-      {error && <div className="flex items-center gap-2 bg-danger/15 px-4 py-1.5 text-xs text-danger" role="alert"><TriangleAlert size={13} />Cannot reach the Zeus-Agent backend ({error}). Retrying…</div>}
+      {error && <div className="flex items-center gap-2 bg-danger/15 px-4 py-1.5 text-xs text-danger" role="alert"><TriangleAlert size={13} />Cannot reach the Suvai Agent backend ({error}). Retrying…</div>}
       <main className={cn("min-h-0 flex-1 overflow-auto p-4", dragging && "ring-2 ring-inset ring-accent")} data-testid="usage-main"
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }} onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); void importFile(e.dataTransfer.files[0]); }}>

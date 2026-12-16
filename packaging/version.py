@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Zeus-Agent's one version number.
+"""Suvai Agent's one version number.
 
 `VERSION` (repository root) is the only place a release version is decided. Everything that carries it is written from there:
 
     backend/app/core/config.py          VERSION = "x.y.z"            (what the app reports; also in session and state files)
-    src-tauri/Cargo.toml           [package] version            (and the zeus entry of Cargo.lock)
+    src-tauri/Cargo.toml           [package] version            (and the suvai entry of Cargo.lock)
     src-tauri/tauri.conf.json      "version"                    (names the .deb)
     frontend/package.json          "version"                    (and package-lock.json)
 
@@ -78,7 +78,7 @@ def _find(text: str, pattern: str, flags: int = 0) -> str | None:
 SPECS = {
     "backend/app/core/config.py": [r'(^VERSION = ")(\d+\.\d+\.\d+)(")'],
     "src-tauri/Cargo.toml": [r'(\[package\][^\[]*?^version = ")(\d+\.\d+\.\d+)(")'],
-    "src-tauri/Cargo.lock": [r'(\[\[package\]\]\nname = "zeus"\nversion = ")(\d+\.\d+\.\d+)(")'],
+    "src-tauri/Cargo.lock": [r'(\[\[package\]\]\nname = "suvai"\nversion = ")(\d+\.\d+\.\d+)(")'],
     "src-tauri/tauri.conf.json": [r'(^\s*"version":\s*")(\d+\.\d+\.\d+)(")'],
     "frontend/package.json": [r'(^\s*"version":\s*")(\d+\.\d+\.\d+)(")'],
     "frontend/package-lock.json": [r'(\A\{[^{]*?"version":\s*")(\d+\.\d+\.\d+)(")', r'("packages":\s*\{\s*"":\s*\{[^{}]*?"version":\s*")(\d+\.\d+\.\d+)(")'],
@@ -160,7 +160,7 @@ def main(argv: list[str]) -> int:
     try:
         if cmd == "show":
             v = stored()
-            print(f"version {v}  ({kind_of(v)})  tag {tag_name(v)}  deb zeus_{v}_amd64.deb")
+            print(f"version {v}  ({kind_of(v)})  tag {tag_name(v)}  deb suvai_{v}_amd64.deb")
             print(f"next mainrelease {bump(v, 'mainrelease')} ({tag_name(bump(v, 'mainrelease'))}); next subrelease {bump(v, 'subrelease')} ({tag_name(bump(v, 'subrelease'))})")
         elif cmd == "check":
             problems = check()

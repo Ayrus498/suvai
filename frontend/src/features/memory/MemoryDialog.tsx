@@ -36,16 +36,16 @@ export function MemoryDialog() {
     catch (e) { setError(String(e instanceof Error ? e.message : e)); } finally { setBusy(false); }
   };
   return (
-    <Dialog open={memoryOpen} onOpenChange={setMemoryOpen} title="Memory" description="What Zeus-Agent remembers: about this project, about you, and its own notes. Every new conversation starts with it." className="w-[min(720px,96vw)]">
+    <Dialog open={memoryOpen} onOpenChange={setMemoryOpen} title="Memory" description="What Suvai Agent remembers: about this project, about you, and its own notes. Every new conversation starts with it." className="w-[min(720px,96vw)]">
       <div className="mb-3 flex gap-1" role="tablist" aria-label="Memory" data-testid="memory-tabs">
-        {([["project", "This project"], ["user", "About you"], ["notes", "Zeus-Agent's notes"]] as const).map(([id, label]) => (
+        {([["project", "This project"], ["user", "About you"], ["notes", "Suvai Agent's notes"]] as const).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-testid={`memory-tab-${id}`}
             className={cn("cursor-pointer rounded-md px-2.5 py-1 text-xs", tab === id ? "bg-accent/20 text-accent" : "text-muted hover:bg-surface-2")}>{label}</button>))}
       </div>
       {tab !== "project" ? <GlobalMemory target={tab} /> : !project ? <div className="text-xs text-muted">Open a project to edit its memory.</div> : (
         <div className="space-y-3 text-sm" data-testid="memory-dialog">
           <p className="flex items-start gap-2 text-xs text-muted"><BookMarked size={14} className="mt-0.5 shrink-0 text-accent" />
-            Short, lasting facts: the stack, conventions, the test command, decisions, your preferences. Zeus-Agent reads this at the start of every turn; it can add a line itself when you ask it to remember something (with your approval). It stays on this computer in <span className="font-mono">{info?.path ?? ".zeus/memory.md"}</span> and is never committed.</p>
+            Short, lasting facts: the stack, conventions, the test command, decisions, your preferences. Suvai Agent reads this at the start of every turn; it can add a line itself when you ask it to remember something (with your approval). It stays on this computer in <span className="font-mono">{info?.path ?? ".suvai/memory.md"}</span> and is never committed.</p>
           <div className="flex gap-2">
             <input aria-label="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void add(); }} maxLength={400}
               placeholder="Add a note, for example: Tests run with .venv/bin/pytest -q" className="h-9 min-w-0 flex-1 rounded-md border border-border bg-surface-2 px-2 text-xs outline-none focus:border-accent" />

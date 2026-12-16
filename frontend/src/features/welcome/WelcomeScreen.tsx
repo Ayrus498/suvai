@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { FolderOpen, FolderPlus, MessageSquare, RotateCcw, Workflow, Zap } from "lucide-react";
+import { FolderOpen, FolderPlus, MessageSquare, RotateCcw, Workflow } from "lucide-react";
+import { Logo } from "../../components/Logo";
 import { useApp } from "../../stores/app";
 import { api } from "../../services/api";
 import { NewProjectDialog } from "../projects/ProjectsSidebar";
@@ -11,8 +12,8 @@ import type { SavedState, Session } from "../../services/types";
 export const tidyPath = (path: string, home?: string) => (home && path.startsWith(home + "/") ? "~" + path.slice(home.length) : path);
 const when = (t: number) => new Date(t * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
-/** Shown when Zeus-Agent opens, like the start page of a code editor. With history, the first tile picks up where you left off (the conversation that was open when
- *  Zeus-Agent was closed); otherwise it starts a new chat. A conversation with no folder is a "chat", one inside a folder is a "session". */
+/** Shown when Suvai Agent opens, like the start page of a code editor. With history, the first tile picks up where you left off (the conversation that was open when
+ *  Suvai Agent was closed); otherwise it starts a new chat. A conversation with no folder is a "chat", one inside a folder is a "session". */
 export function WelcomeScreen() {
   const { projects, projectsReady, settings, backendUp, selectProject, setChatSetup, addProjectFromPicker, openConversation, setView } = useApp();
   const [creating, setCreating] = useState(false);
@@ -35,8 +36,8 @@ export function WelcomeScreen() {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 overflow-auto px-6 py-10" data-testid="welcome">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Zap className="text-accent" size={56} fill="currentColor" />
-        <h1 className="text-6xl font-bold tracking-wide">Zeus-Agent</h1>
+        <Logo size={72} />
+        <h1 className="text-6xl font-bold tracking-wide">Suvai Agent</h1>
         <p className="text-base text-muted">Local AI coding agent</p>
       </div>
 

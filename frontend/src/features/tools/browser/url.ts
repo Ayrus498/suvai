@@ -21,7 +21,7 @@ export function normalizeUrl(input: string): string | null {
   return null;
 }
 
-/** The tool cannot show Zeus-Agent inside itself (a page of the app's own origin would not be sandboxed from it). */
+/** The tool cannot show Suvai Agent inside itself (a page of the app's own origin would not be sandboxed from it). */
 export function isOwnOrigin(url: string, origin: string): boolean {
   try { return new URL(url).origin === origin; } catch { return false; }
 }
@@ -69,7 +69,7 @@ const SERVICE_URL = /https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):(
 const SERVING_HTTP = /Serving HTTP on \S+ port (\d{2,5})/i;                                       // python -m http.server
 
 /** The address of a web service a command says it started (a dev server, `python -m http.server`, Flask...), or null. 0.0.0.0 and :: become localhost, and the
- *  addresses in `skip` (Zeus-Agent's own backend and page) are never returned. Only lines that talk about listening or running count: a URL in some log is not a service. */
+ *  addresses in `skip` (Suvai Agent's own backend and page) are never returned. Only lines that talk about listening or running count: a URL in some log is not a service. */
 export function serviceUrl(output: string, skip: string[] = []): string | null {
   for (const line of output.split("\n")) {
     const m = SERVICE_URL.exec(line);

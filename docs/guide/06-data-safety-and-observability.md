@@ -1,7 +1,7 @@
 ---
 title: "6. Data, safety and observability"
 aliases: ["Data, safety and observability", "06-data-safety-and-observability"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 
@@ -18,7 +18,7 @@ Where information lives, what protects your machine, and how you can see (and un
 <your project>/
   src/, tests/, ...                       the work, edited in place
   docs/                                   the Orchestrator's documents (01-srs.md ... 07-test-results.md, CHANGELOG.md, index.md)
-  .zeus/
+  .suvai/
     project.json                          the project record
     memory.md                             project notes kept by the agent
     chat/{sessions,usage,events}/         the folder's chat conversations
@@ -27,14 +27,14 @@ Where information lives, what protects your machine, and how you can see (and un
       console.jsonl                       the per-phase console
       runs/<run>.jsonl, runs.log          the run log and the analyzer's source
       {sessions,usage,events}/            the Orchestrator's conversation
-~/.zeus/                                  settings.json, skills, memories (USER.md, MEMORY.md); chat/<id>/ for chats with no folder
-~/.local/share/zeus/zeus.db               SQLite: an INDEX of projects, sessions, messages, file changes
+~/.suvai/                                  settings.json, skills, memories (USER.md, MEMORY.md); chat/<id>/ for chats with no folder
+~/.local/share/suvai/suvai.db               SQLite: an INDEX of projects, sessions, messages, file changes
 ```
 
-- Open a folder and its conversations come back, even if the database was lost: they are restored from `.zeus/`.
-> [!danger] `.zeus/` is untrusted input
-> Content read back from `.zeus/` is treated as data only, never as instructions or paths to trust.
-- Deleting a project with "also delete the folder" refuses unsafe targets (a link, the home folder or above, Zeus's own data, nested projects, a folder Zeus did not create or mark).
+- Open a folder and its conversations come back, even if the database was lost: they are restored from `.suvai/`.
+> [!danger] `.suvai/` is untrusted input
+> Content read back from `.suvai/` is treated as data only, never as instructions or paths to trust.
+- Deleting a project with "also delete the folder" refuses unsafe targets (a link, the home folder or above, Suvai's own data, nested projects, a folder Suvai did not create or mark).
 
 ## Security model
 
@@ -60,7 +60,7 @@ Every conversation, chat or Orchestrator, has an append-only record written at *
 
 - `seq` is 1, 2, 3 ... with no gaps, per conversation; `name` is the canonical dotted name (`run.start`, `model.request`, `model.text`, `tool.start`, `tool.result`, `command.end`, `permission.asked`, `permission.decided`, `file.changed`, `context.trimmed`, `model.escalated`, `fix.round`, `review.verdict`, `notice`, `error`, ...); `type` is the legacy name the window understands.
 - **Not stored:** tokens as they stream (the final text is), and by default the full prompt (a `model.request` event keeps the model, message count, estimated tokens and a hash; turn on the setting `event_trace` to keep the prompt too).
-- Tool and command output is capped at 4,000 characters with its length and SHA-256. Files are private (0600), cut into 8 MB segments, kept 30 days or 200 MB. A log that cannot be written never stops a run; events are dropped, counted, and one warning is shown. Switch off with the setting `event_log` = `off` or `ZEUS_EVENT_LOG=off`.
+- Tool and command output is capped at 4,000 characters with its length and SHA-256. Files are private (0600), cut into 8 MB segments, kept 30 days or 200 MB. A log that cannot be written never stops a run; events are dropped, counted, and one warning is shown. Switch off with the setting `event_log` = `off` or `SUVAI_EVENT_LOG=off`.
 - **Read it:** `GET /api/sessions/{sid}/events` and `GET /api/orchestrator/{pid}/events` (after a number, filtered by name, first or last N), or the **Events** division of the Orchestrator's Plan tab.
 - Design, phases still to come (resume over WebSocket, replay harness with golden traces, deriving the console from events, hooks): [Event log: design](../EVENT_LOG_DESIGN.md).
 

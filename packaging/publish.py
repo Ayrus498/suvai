@@ -4,7 +4,7 @@
     packaging/publish.py <version> <path-to-the-built.deb>
 
 * Every other version's package (and its .sha256) moves to dist/archive/.
-* A package of the SAME version that already sits in dist/ and differs from the new build moves to dist/archive/ as zeus_<version>_amd64.<sha12>.deb
+* A package of the SAME version that already sits in dist/ and differs from the new build moves to dist/archive/ as suvai_<version>_amd64.<sha12>.deb
   (a rebuild must not destroy the file you may already have installed or shared).
 * The new package is copied in, with <name>.sha256 (checkable with `cd dist && sha256sum -c`) and RELEASE.json (version, git tag name, kind, checksum, commit).
 """
@@ -52,11 +52,11 @@ def publish(root: Path, version: str, built: Path) -> dict:
     ver.parse(version)
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    name = f"zeus_{version}_amd64.deb"
+    name = f"suvai_{version}_amd64.deb"
     if built.name != name:
         raise SystemExit(f"the built package is {built.name}, expected {name}")
     moved = []
-    for f in sorted(dist.glob("zeus_*_amd64.deb")):
+    for f in sorted(dist.glob("suvai_*_amd64.deb")):
         if f.name != name:
             moved.append(str(_archive(root, f).relative_to(root)))
     cur = dist / name

@@ -57,7 +57,7 @@ export function SkillCreator({ open, onClose, edit, fromChat, onSaved, sessionId
   };
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()} className="w-[min(760px,94vw)]" title={edit ? `Edit skill: ${edit.name}` : "New skill"}
-      description="A skill is a procedure for one kind of task. Describe it and a local model writes it; check it, then save. Zeus-Agent then uses it by itself for requests that fit.">
+      description="A skill is a procedure for one kind of task. Describe it and a local model writes it; check it, then save. Suvai Agent then uses it by itself for requests that fit.">
       <div className="space-y-3 text-sm" data-testid="skill-creator">
         {!edit && (
           <div className="space-y-2 rounded-lg border border-border bg-surface-2/40 p-3">

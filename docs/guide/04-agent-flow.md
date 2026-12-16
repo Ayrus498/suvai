@@ -1,7 +1,7 @@
 ---
 title: "4. The agent flow (chat, tools, permissions)"
 aliases: ["The agent flow (chat, tools, permissions)", "04-agent-flow"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 

@@ -118,7 +118,7 @@ def test_xml_style_single_line_unterminated_and_types():
 
 
 # ---------------------------------------------------------------- malformed tool calls (found on a real 16 KB HTML request)
-BIG_HTML = ('<!DOCTYPE html>\n<html lang="en">\n<head><title>Zeus</title></head>\n<body>\n'
+BIG_HTML = ('<!DOCTYPE html>\n<html lang="en">\n<head><title>Suvai</title></head>\n<body>\n'
             '<button class="btn" onclick="go()">Go</button>\n<script>\nconst a = "x";\nfunction go(){ alert("hi"); }\n</script>\n</body>\n</html>')
 
 

@@ -45,4 +45,4 @@ export function fmtDuration(seconds: number): string {
 }
 
 /** The pipeline's name in the window heading and the page header. */
-export const ORCHESTRATOR_TITLE = "Zeus-Agentic Orchestrator";
+export const ORCHESTRATOR_TITLE = "Suvai-Agentic Orchestrator";

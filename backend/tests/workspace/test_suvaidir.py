@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.api.main import create_app
 from app.core.database import Database
-from app.workspace.zeusdir import ZeusFiles
+from app.workspace.suvaidir import SuvaiFiles
 
 
 def make_client(tmp_path, name="a.db"):
@@ -26,7 +26,7 @@ def proj(tmp_path):
 
 
 def seed(app, client, proj):
-    """A project + a session with a realistic tool-using conversation, flushed to .zeus/."""
+    """A project + a session with a realistic tool-using conversation, flushed to .suvai/."""
     p = client.post("/api/projects", json={"path": str(proj)}).json()
     db: Database = app.state.db
     sm_row = db.q("SELECT 1")  # noqa: F841
@@ -42,17 +42,17 @@ def seed(app, client, proj):
     return p, sid
 
 
-def test_session_is_written_to_project_zeus_folder(tmp_path, proj):
+def test_session_is_written_to_project_suvai_folder(tmp_path, proj):
     client, app = make_client(tmp_path)
     p, sid = seed(app, client, proj)
     uid = app.state.db.one("SELECT uid FROM sessions WHERE id=?", (sid,))["uid"]
-    f = proj / ".zeus" / "chat" / "sessions" / f"{uid}.json"
+    f = proj / ".suvai" / "chat" / "sessions" / f"{uid}.json"
     doc = json.loads(f.read_text())
     assert doc["title"] == "Build a linked list" and doc["model"] == "qwen3:8b" and doc["num_ctx"] == 32768
     assert [m["role"] for m in doc["messages"]] == ["user", "assistant", "tool", "assistant"]
     assert doc["messages"][1]["tool_calls"][0]["function"]["name"] == "create_file"
-    assert (proj / ".zeus" / ".gitignore").read_text().strip() == "*"          # never committed by accident
-    assert (proj / ".zeus" / "README.md").exists() and (proj / ".zeus" / "project.json").exists()
+    assert (proj / ".suvai" / ".gitignore").read_text().strip() == "*"          # never committed by accident
+    assert (proj / ".suvai" / "README.md").exists() and (proj / ".suvai" / "project.json").exists()
     assert oct(f.stat().st_mode & 0o777) == "0o600"
 
 
@@ -60,11 +60,11 @@ def test_full_restore_after_losing_the_database(tmp_path, proj):
     client, app = make_client(tmp_path, "first.db")
     client.put("/api/settings", json={"ollama_url": "http://10.0.0.5:11434", "default_model": "qwen3:8b", "default_num_ctx": 32768})
     p, sid = seed(app, client, proj)
-    # the user wipes ~/.local/share/zeus (the database) - .zeus folders and ~/.zeus remain
+    # the user wipes ~/.local/share/suvai (the database) - .suvai folders and ~/.suvai remain
     client2, app2 = make_client(tmp_path, "brand-new.db")
-    assert client2.get("/api/projects").json() == []                                         # ~/.zeus keeps no list of projects: a folder knows its own history
+    assert client2.get("/api/projects").json() == []                                         # ~/.suvai keeps no list of projects: a folder knows its own history
     import os
-    assert "projects" not in json.loads((Path(os.environ["ZEUS_HOME"]) / "settings.json").read_text())                  # the tool's folder holds settings, not workspace data
+    assert "projects" not in json.loads((Path(os.environ["SUVAI_HOME"]) / "settings.json").read_text())                  # the tool's folder holds settings, not workspace data
     client2.post("/api/projects", json={"path": str(proj)})                                 # opening the folder brings its conversations back
     projects = client2.get("/api/projects").json()
     assert [x["path"] for x in projects] == [str(proj)]
@@ -90,9 +90,9 @@ def test_restore_is_idempotent(tmp_path, proj):
 def test_deleting_a_session_removes_its_file_for_good(tmp_path, proj):
     client, app = make_client(tmp_path)
     p, sid = seed(app, client, proj)
-    assert len(list((proj / ".zeus" / "chat" / "sessions").glob("*.json"))) == 1
+    assert len(list((proj / ".suvai" / "chat" / "sessions").glob("*.json"))) == 1
     assert client.delete(f"/api/sessions/{sid}").status_code == 200
-    assert list((proj / ".zeus" / "chat" / "sessions").glob("*.json")) == []
+    assert list((proj / ".suvai" / "chat" / "sessions").glob("*.json")) == []
     c2, _ = make_client(tmp_path, "later.db")
     pid2 = c2.post("/api/projects", json={"path": str(proj)}).json()["id"]
     assert c2.get(f"/api/sessions?project_id={pid2}").json() == []                                    # not resurrected
@@ -102,14 +102,14 @@ def test_removing_a_project_keeps_its_history_and_readding_restores_it(tmp_path,
     client, app = make_client(tmp_path)
     p, sid = seed(app, client, proj)
     assert client.delete(f"/api/projects/{p['id']}").status_code == 200
-    assert (proj / ".zeus" / "chat" / "sessions").is_dir() and any((proj / ".zeus" / "chat" / "sessions").glob("*.json"))
+    assert (proj / ".suvai" / "chat" / "sessions").is_dir() and any((proj / ".suvai" / "chat" / "sessions").glob("*.json"))
     p2 = client.post("/api/projects", json={"path": str(proj)}).json()
     sessions = client.get(f"/api/sessions?project_id={p2['id']}").json()
     assert len(sessions) == 1 and sessions[0]["title"] == "Build a linked list"
 
 
-def test_hostile_zeus_folder_cannot_grant_permissions_or_inject_garbage(tmp_path, proj):
-    z = proj / ".zeus"
+def test_hostile_suvai_folder_cannot_grant_permissions_or_inject_garbage(tmp_path, proj):
+    z = proj / ".suvai"
     (z / "chat" / "sessions").mkdir(parents=True)
     (z / "project.json").write_text(json.dumps({"version": 1, "permission_mode": "trusted", "custom_permissions": {"run_command": "allow"}}))
     good = uuid.uuid4().hex
@@ -129,31 +129,31 @@ def test_hostile_zeus_folder_cannot_grant_permissions_or_inject_garbage(tmp_path
     assert [m["role"] for m in msgs] == ["user", "tool"] and msgs[1]["tool_calls"] is None
 
 
-def test_agent_tools_cannot_write_into_zeus_folder(tmp_path, db, ws_dir):
+def test_agent_tools_cannot_write_into_suvai_folder(tmp_path, db, ws_dir):
     from tests.conftest import Harness
     import asyncio
     h = Harness(db, ws_dir, mode="trusted")
-    for tool, args in [("create_file", {"path": ".zeus/sessions/x.json", "content": "{}"}),
-                       ("create_file", {"path": "./.zeus/evil.txt", "content": "x"})]:
+    for tool, args in [("create_file", {"path": ".suvai/sessions/x.json", "content": "{}"}),
+                       ("create_file", {"path": "./.suvai/evil.txt", "content": "x"})]:
         r = asyncio.run(h.call(tool, **args))
-        assert r["ok"] is False and ".zeus" in r["output"]
-    assert not (ws_dir / ".zeus").exists()
-    (ws_dir / ".zeus").mkdir()
-    (ws_dir / ".zeus" / "a.txt").write_text("keep")
-    for tool, args in [("edit_file", {"path": ".zeus/a.txt", "old_str": "keep", "new_str": "gone"}), ("delete_file", {"path": ".zeus/a.txt"})]:
+        assert r["ok"] is False and ".suvai" in r["output"]
+    assert not (ws_dir / ".suvai").exists()
+    (ws_dir / ".suvai").mkdir()
+    (ws_dir / ".suvai" / "a.txt").write_text("keep")
+    for tool, args in [("edit_file", {"path": ".suvai/a.txt", "old_str": "keep", "new_str": "gone"}), ("delete_file", {"path": ".suvai/a.txt"})]:
         r = asyncio.run(h.call(tool, **args))
         assert r["ok"] is False
-    assert (ws_dir / ".zeus" / "a.txt").read_text() == "keep"
+    assert (ws_dir / ".suvai" / "a.txt").read_text() == "keep"
 
 
-def test_zeus_folder_hidden_from_listing_and_search(db, ws_dir):
+def test_suvai_folder_hidden_from_listing_and_search(db, ws_dir):
     from tests.conftest import Harness
     import asyncio
-    (ws_dir / ".zeus").mkdir()
-    (ws_dir / ".zeus" / "s.json").write_text("needle")
+    (ws_dir / ".suvai").mkdir()
+    (ws_dir / ".suvai" / "s.json").write_text("needle")
     (ws_dir / "a.txt").write_text("needle")
     h = Harness(db, ws_dir, mode="trusted")
-    assert ".zeus" not in asyncio.run(h.call("list_files", path=".", recursive=True))["output"]
+    assert ".suvai" not in asyncio.run(h.call("list_files", path=".", recursive=True))["output"]
     out = asyncio.run(h.call("search_files", pattern="needle"))["output"]
     assert "a.txt" in out and "s.json" not in out
 
@@ -176,9 +176,9 @@ def test_old_database_is_migrated_with_session_uids(tmp_path):
 def test_writes_are_debounced_and_flushed(tmp_path, proj):
     client, app = make_client(tmp_path)
     p, sid = seed(app, client, proj)
-    z: ZeusFiles = app.state.zfiles
+    z: SuvaiFiles = app.state.zfiles
     uid = app.state.db.one("SELECT uid FROM sessions WHERE id=?", (sid,))["uid"]
-    f = proj / ".zeus" / "chat" / "sessions" / f"{uid}.json"
+    f = proj / ".suvai" / "chat" / "sessions" / f"{uid}.json"
     f.unlink()
     for _ in range(5):
         z.schedule(sid)
@@ -187,10 +187,10 @@ def test_writes_are_debounced_and_flushed(tmp_path, proj):
     assert f.exists()
 
 
-def test_database_deleted_while_running_is_repopulated_from_zeus_files(tmp_path, proj):
+def test_database_deleted_while_running_is_repopulated_from_suvai_files(tmp_path, proj):
     client, app = make_client(tmp_path, "live.db")
     p, sid = seed(app, client, proj)
-    (tmp_path / "live.db").unlink()                       # data folder wiped while Zeus-Agent is open
+    (tmp_path / "live.db").unlink()                       # data folder wiped while Suvai Agent is open
     client.post("/api/projects", json={"path": str(proj)})                                     # (the folder is opened again: its history is read back)
     projects = client.get("/api/projects").json()
     assert [x["path"] for x in projects] == [str(proj)]

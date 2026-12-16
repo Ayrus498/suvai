@@ -11,7 +11,7 @@ def router(ctx) -> APIRouter:
 
     @r.get("/api/convert/formats")
     async def convert_formats():
-        """Which attachment types Zeus-Agent can turn into Markdown, and whether MarkItDown is installed."""
+        """Which attachment types Suvai Agent can turn into Markdown, and whether MarkItDown is installed."""
         return convert_service.info()
 
     @r.post("/api/convert/install")

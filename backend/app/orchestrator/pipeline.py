@@ -22,7 +22,7 @@ from .state import Store, can_run, sha
 
 REASONS = {"step_limit": "it hit the step limit before finishing", "loop_detected": "it repeated the same step (a loop)", "stopped": "it was stopped",
            "error": "the model or Ollama reported an error"}
-REPAIR_PERSONA = ("\n\nYou are the debugger in a staged development process run by Zeus-Agent's Orchestrator. The tests failed; repair the project with the smallest change. "
+REPAIR_PERSONA = ("\n\nYou are the debugger in a staged development process run by Suvai Agent's Orchestrator. The tests failed; repair the project with the smallest change. "
                   "Use RELATIVE paths and edit_file for existing files.")
 
 
@@ -262,7 +262,7 @@ class Pipeline:
         first = text.strip().splitlines()[0][:120] if text.strip() else "(empty)"
         store.docs.mkdir(parents=True, exist_ok=True)
         logfile = store.docs / "debug-log.md"
-        head = "" if logfile.exists() else obsidian.frontmatter_for(store, 9, store.home.name, f"Debug log - {store.home.name}", ["zeus/debug"]) + "# Debug log\n\nEvery problem reported to the debugger, what it found and changed.\n"
+        head = "" if logfile.exists() else obsidian.frontmatter_for(store, 9, store.home.name, f"Debug log - {store.home.name}", ["suvai/debug"]) + "# Debug log\n\nEvery problem reported to the debugger, what it found and changed.\n"
         with open(logfile, "a") as f:
             f.write(head + f"\n## {time.strftime('%Y-%m-%d %H:%M')} - {first}\n\n**Report:** {text.strip()[:1500]}\n\n**Result ({status}):** {summary[:1500]}\n\n"
                     f"**Changed:** {', '.join(changed) or 'nothing'}\n\n**Tests after:** {tests or 'not run'}\n\n**Launch check:** {launched or 'not run'}\n")
@@ -281,13 +281,13 @@ class Pipeline:
         return AgentSpec(name=DEBUG.agent, system_prompt=SYSTEM_PROMPT, tools=[t for t in ollama_tools() if t["function"]["name"] in DEBUG.tools], persona=DEBUG_PERSONA, allowed=set(DEBUG.tools))
 
     async def _launch_loop(self, ctx, session: dict, spec: AgentSpec, store: Store, state: dict, log: RunLog, run: str, model: str, text: str, summary: str, st: Stage = DEBUG,
-                           lead: str = "You fixed the reported problem, but Zeus-Agent then STARTED the project to confirm it, and it did not come up.") -> tuple[str, str, list[str]]:
+                           lead: str = "You fixed the reported problem, but Suvai Agent then STARTED the project to confirm it, and it did not come up.") -> tuple[str, str, list[str]]:
         """Start the project as Launch does and see it come up. When it does not, the debugger gets the output and fixes that too, up to LAUNCH_ROUNDS times. Returns (result, summary, files changed here);
-        the result is "ok: ...", "failed: ..." or "" when the project is not something Zeus-Agent can start."""
+        the result is "ok: ...", "failed: ..." or "" when the project is not something Suvai Agent can start."""
         changed: set[str] = set()
         res: dict = {}
         if launcher.detect(store.root, state.get("launch"))["kind"] == "unknown" and model:      # nothing says how to start it: an agent writes the launcher script
-            events = await self._agent_run(ctx, session, spec, "Zeus-Agent cannot tell how to start this project. Write a launcher script run.sh in the project folder that prepares what the program needs "
+            events = await self._agent_run(ctx, session, spec, "Suvai Agent cannot tell how to start this project. Write a launcher script run.sh in the project folder that prepares what the program needs "
                                            "(virtual environment, requirements, node_modules) and then starts it (bash run.sh must work from a clean checkout), run it yourself to check it, and report. "
                                            "If the project is a library with nothing to start, say so and write nothing.", st, log, run, model)
             changed |= {str(e["args"].get("path")) for e in events if e.get("type") == "tool_call" and e.get("name") in ("create_file", "edit_file") and isinstance(e.get("args"), dict) and e["args"].get("path")}
@@ -320,9 +320,9 @@ class Pipeline:
             return "", summary, sorted(changed)
         verdict = ("ok: " if res["ok"] else "failed: ") + f"{res['kind']}: {res['detail']}"
         if res["ok"]:
-            summary = summary + f"\n\nConfirmed by Zeus-Agent: it started the project ({res['command'] or res['kind']}) and it came up. {res['detail']}."
+            summary = summary + f"\n\nConfirmed by Suvai Agent: it started the project ({res['command'] or res['kind']}) and it came up. {res['detail']}."
         else:
-            summary = summary + f"\n\nNot confirmed: Zeus-Agent started the project ({res['command']}) and it did not come up. {res['detail']}\n{res['output'][-600:]}"
+            summary = summary + f"\n\nNot confirmed: Suvai Agent started the project ({res['command']}) and it did not come up. {res['detail']}\n{res['output'][-600:]}"
         return verdict, summary, sorted(changed)
 
     AUTO_FIXES = 5                                                                     # how many times a stage fixes its own failure before it is handed to a human
@@ -559,7 +559,7 @@ class Pipeline:
         if passed:
             self._write_results(store, cmd, rounds, output, True, False)
             verdict, summary, _ = await self._launch_loop(ctx, session, self._debug_spec(), store, state, log, run, model, "", "", BY_N[7],
-                                                          "The tests pass, but Zeus-Agent STARTED the project to confirm that it runs, and it did not come up.")
+                                                          "The tests pass, but Suvai Agent STARTED the project to confirm that it runs, and it did not come up.")
             if verdict:
                 with open(store.docs / "07-test-results.md", "a") as f:
                     f.write(f"\n## Launch check\n\n{verdict}\n")

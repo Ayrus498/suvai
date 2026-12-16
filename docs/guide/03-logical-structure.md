@@ -1,7 +1,7 @@
 ---
 title: "3. Logical structure"
 aliases: ["Logical structure", "03-logical-structure"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 
@@ -10,7 +10,7 @@ updated: 2026-12-04
 > [!abstract] In short
 > Thin clients, one authoritative backend, and a layered set of Python packages whose import rules are enforced by a test. State lives in your folders; the database is only an index.
 
-How Zeus-Agent is divided, which part may use which, and where each responsibility lives. File-level detail is in [Project structure](../STRUCTURE.md); this chapter is the mental model.
+How Suvai Agent is divided, which part may use which, and where each responsibility lives. File-level detail is in [Project structure](../STRUCTURE.md); this chapter is the mental model.
 
 ## The three tiers
 
@@ -18,7 +18,7 @@ How Zeus-Agent is divided, which part may use which, and where each responsibili
 flowchart TB
     subgraph Clients["Clients (thin: render and ask, never decide)"]
         W["Desktop window<br/>Tauri + React"]
-        C["Terminal app<br/>zeus --cli"]
+        C["Terminal app<br/>suvai --cli"]
         E["End-to-end tests<br/>Playwright / pty"]
     end
     subgraph Backend["Backend (the only authority)"]
@@ -64,7 +64,7 @@ The import rules are enforced by `backend/tests/test_architecture.py`: a change 
 | `modelhub` | which model is best for which job (Arena scores) and what fits this machine | core |
 | `memory` | project notes, user memory across projects, the rolling summary of long conversations | core |
 | `toolchain` | what an agent can do to a project: the tools, schemas and argument repair, text edits, write guards, the permission engine, the runner, the bubblewrap sandbox, checkpoints | core, memory |
-| `workspace` | projects, conversations, the live `SessionRuntime`, the `.zeus` mirror and restore, the event log | core, toolchain |
+| `workspace` | projects, conversations, the live `SessionRuntime`, the `.suvai` mirror and restore, the event log | core, toolchain |
 | `agents` | running a conversation: the loop, skills choice, subagents, learning review, missions, Auto routing, token-budget trimming | core, memory, modelconnectors, system, toolchain, workspace |
 | `orchestrator` | the staged development pipeline: stages, state, self-healing, verification, repair, plan check, launch, deployment, child pipelines | agents, core, toolchain, workspace |
 | `documents` | document to Markdown conversion in an isolated worker | (isolated) |
@@ -100,11 +100,11 @@ The Orchestrator screen has three columns:
 | What | Where | Role |
 |---|---|---|
 | Project files you are working on | your folder | the work itself; edited in place |
-| A folder's chat sessions | `<project>/.zeus/chat/sessions/<uid>.json` | source of truth for the conversation |
-| The Orchestrator's state, documents index, console, run logs | `<project>/.zeus/orchestrator/` and `<project>/docs/` | source of truth for the pipeline |
-| Event logs | `<project>/.zeus/{chat,orchestrator}/events/<uid>.jsonl` | the record of what happened |
-| Usage numbers | `<project>/.zeus/*/usage/` | the Token usage window |
-| Tool-wide settings, skills, memories | `~/.zeus` | follows you across projects |
+| A folder's chat sessions | `<project>/.suvai/chat/sessions/<uid>.json` | source of truth for the conversation |
+| The Orchestrator's state, documents index, console, run logs | `<project>/.suvai/orchestrator/` and `<project>/docs/` | source of truth for the pipeline |
+| Event logs | `<project>/.suvai/{chat,orchestrator}/events/<uid>.jsonl` | the record of what happened |
+| Usage numbers | `<project>/.suvai/*/usage/` | the Token usage window |
+| Tool-wide settings, skills, memories | `~/.suvai` | follows you across projects |
 | Index of projects, sessions, messages, file changes | SQLite in the data folder | an index; rebuilt from the folders if lost |
 
 Next: [04. The agent flow](04-agent-flow.md).

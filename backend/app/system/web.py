@@ -62,7 +62,7 @@ async def probe(url: str) -> dict:
     if not valid_web_url(url):
         return {"ok": False, "kind": "invalid", "error": "Only http:// and https:// addresses can be opened."}
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0), follow_redirects=True, max_redirects=5, headers={"User-Agent": "zeus-agent"}) as c:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0), follow_redirects=True, max_redirects=5, headers={"User-Agent": "suvai-agent"}) as c:
             async with c.stream("GET", url, headers={"Accept": "text/html,*/*;q=0.8"}) as r:
                 ctype = r.headers.get("content-type", "")
                 body = b""

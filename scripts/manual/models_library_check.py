@@ -1,7 +1,7 @@
 """Real-browser check of the Models window: models that are only in the public Ollama library are findable and can be pulled.
 
 Needs a running backend (scripts/run-backend.sh) and UI (cd frontend && npm run dev), internet access to ollama.com, and Playwright
-with Chromium. Use a throw-away ZEUS_HOME/ZEUS_DATA_DIR for the backend. Nothing is downloaded: the Download request is intercepted.
+with Chromium. Use a throw-away SUVAI_HOME/SUVAI_DATA_DIR for the backend. Nothing is downloaded: the Download request is intercepted.
 
     python scripts/e2e_models_library.py [http://localhost:1420] [model-name]      (default model: ornith)
 

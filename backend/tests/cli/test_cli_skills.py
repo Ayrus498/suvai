@@ -1,4 +1,4 @@
-"""`zeus --cli`: the /skills command, the memory targets and how skill events are shown."""
+"""`suvai --cli`: the /skills command, the memory targets and how skill events are shown."""
 import io
 
 from rich.console import Console
@@ -10,7 +10,7 @@ from app.cli.ui.render import Renderer
 
 KIT = {"auto_skills": True, "project": True, "agents": [], "skills": [
     {"slug": "test-writing", "name": "Writing tests", "description": "Write automated tests", "scope": "builtin", "tags": ["test"], "applies_to": [], "triggers": ["tests", "pytest"], "instructions": "## Procedure\n1. read", "path": "/b/test-writing/SKILL.md"},
-    {"slug": "deploy", "name": "Deploy", "description": "How we deploy", "scope": "project", "tags": ["ops"], "applies_to": ["node"], "triggers": ["deploy"], "instructions": "1. make deploy", "path": "/p/.zeus/skills/deploy/SKILL.md"},
+    {"slug": "deploy", "name": "Deploy", "description": "How we deploy", "scope": "project", "tags": ["ops"], "applies_to": ["node"], "triggers": ["deploy"], "instructions": "1. make deploy", "path": "/p/.suvai/skills/deploy/SKILL.md"},
 ]}
 
 
@@ -57,7 +57,7 @@ def test_a_draft_is_shown_with_the_model_and_the_warnings():
 
 
 def test_a_memory_store_is_shown_with_its_usage():
-    m = {"target": "user", "label": "About you", "entries": ["Prefers short answers"], "chars": 21, "limit": 1375, "percent": 2, "path": "/h/.zeus/memories/USER.md", "text": ""}
+    m = {"target": "user", "label": "About you", "entries": ["Prefers short answers"], "chars": 21, "limit": 1375, "percent": 2, "path": "/h/.suvai/memories/USER.md", "text": ""}
     assert "Prefers short answers" in text(sv.memory_target_view(m)) and "21 of 1,375 characters (2%)" in text(sv.memory_target_view(m))
     assert "Nothing in" in text(sv.memory_target_view({**m, "entries": []})) and "/memory user add" in text(sv.memory_target_view({**m, "entries": []}))
 
@@ -74,7 +74,7 @@ def test_the_engines_choice_and_memory_writes_are_shown_in_the_stream():
     out = render({"type": "skills_used", "skills": [{"slug": "test-writing", "name": "Writing tests", "scope": "builtin", "why": ["“tests”", "tag test", "x"]}]})
     assert "skills" in out and "Writing tests" in out and "“tests”, tag test" in out
     assert "your profile" in render({"type": "memory_saved", "note": "Prefers short answers", "added": True, "target": "user", "action": "add"})
-    assert "Zeus-Agent's notes" in render({"type": "memory_saved", "note": "x", "added": True, "target": "notes", "action": "add"})
+    assert "Suvai Agent's notes" in render({"type": "memory_saved", "note": "x", "added": True, "target": "notes", "action": "add"})
     assert "updated project memory" in render({"type": "memory_saved", "note": "x", "added": True, "target": "project", "action": "patch"})
     assert "already in project memory" in render({"type": "memory_saved", "note": "x", "added": False})
     assert "saved the skill" in render({"type": "skill_saved", "name": "Deploy", "scope": "project", "slug": "deploy"})

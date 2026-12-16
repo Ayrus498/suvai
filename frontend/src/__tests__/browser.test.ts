@@ -121,7 +121,7 @@ describe("the Browser tool's state", () => {
     vi.spyOn(api, "browserProbe").mockResolvedValue(ok());
     useBrowser.getState().open("http://localhost:1420/");
     await vi.waitFor(() => expect(useBrowser.getState().phase).toBe("error"));
-    expect(useBrowser.getState().error).toMatch(/Zeus-Agent itself/);
+    expect(useBrowser.getState().error).toMatch(/Suvai Agent itself/);
 
     let slow!: (p: WebProbe) => void;
     const probe = vi.spyOn(api, "browserProbe").mockImplementationOnce(() => new Promise((r) => { slow = r; })).mockResolvedValueOnce(ok({ title: "Newer" }));

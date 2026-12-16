@@ -1,7 +1,7 @@
 ---
 title: "Project structure"
 aliases: ["STRUCTURE"]
-tags: [zeus, zeus/architecture]
+tags: [suvai, suvai/architecture]
 updated: 2026-12-04
 ---
 
@@ -73,9 +73,9 @@ backend/app/                 the backend (python -m app) and the terminal app (p
     intent.py                  what a message in the one prompt is: request, feedback, change request or error to debug
     children.py, spawner.py, locks.py, gitwork.py   child pipelines: caps and results and the merge; starting, queueing, finishing and recovering them; path locks; worktrees and branches
   workspace/                 projects, conversations and their persistence; the managers own their tables' SQL (activity.py: file changes, executions; eventlog.py: the append-only event log of each conversation); the API layer writes none (tests/test_architecture.py)
-    layout.py                  every path: ~/.zeus, <project>/.zeus/{chat,orchestrator}, ~/.zeus/chat/<id>
-    projects.py, sessions.py, runtime.py (live event bus), zeusdir.py (the .zeus copies of conversations), usagefiles.py (token usage files), state.py (state.json: where you were)
-    agentkit.py                agents (personas) and skills (instructions): Markdown files in <project>/.zeus/{agents,skills} or ~/.zeus/{agents,skills}; built-in skills in builtin_skills/
+    layout.py                  every path: ~/.suvai, <project>/.suvai/{chat,orchestrator}, ~/.suvai/chat/<id>
+    projects.py, sessions.py, runtime.py (live event bus), suvaidir.py (the .suvai copies of conversations), usagefiles.py (token usage files), state.py (state.json: where you were)
+    agentkit.py                agents (personas) and skills (instructions): Markdown files in <project>/.suvai/{agents,skills} or ~/.suvai/{agents,skills}; built-in skills in builtin_skills/
     skillselect.py, skillgen.py  choosing skills for a request, and the local-model skill writer
   documents/                 attaching documents: conversion to Markdown (service.py, worker.py)
   maintenance/               reset to a fresh installation (reset.py) and uninstall cleanup (cleanup.py)

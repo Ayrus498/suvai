@@ -136,7 +136,7 @@ async def test_save_skill_goes_through_permissions_and_the_saver(harness):
     h.ctx.skill_saver = saver
     run = lambda **a: h.tools.execute(h.ctx, "save_skill", a)                                                    # noqa: E731  (`name` clashes with call's own argument)
     r = await run(name="Release notes", description="Write release notes", instructions="1. Read the git log", triggers="release notes, changelog")
-    assert r["ok"] and saved["scope"] == "project" and saved["triggers"] == "release notes, changelog" and h.requests[0]["target"].endswith(".zeus/skills/release-notes/SKILL.md")
+    assert r["ok"] and saved["scope"] == "project" and saved["triggers"] == "release notes, changelog" and h.requests[0]["target"].endswith(".suvai/skills/release-notes/SKILL.md")
     assert [e["type"] for e in h.events if e["type"] == "skill_saved"] == ["skill_saved"]
     refused = await run(name="X skill", description="d", instructions="1. y")
     assert not refused["ok"] and "Permission denied" in refused["output"]

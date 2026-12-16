@@ -237,7 +237,7 @@ def gui_model_load_progress(c):
     loading = pg.locator("[data-testid=model-load-status][data-phase=loading], [data-testid=model-load-status][data-phase=unloading]")
     loading.first.wait_for(timeout=5000)
     expect("fake-slow:1b" in status.inner_text() and "not ready" in status.inner_text() or "Unloading" in status.inner_text(), f"the progress should name the model: {status.inner_text()}")
-    expect(pg.locator(".zeus-indeterminate").count() == 1, "a progress bar should show while loading")
+    expect(pg.locator(".suvai-indeterminate").count() == 1, "a progress bar should show while loading")
     sid = http("GET", f"{st.api}/api/sessions")[0]["id"]
     before = len(http("GET", f"{st.api}/api/sessions/{sid}/messages"))
     pg.locator("textarea").first.fill("hello while loading")                         # typing is allowed...
@@ -486,7 +486,7 @@ def gui_no_folder_chat(c):
     expect("files are in" in pg.get_by_test_id("folder-note").inner_text(), "its own folder is still there with the file")
 
 
-@case("gui", "Zeus-Agentic Orchestrator: laid out like a chat session, seven approved stages, a failing test repaired, the timeline and report, a change request")
+@case("gui", "Suvai-Agentic Orchestrator: laid out like a chat session, seven approved stages, a failing test repaired, the timeline and report, a change request")
 def gui_orchestrator(c):
     pg, st = c.page, c.stack
     proj = orch_project(st, "calcservice")
@@ -496,8 +496,8 @@ def gui_orchestrator(c):
     pg.wait_for_selector("[data-testid=welcome]", timeout=30000)
     pg.get_by_test_id("welcome-orchestrator").click()                                  # the card sits beside New chat, Open folder and New project
     pg.get_by_test_id("orchestrator").wait_for(timeout=15000)
-    expect(pg.get_by_test_id("orch-title").inner_text() == "Zeus-Agentic Orchestrator", "the heading names the Orchestrator")
-    expect(pg.title() == "Zeus-Agentic Orchestrator", f"the window title should say so: {pg.title()}")
+    expect(pg.get_by_test_id("orch-title").inner_text() == "Suvai-Agentic Orchestrator", "the heading names the Orchestrator")
+    expect(pg.title() == "Suvai-Agentic Orchestrator", f"the window title should say so: {pg.title()}")
     pg.get_by_test_id("orch-right").wait_for(timeout=15000)                            # (the right pane appears with the first data)
     expect(pg.get_by_test_id("orch-sidebar").count() == 1 and pg.get_by_test_id("orch-stream").count() == 1 and pg.get_by_test_id("orch-prompt").count() == 1 and pg.get_by_test_id("orch-right").count() == 1,
            "left column, pipeline conversation with a prompt box, and right pane, like a chat session")
@@ -603,9 +603,9 @@ def gui_orchestrator(c):
     expect("Repair rounds: 1" in (work / "docs" / "08-run-report.md").read_text(), "docs/08-run-report.md should be written")
     pg.get_by_test_id("orch-tab-usage").click()                                         # the existing Usage panel is reused
     pg.get_by_test_id("orch-tab-document").click()
-    state = json.loads((work / ".zeus" / "orchestrator" / "state.json").read_text())
+    state = json.loads((work / ".suvai" / "orchestrator" / "state.json").read_text())
     expect(all(v["status"] == "approved" for v in state["stages"].values()), f"every stage should be approved in state.json: {state['stages']}")
-    expect(any((work / ".zeus" / "orchestrator" / "runs").glob("*.jsonl")), "the run log should exist")
+    expect(any((work / ".suvai" / "orchestrator" / "runs").glob("*.jsonl")), "the run log should exist")
 
     pg.get_by_test_id("orch-input").fill("fix the rounding bug in add")
     pg.get_by_test_id("orch-input").press("Enter")
@@ -634,7 +634,7 @@ def gui_orchestrator(c):
     expect(editable and pg.get_by_test_id("orch-stage-2").get_attribute("aria-current") == "true", "a stage's document opens editable and selects its stage")
     pg.get_by_test_id("orch-back").click()
     pg.get_by_test_id("welcome").wait_for(timeout=10000)
-    expect(pg.title() == "Zeus-Agent", f"the title goes back: {pg.title()}")
+    expect(pg.title() == "Suvai Agent", f"the title goes back: {pg.title()}")
 
 
 @case("gui", "Token usage window: Export saves the data as JSON, Import shows a file (not live), and a bad file is refused")
@@ -655,7 +655,7 @@ def gui_usage_export_import(c):
     out = st.tmp / "usage-export.json"
     dl.value.save_as(out)
     doc = json.loads(out.read_text())
-    expect(doc["format"] == "zeus-usage" and doc["version"] == 1 and doc["scope"] == "session" and len(doc["sessions"]) == 1, f"the file should be a one-conversation usage export: {list(doc)}")
+    expect(doc["format"] == "suvai-usage" and doc["version"] == 1 and doc["scope"] == "session" and len(doc["sessions"]) == 1, f"the file should be a one-conversation usage export: {list(doc)}")
     turns = doc["sessions"][0]["turns"]
     expect(turns and turns[0]["prompt_tokens"] == 11 and turns[0]["completion_tokens"] == 7 and str(st.tmp) not in out.read_text(), "the file holds the model calls and no folder paths")
     win.get_by_test_id("usage-note").wait_for(timeout=5000)
@@ -676,7 +676,7 @@ def gui_usage_export_import(c):
     bad = st.tmp / "usage-bad.json"                                                        # a file that is not a usage export
     bad.write_text('{"hello": "world"}')
     win.get_by_test_id("usage-import-input").set_input_files(str(bad))
-    win.wait_for_function("() => document.querySelector('[data-testid=usage-note]')?.innerText.includes('not a Zeus-Agent token usage export')", timeout=5000)
+    win.wait_for_function("() => document.querySelector('[data-testid=usage-note]')?.innerText.includes('not a Suvai Agent token usage export')", timeout=5000)
     expect(win.get_by_test_id("usage-imported-banner").count() == 1, "a refused file leaves what was on screen")
 
     win.get_by_test_id("usage-back-live").click()
@@ -853,7 +853,7 @@ def gui_orchestrator_studio(c):
 
     pg.get_by_test_id("orch-studio-button").click()                                     # the studio
     pg.get_by_test_id("orch-studio").wait_for(timeout=10000)
-    expect(pg.get_by_test_id("orch-title").inner_text() == "Zeus-Agentic Orchestrator", "the heading stays")
+    expect(pg.get_by_test_id("orch-title").inner_text() == "Suvai-Agentic Orchestrator", "the heading stays")
     pg.wait_for_function("() => document.querySelectorAll('[data-testid=studio-card]').length >= 3", timeout=15000)
     cards = pg.locator("[data-testid=studio-card]").evaluate_all("els => els.map(e => e.dataset.project + '/' + e.dataset.pipeline)")
     expect({"studio-a/main", "studio-a/export-feature", "studio-b/main"} <= set(cards), f"the studio lists every pipeline of every project: {cards}")
@@ -957,13 +957,13 @@ def gui_orchestrator_console(c):
     http("PUT", f"{st.api}/api/orchestrator/{proj['id']}/setup", {"request": "A tiny library", "models": {"coding": "fake-coder:1b", "planning": "fake-coder:1b"}})
     http("POST", f"{st.api}/api/orchestrator/{proj['id']}/stages/1/run", {"feedback": ""})
     work = Path(proj["path"])
-    f = work / ".zeus" / "orchestrator" / "console.jsonl"
+    f = work / ".suvai" / "orchestrator" / "console.jsonl"
     for _ in range(120):
         if f.is_file() and "finished" in f.read_text():
             break
         time.sleep(0.25)
     stored = [json.loads(l) for l in f.read_text().splitlines()]
-    expect(stored and all(r["stage"] == 1 for r in stored) and any(r["text"].startswith("create_file") for r in stored), f"the run's lines are stored in the project's .zeus folder: {stored[:3]}")
+    expect(stored and all(r["stage"] == 1 for r in stored) and any(r["text"].startswith("create_file") for r in stored), f"the run's lines are stored in the project's .suvai folder: {stored[:3]}")
     n = stored[-1]["n"]
     with open(f, "a") as out:                                                                       # a long console: 600 more lines
         for i in range(1, 601):
@@ -1095,10 +1095,10 @@ def gui_orchestrator_files_and_launch(c):
     pg.get_by_test_id("skill-wrote").wait_for(timeout=30000)
     pg.get_by_test_id("skill-save").click()
     for _ in range(40):
-        if (work / ".zeus" / "skills" / "release-checklist" / "SKILL.md").is_file():
+        if (work / ".suvai" / "skills" / "release-checklist" / "SKILL.md").is_file():
             break
         time.sleep(0.25)
-    expect((work / ".zeus" / "skills" / "release-checklist" / "SKILL.md").is_file(), "the skill made from the run is saved for this project")
+    expect((work / ".suvai" / "skills" / "release-checklist" / "SKILL.md").is_file(), "the skill made from the run is saved for this project")
     # a failed Launch goes to the debugger by itself; it fixes, starts the project again to confirm, and the entry keeps the outcome
     http("PUT", f"{st.api}/api/orchestrator/{proj['id']}/launch", {"kind": "terminal", "command": "node nothere.js"})
     pg.get_by_test_id("orch-launch").click()
@@ -1137,7 +1137,7 @@ def gui_orchestrator_files_and_launch(c):
     pg.get_by_test_id("orch-tab-document").click()
     # the documents are in Obsidian's format, with an index note, and open in Obsidian from the Document tab
     srs = (work / "docs" / "01-srs.md").read_text()
-    expect(srs.startswith("---\n") and "tags: [zeus, zeus/requirements]" in srs and "[[02-system-spec]]" in srs, f"a stage document has Obsidian properties and links: {srs[:200]!r}")
+    expect(srs.startswith("---\n") and "tags: [suvai, suvai/requirements]" in srs and "[[02-system-spec]]" in srs, f"a stage document has Obsidian properties and links: {srs[:200]!r}")
     index = (work / "docs" / "index.md").read_text()
     expect("[[01-srs]]" in index and "```mermaid" in index and (work / "docs" / ".obsidian" / "app.json").is_file(), "the docs folder has an index note and vault settings")
     pg.get_by_test_id("orch-tab-document").click()
@@ -1281,11 +1281,11 @@ def gui_browser_auto_and_file_menu(c):
     pg.wait_for_selector("text=Generation stopped", timeout=20000)
 
 
-@case("gui", "New agent and Skills: saved as files in the project's .zeus or ~/.zeus, an agent can start a chat, /<skill> applies a skill")
+@case("gui", "New agent and Skills: saved as files in the project's .suvai or ~/.suvai, an agent can start a chat, /<skill> applies a skill")
 def gui_agents_and_skills(c):
     pg, st = c.page, c.stack
     enter(pg, st.ui)
-    proj_zeus = st.project_dir / ".zeus"
+    proj_suvai = st.project_dir / ".suvai"
     # an agent for this project
     pg.get_by_test_id("sidebar-new-agent").click()
     pg.get_by_test_id("kit-dialog").wait_for(timeout=10000)
@@ -1293,16 +1293,16 @@ def gui_agents_and_skills(c):
     pg.get_by_test_id("kit-name").fill("Haiku bot")
     pg.get_by_test_id("kit-description").fill("Answers in haiku")
     pg.get_by_test_id("kit-instructions").fill("Always answer in a haiku.")
-    expect("/.zeus/agents/" in pg.get_by_test_id("kit-where").inner_text(), "the dialog should show where the agent is saved")
+    expect("/.suvai/agents/" in pg.get_by_test_id("kit-where").inner_text(), "the dialog should show where the agent is saved")
     pg.get_by_test_id("kit-save").click()
     pg.get_by_test_id("kit-item").first.wait_for(timeout=10000)
-    f = proj_zeus / "agents" / "haiku-bot.md"
-    expect(f.is_file() and "Always answer in a haiku." in f.read_text() and "name: Haiku bot" in f.read_text(), "the agent should be a Markdown file in <project>/.zeus/agents")
+    f = proj_suvai / "agents" / "haiku-bot.md"
+    expect(f.is_file() and "Always answer in a haiku." in f.read_text() and "name: Haiku bot" in f.read_text(), "the agent should be a Markdown file in <project>/.suvai/agents")
     pg.get_by_role("button", name="Close", exact=True).first.click()
     # a skill for every project (typed by hand in the Skills tab)
     pg.get_by_test_id("sidebar-skills").click()
     pg.get_by_test_id("skills-panel").wait_for(timeout=10000)
-    expect(pg.get_by_test_id("skill-item").filter(has_text="Writing tests").count() == 1, "the skills that come with Zeus-Agent are listed")
+    expect(pg.get_by_test_id("skill-item").filter(has_text="Writing tests").count() == 1, "the skills that come with Suvai Agent are listed")
     pg.get_by_test_id("skill-new").click()
     pg.get_by_test_id("skill-name").fill("Release notes")
     pg.get_by_test_id("skill-description").fill("How we write release notes")
@@ -1311,7 +1311,7 @@ def gui_agents_and_skills(c):
     pg.get_by_test_id("skill-save").click()
     pg.get_by_test_id("skill-item").filter(has_text="Release notes").wait_for(timeout=10000)
     sk = st.home / "skills" / "release-notes" / "SKILL.md"
-    expect(sk.is_file() and "Group the notes by feature." in sk.read_text(), f"the skill should be saved in the user's zeus folder: {sk}")
+    expect(sk.is_file() and "Group the notes by feature." in sk.read_text(), f"the skill should be saved in the user's suvai folder: {sk}")
     pg.get_by_role("button", name="Files", exact=True).first.click()
     # a chat that starts with the agent
     pg.get_by_test_id("sidebar-new-chat").click()
@@ -1344,16 +1344,16 @@ def gui_agents_and_skills(c):
     pg.locator("[data-testid=skill-item][data-slug=release-notes]").get_by_test_id("skill-delete").click()
     pg.get_by_test_id("confirm-ok").click()
     pg.locator("[data-testid=skill-item][data-slug=release-notes]").wait_for(state="detached", timeout=10000)
-    expect(not (proj_zeus / "agents").exists() and not (st.home / "skills").exists(), "deleting the last entry should leave no empty folder")
+    expect(not (proj_suvai / "agents").exists() and not (st.home / "skills").exists(), "deleting the last entry should leave no empty folder")
 
 
-@case("gui", "Skills: a local model writes a skill, it is saved, and the engine then picks it for a matching request; memory about you and Zeus-Agent's notes persist")
+@case("gui", "Skills: a local model writes a skill, it is saved, and the engine then picks it for a matching request; memory about you and Suvai Agent's notes persist")
 def gui_skills_creator_and_engine(c):
     pg, st = c.page, c.stack
     enter(pg, st.ui)
     pg.get_by_test_id("sidebar-skills").click()
     pg.get_by_test_id("skills-panel").wait_for(timeout=10000)
-    expect(int(pg.get_by_test_id("skills-count").inner_text().split()[0]) >= 10, "the skills that come with Zeus-Agent are listed")
+    expect(int(pg.get_by_test_id("skills-count").inner_text().split()[0]) >= 10, "the skills that come with Suvai Agent are listed")
     expect(pg.get_by_test_id("skills-auto").is_checked(), "skills are chosen automatically by default")
     pg.get_by_test_id("skill-new").click()                                                # the creator: describe it, a local model writes it
     pg.get_by_test_id("skill-describe").fill("how this project cuts a release")
@@ -1366,7 +1366,7 @@ def gui_skills_creator_and_engine(c):
     item = pg.locator("[data-testid=skill-item][data-slug=release-checklist]")
     item.wait_for(timeout=10000)
     expect(item.get_attribute("data-scope") == "project", "it is saved for this project by default")
-    f = st.project_dir / ".zeus" / "skills" / "release-checklist" / "SKILL.md"
+    f = st.project_dir / ".suvai" / "skills" / "release-checklist" / "SKILL.md"
     expect(f.is_file() and "triggers: release checklist, cut a release, ship a version" in f.read_text() and "4. Announce it." in f.read_text(), "the skill is a file with its triggers")
     pg.get_by_test_id("skills-try-input").fill("please cut a release of this project")        # which skills would a request get?
     pg.get_by_test_id("skills-try-go").click()
@@ -1399,7 +1399,7 @@ def gui_skills_creator_and_engine(c):
     pg.get_by_test_id("memory-global-note").press("Enter")
     pg.wait_for_function("() => document.querySelector('[data-testid=memory-global-text]')?.value.includes('Prefers short answers')", timeout=10000)
     expect("/1,375" in pg.get_by_test_id("memory-global-usage").inner_text().replace(" ", ""), "the usage is shown against the limit")
-    expect("Prefers short answers" in (st.home / "memories" / "USER.md").read_text(), "the memory is a plain file in ~/.zeus/memories")
+    expect("Prefers short answers" in (st.home / "memories" / "USER.md").read_text(), "the memory is a plain file in ~/.suvai/memories")
     pg.get_by_test_id("memory-tab-notes").click()
     pg.get_by_test_id("memory-global-note").fill("This laptop has 16 GB of RAM")
     pg.get_by_test_id("memory-global-note").press("Enter")
@@ -1439,10 +1439,10 @@ def gui_orchestration_tools_and_learning(c):
     expect((work / "script_made.txt").read_text() == "made by a script", "the script created the file through the tools")
     pg.get_by_text(re.compile(r"Learned: .*Plan then delegate")).first.wait_for(timeout=30000)
     for _ in range(40):                                                                      # (the review writes the skill, then says so: give the disk a moment)
-        if (work / ".zeus" / "skills" / "plan-then-delegate" / "SKILL.md").is_file():
+        if (work / ".suvai" / "skills" / "plan-then-delegate" / "SKILL.md").is_file():
             break
         time.sleep(0.25)
-    expect((work / ".zeus" / "skills" / "plan-then-delegate" / "SKILL.md").is_file(), "the skill the loop learned is saved in the project")
+    expect((work / ".suvai" / "skills" / "plan-then-delegate" / "SKILL.md").is_file(), "the skill the loop learned is saved in the project")
     expect(any("Likes plans with checkable steps" in e for e in (st.home / "memories" / "USER.md").read_text().split("§")), "what it learned about the user is remembered")
     pg.locator("[data-testid=skill-item][data-slug=plan-then-delegate]").wait_for(timeout=10000)
     expect("learned" in pg.locator("[data-testid=skill-item][data-slug=plan-then-delegate]").inner_text(), "the Skills tab shows it came from the loop")
@@ -1463,8 +1463,8 @@ def gui_layout(c):
     enter(pg, c.stack.ui)
     new_chat(pg)
     expect(model_btn(pg).is_visible(), "the model dropdown should be shown")
-    expect(pg.get_by_role("button", name="Engine").count() == 0, "there is no engine to choose: Zeus-Agent runs its models with Ollama")
-    expect("llama.cpp" not in pg.locator("header").inner_text().lower(), "llama.cpp is not part of Zeus-Agent")
+    expect(pg.get_by_role("button", name="Engine").count() == 0, "there is no engine to choose: Suvai Agent runs its models with Ollama")
+    expect("llama.cpp" not in pg.locator("header").inner_text().lower(), "llama.cpp is not part of Suvai Agent")
 
 
 @case("gui", "Ollama: choose a model, chat, and the agent creates a file through a tool call")
@@ -1520,7 +1520,7 @@ def gui_memory_cross_session(c):
     box.fill("/remember Tests run with .venv/bin/pytest -q")
     box.press("Enter")
     pg.get_by_text("Saved to project memory").first.wait_for(timeout=20000)
-    mem = c.stack.project_dir / ".zeus" / "memory.md"
+    mem = c.stack.project_dir / ".suvai" / "memory.md"
     expect(mem.exists() and "Tests run with .venv/bin/pytest -q" in mem.read_text(), "memory file was not written")
     expect(mem.stat().st_mode & 0o777 == 0o600, "memory file must be private")
     new_chat(pg)
@@ -1576,7 +1576,7 @@ def gui_memory_dialog(c):
     ta.fill(ta.input_value() + "\n- The UI is React\n")
     pg.get_by_test_id("memory-save").click()
     pg.wait_for_timeout(800)
-    expect("The UI is React" in (c.stack.project_dir / ".zeus" / "memory.md").read_text(), "edit not saved")
+    expect("The UI is React" in (c.stack.project_dir / ".suvai" / "memory.md").read_text(), "edit not saved")
     pg.keyboard.press("Escape")
 
 
@@ -1623,7 +1623,7 @@ def gui_arena(c):
     pg.keyboard.press("Escape")
 
 
-@case("gui", "The GUI records where you are in ~/.zeus/state.json")
+@case("gui", "The GUI records where you are in ~/.suvai/state.json")
 def gui_state(c):
     st = c.stack.state()
     expect(st.get("client") == "gui", f"client should be gui: {st}")
@@ -1635,13 +1635,13 @@ def gui_state(c):
 
 
 # ------------------------------------------------------------------ CLI
-@case("cli", "zeus --cli --help lists --continue and no --engine; --version works")
+@case("cli", "suvai --cli --help lists --continue and no --engine; --version works")
 def cli_help(c):
     run = lambda *a: subprocess.run([backend_python(), "-m", "app.cli", *a], cwd=BACKEND, env=c.stack.env, capture_output=True, text=True, timeout=60)  # noqa: E731
     h = run("--help")
     expect(h.returncode == 0 and "--continue" in h.stdout and "--engine" not in h.stdout and "llama.cpp" not in h.stdout.lower(), h.stdout + h.stderr)
     v = run("--version")
-    expect("Zeus-Agent" in v.stdout + v.stderr, "no version output")
+    expect("Suvai Agent" in v.stdout + v.stderr, "no version output")
 
 
 @case("cli", "--continue resumes the GUI conversation: model and history")
@@ -1671,7 +1671,7 @@ def cli_continue_chat(c):
 @case("cli", "A new terminal conversation starts on the chosen model and answers")
 def cli_ollama(c):
     t = c.term = Term(c.stack, ["--model", "fake-coder:1b", str(c.stack.project_dir)])
-    expect(t.wait_for("Ask Zeus-Agent", 40), "prompt never appeared:\n" + t.screen())
+    expect(t.wait_for("Ask Suvai Agent", 40), "prompt never appeared:\n" + t.screen())
     t.buf = ""
     t.send("Say hello")
     expect(t.wait_for("Hello from fake ollama", 60), "no answer from Ollama:\n" + t.screen())
@@ -1684,7 +1684,7 @@ def cli_ollama(c):
 @case("cli", "/best coding ranks models by Arena votes and judges them against this machine")
 def cli_best(c):
     t = c.term = Term(c.stack, ["--model", "fake-coder:1b", str(c.stack.project_dir)])
-    expect(t.wait_for("Ask Zeus-Agent", 40), "prompt never appeared:\n" + t.screen())
+    expect(t.wait_for("Ask Suvai Agent", 40), "prompt never appeared:\n" + t.screen())
     t.buf = ""
     t.send("/best coding all")
     expect(t.wait_for("Your computer:", 30) and t.wait_for("CC BY 4.0", 10), "no ranking printed:\n" + t.screen())
@@ -1696,14 +1696,14 @@ def cli_best(c):
 @case("cli", "/remember, /memory, /context and /compact work in the terminal and share the project memory with the GUI")
 def cli_memory(c):
     t = c.term = Term(c.stack, ["--model", "fake-coder:1b", str(c.stack.project_dir)])
-    expect(t.wait_for("Ask Zeus-Agent", 40), "prompt never appeared:\n" + t.screen())
+    expect(t.wait_for("Ask Suvai Agent", 40), "prompt never appeared:\n" + t.screen())
     t.buf = ""
     t.send("/memory")                                            # the GUI cases saved a note: the terminal sees the same file
     expect(t.wait_for("Project memory", 20) and t.wait_for("pytest -q", 5), "the GUI's memory is not visible in the terminal:\n" + t.screen())
     t.buf = ""
     t.send("/remember The CLI can write memory too")
     expect(t.wait_for("saved to project memory", 20), "no confirmation:\n" + t.screen())
-    expect("The CLI can write memory too" in (c.stack.project_dir / ".zeus" / "memory.md").read_text(), "the note is not in the shared file")
+    expect("The CLI can write memory too" in (c.stack.project_dir / ".suvai" / "memory.md").read_text(), "the note is not in the shared file")
     t.buf = ""
     t.send("Say hello")
     expect(t.wait_for("Hello from fake ollama", 60), "no answer:\n" + t.screen())
@@ -1721,7 +1721,7 @@ def cli_memory(c):
 @case("cli", "/skills lists the skills, shows which ones a request would get, and /memory shows what follows you across projects")
 def cli_skills(c):
     t = c.term = Term(c.stack, ["--model", "fake-coder:1b", str(c.stack.project_dir)])
-    expect(t.wait_for("Ask Zeus-Agent", 40), "prompt never appeared:\n" + t.screen())
+    expect(t.wait_for("Ask Suvai Agent", 40), "prompt never appeared:\n" + t.screen())
     t.buf = ""
     t.send("/skills")
     expect(t.wait_for("available", 20) and t.wait_for("/test-writing", 5) and t.wait_for("built in", 5) and t.wait_for("/skills try", 5), "no skills list:\n" + t.screen())
@@ -1739,7 +1739,7 @@ def cli_skills(c):
     t.send("\x1b[A", enter=False)                                                         # Up: from No to Yes
     t.send("", enter=True)
     expect(t.wait_for("saved Release checklist", 20), "not saved:\n" + t.screen())
-    f = c.stack.project_dir / ".zeus" / "skills" / "release-checklist" / "SKILL.md"
+    f = c.stack.project_dir / ".suvai" / "skills" / "release-checklist" / "SKILL.md"
     expect(f.is_file() and "cut a release" in f.read_text(), "the skill is not a file in the project")
     t.buf = ""
     t.send("/skills delete release-checklist")
@@ -1780,7 +1780,7 @@ def gui_reset(c):
     pg = c.page
     st = c.stack
     enter(pg, st.ui)
-    expect((st.project_dir / ".zeus").exists() and (st.home / "state.json").exists(), "the earlier cases should have left Zeus-Agent data behind")
+    expect((st.project_dir / ".suvai").exists() and (st.home / "state.json").exists(), "the earlier cases should have left Suvai Agent data behind")
     (st.project_dir / "mine.txt").write_text("my own file")
     box = pg.locator("textarea").first
     pg.mouse.move(400, 600)                                                            # a resting pointer where the slash menu opens must not change what Enter picks
@@ -1803,12 +1803,12 @@ def gui_reset(c):
     expect(run.is_enabled(), "typing RESET should enable the button")
     pg.get_by_test_id("reset-item-conversations").locator("input").uncheck()
     pg.get_by_test_id("reset-item-conversations").locator("input").check()
-    expect((st.project_dir / ".zeus").exists(), "opening and confirming the dialog must not remove anything by itself")
+    expect((st.project_dir / ".suvai").exists(), "opening and confirming the dialog must not remove anything by itself")
     run.click()
     pg.wait_for_selector("[data-testid=reset-done]", timeout=30000)
     pg.wait_for_selector("[data-testid=welcome]", timeout=30000)                    # the page reloads itself, onto the start page
     expect(http("GET", f"{st.api}/api/projects") == [], "projects should be gone")
-    expect(not (st.project_dir / ".zeus").exists() and not (st.home / "state.json").exists(), "history and the state pointer should be gone")
+    expect(not (st.project_dir / ".suvai").exists() and not (st.home / "state.json").exists(), "history and the state pointer should be gone")
     expect((st.project_dir / "mine.txt").read_text() == "my own file", "a project's own files must never be touched")
     expect(http("GET", f"{st.api}/api/settings")["default_model"] in (None, ""), "settings should be back to defaults")
     pg.get_by_test_id("welcome-empty").wait_for(timeout=20000)                      # the app looks like a first run: no recent projects

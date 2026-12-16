@@ -15,11 +15,11 @@ const SOURCE: Record<string, string> = { bundled: "Built-in snapshot", cached: "
 const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function FitChip({ fit }: { fit: ArenaFit | null }) {
-  if (!fit) return <Chip title="The size of this model is not published, so Zeus-Agent cannot tell whether it fits">size unknown</Chip>;
+  if (!fit) return <Chip title="The size of this model is not published, so Suvai Agent cannot tell whether it fits">size unknown</Chip>;
   return <span title={fit.verdict.text}><Chip cls={LEVEL[fit.verdict.level]}>{fit.verdict.label}{fit.tps ? ` · ~${fit.tps >= 10 ? Math.round(fit.tps) : fit.tps} tok/s` : ""}</Chip></span>;
 }
 
-/** What Zeus-Agent read from this computer, in words: used to explain every verdict below it. */
+/** What Suvai Agent read from this computer, in words: used to explain every verdict below it. */
 function HardwareCard({ hw }: { hw: ArenaHardware }) {
   return (
     <div className="grid gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-xs sm:grid-cols-3" data-testid="arena-hardware">

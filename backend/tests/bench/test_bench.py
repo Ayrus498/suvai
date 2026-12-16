@@ -52,7 +52,7 @@ def test_only_a_released_pipeline_with_passing_hidden_tests_is_a_pass():
 def test_the_approver_allows_the_project_and_rejects_the_rest(tmp_path):
     d = lambda a, t: approver.decide(tmp_path, a, t)[0]
     assert d("write_file", "src/app.py") == "once" and d("create_file", str(tmp_path / "a.py")) == "once"
-    assert d("write_file", "../outside.txt") == "reject" and d("write_file", "/etc/passwd") == "reject" and d("write_file", ".zeus/state.json") == "reject"
+    assert d("write_file", "../outside.txt") == "reject" and d("write_file", "/etc/passwd") == "reject" and d("write_file", ".suvai/state.json") == "reject"
     assert d("run_command", "python3 -m pytest -q") == "once" and d("install_packages", ".venv/bin/pip install -r requirements.txt") == "once"
     assert d("run_command", "sudo rm -rf /") == "reject"
     assert d("run_command", "cat ~/.ssh/id_rsa") == "reject" and d("run_command", "cat ../../x") == "reject" and d("run_command", "ls /home/someone") == "reject"
@@ -225,12 +225,12 @@ def test_a_run_never_touches_the_owners_places_and_leaves_no_folder(tmp_path, mo
     import time
     from scripts.bench import runner
     owner = tmp_path / "ownerhome"
-    (owner / ".zeus").mkdir(parents=True)
-    (owner / ".zeus" / "settings.json").write_text("{}")
-    (owner / ".local" / "share" / "zeus").mkdir(parents=True)
-    (owner / ".local" / "share" / "zeus" / "zeus.db").write_text("x")
+    (owner / ".suvai").mkdir(parents=True)
+    (owner / ".suvai" / "settings.json").write_text("{}")
+    (owner / ".local" / "share" / "suvai").mkdir(parents=True)
+    (owner / ".local" / "share" / "suvai" / "suvai.db").write_text("x")
     monkeypatch.setenv("HOME", str(owner))
-    monkeypatch.setenv("ZEUS_BENCH_REAL_HOME", str(owner))
+    monkeypatch.setenv("SUVAI_BENCH_REAL_HOME", str(owner))
     monkeypatch.setattr(runner, "POLL_SECONDS", 0.5)
     port = runner.free_port()
     fake = subprocess.Popen([sys.executable, str(ROOT / "scripts" / "e2e" / "fake_ollama.py"), str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -242,10 +242,10 @@ def test_a_run_never_touches_the_owners_places_and_leaves_no_folder(tmp_path, mo
             except Exception:
                 time.sleep(0.25)
         before = isolation.snapshot(isolation.owner_places())
-        existing = set(Path(tempfile.gettempdir()).glob("zeus-bench-*"))
+        existing = set(Path(tempfile.gettempdir()).glob("suvai-bench-*"))
         r = runner.run_once(specs.load("intervals-lib"), "fake-coder:1b", 1, caps.Caps(wall_seconds=25, steps=150, idle_seconds=20), f"http://127.0.0.1:{port}", log=lambda *_: None)
         assert isolation.changes(before, isolation.snapshot(isolation.owner_places())) == []
-        assert set(Path(tempfile.gettempdir()).glob("zeus-bench-*")) == existing
+        assert set(Path(tempfile.gettempdir()).glob("suvai-bench-*")) == existing
         assert r["outcome"] in ("pass", "hidden_tests_failed", "failed", "stalled", "time_cap", "step_cap") and r["run_id"] and "permission_log" in r and r["outcome"] != "pass" or r["hidden_ok"]
     finally:
         try:
@@ -258,7 +258,7 @@ def test_a_run_never_touches_the_owners_places_and_leaves_no_folder(tmp_path, mo
 @pytest.mark.bench
 def test_one_real_model_run_of_the_smallest_spec(tmp_path):
     from scripts.bench.run import choose_models, installed
-    url = os.environ.get("ZEUS_BENCH_OLLAMA_URL", "http://127.0.0.1:11434")
+    url = os.environ.get("SUVAI_BENCH_OLLAMA_URL", "http://127.0.0.1:11434")
     try:
         have = installed(url)
     except Exception:

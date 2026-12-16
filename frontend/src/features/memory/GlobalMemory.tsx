@@ -6,8 +6,8 @@ import { useApp } from "../../stores/app";
 import type { MemoryTarget } from "../../services/types";
 
 const HELP = {
-  user: "Who you are: your preferences, how you like answers, the tools and languages you use. Zeus-Agent reads it at the start of every conversation in every project; it can also add to it when you ask it to remember something about you.",
-  notes: "Zeus-Agent's own notes that apply everywhere: facts about this computer, conventions that hold in all your projects, lessons it learned. Keep them short; the store is small on purpose.",
+  user: "Who you are: your preferences, how you like answers, the tools and languages you use. Suvai Agent reads it at the start of every conversation in every project; it can also add to it when you ask it to remember something about you.",
+  notes: "Suvai Agent's own notes that apply everywhere: facts about this computer, conventions that hold in all your projects, lessons it learned. Keep them short; the store is small on purpose.",
 } as const;
 
 /** One of the two memories that follow you across projects. Entries are separated by a line with §; each store has a small limit, shown as it fills. */

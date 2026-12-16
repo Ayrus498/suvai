@@ -15,8 +15,8 @@ from typing import Awaitable, Callable
 
 ALLOW, ASK, DENY = "allow", "ask", "deny"
 
-# folders that file listing, search and the file tree skip (Zeus-Agent's own data, VCS, dependencies, build output)
-IGNORE = {".zeus", ".git", "node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache",
+# folders that file listing, search and the file tree skip (Suvai Agent's own data, VCS, dependencies, build output)
+IGNORE = {".suvai", ".zeus", ".git", "node_modules", "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache",
           "target", "dist", "build", ".idea", ".next", ".cache"}
 
 

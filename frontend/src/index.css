@@ -27,20 +27,20 @@ select option, select optgroup { background-color: var(--color-surface-2); color
 select option:checked { background-color: var(--color-accent); color: var(--color-accent-foreground); }
 body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); font-size: 14px; overflow: hidden; }
 * { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
-.prose-zeus p { margin: 0.4rem 0; line-height: 1.6; }
-.prose-zeus ul, .prose-zeus ol { margin: 0.4rem 0 0.4rem 1.2rem; list-style: revert; }
-.prose-zeus h1, .prose-zeus h2, .prose-zeus h3 { font-weight: 600; margin: 0.8rem 0 0.3rem; }
-.prose-zeus code:not(pre code) { background: var(--color-surface-2); padding: 0.1rem 0.35rem; border-radius: 4px; font-family: var(--font-mono); font-size: 0.9em; }
-.prose-zeus pre { background: #0d1117; border: 1px solid var(--color-border); border-radius: 8px; padding: 0.75rem; overflow: auto; max-height: min(26rem, 55vh); margin: 0.5rem 0; font-size: 12.5px; overscroll-behavior: contain; }
-.prose-zeus pre { scrollbar-width: thin; }
-.prose-zeus pre code { font-family: var(--font-mono); background: transparent; }
-.prose-zeus a { color: var(--color-accent); text-decoration: underline; }
-.prose-zeus table { border-collapse: collapse; } .prose-zeus th, .prose-zeus td { border: 1px solid var(--color-border); padding: 2px 8px; }
+.prose-suvai p { margin: 0.4rem 0; line-height: 1.6; }
+.prose-suvai ul, .prose-suvai ol { margin: 0.4rem 0 0.4rem 1.2rem; list-style: revert; }
+.prose-suvai h1, .prose-suvai h2, .prose-suvai h3 { font-weight: 600; margin: 0.8rem 0 0.3rem; }
+.prose-suvai code:not(pre code) { background: var(--color-surface-2); padding: 0.1rem 0.35rem; border-radius: 4px; font-family: var(--font-mono); font-size: 0.9em; }
+.prose-suvai pre { background: #0d1117; border: 1px solid var(--color-border); border-radius: 8px; padding: 0.75rem; overflow: auto; max-height: min(26rem, 55vh); margin: 0.5rem 0; font-size: 12.5px; overscroll-behavior: contain; }
+.prose-suvai pre { scrollbar-width: thin; }
+.prose-suvai pre code { font-family: var(--font-mono); background: transparent; }
+.prose-suvai a { color: var(--color-accent); text-decoration: underline; }
+.prose-suvai table { border-collapse: collapse; } .prose-suvai th, .prose-suvai td { border: 1px solid var(--color-border); padding: 2px 8px; }
 
 /* the moving bar of an unknown-length wait (loading a model into memory) */
-@keyframes zeus-indeterminate { 0% { left: -35%; } 100% { left: 100%; } }
-.zeus-indeterminate { animation: zeus-indeterminate 1.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .zeus-indeterminate { animation: none; left: 0; width: 100%; opacity: .5; } }
+@keyframes suvai-indeterminate { 0% { left: -35%; } 100% { left: 100%; } }
+.suvai-indeterminate { animation: suvai-indeterminate 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .suvai-indeterminate { animation: none; left: 0; width: 100%; opacity: .5; } }
 
 /* The Orchestrator's "an agent is working" bar: a bar that slides across, since the time a stage takes is not known. */
 @keyframes orch-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }

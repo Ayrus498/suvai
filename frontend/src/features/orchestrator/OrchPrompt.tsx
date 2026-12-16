@@ -3,7 +3,7 @@ import { ArrowUp } from "lucide-react";
 
 export type Intent = "request" | "feedback" | "change" | "debug";
 
-/** The one prompt box of the Orchestrator, styled like the chat's. What you type is a new request, feedback on a phase, a change request or an error to debug: Zeus-Agent works out which
+/** The one prompt box of the Orchestrator, styled like the chat's. What you type is a new request, feedback on a phase, a change request or an error to debug: Suvai Agent works out which
  *  (a small model decides; start with /request, /feedback, /change or /debug to say it yourself) and the message appears in the conversation labelled with what it was taken as. */
 export function OrchPrompt({ request, blocked, busy, onSubmit, prefill }: { request: string; blocked: string | null; busy: boolean; onSubmit(text: string, intent?: Intent): void | Promise<void>; prefill?: { text: string; n: number; intent?: Intent } }) {
   const [text, setText] = useState("");
@@ -12,7 +12,7 @@ export function OrchPrompt({ request, blocked, busy, onSubmit, prefill }: { requ
   const [tried, setTried] = useState(false);                                                    // sent while blocked: the reason turns into a warning
   useEffect(() => { if (!blocked) setTried(false); }, [blocked]);
   const go = () => { const t = text.trim(); if (!t || busy) return; if (blocked) { setTried(true); return; } const how = forced; void Promise.resolve(onSubmit(t, how)).then(() => { setText(""); setForced(undefined); }); };
-  const hint = request ? "Feedback on a phase, a change request, or an error to debug: Zeus-Agent works out which." : "Describe the software to build. Enter saves it and starts the requirements phase.";
+  const hint = request ? "Feedback on a phase, a change request, or an error to debug: Suvai Agent works out which." : "Describe the software to build. Enter saves it and starts the requirements phase.";
   return (
     <div className="border-t border-border px-4 pb-3 pt-2" data-testid="orch-prompt">
       {blocked && <p className={`mb-1 text-[11px] ${tried ? "text-warn" : "text-muted"}`} role="status" data-testid="orch-blocked-reason">{blocked}</p>}

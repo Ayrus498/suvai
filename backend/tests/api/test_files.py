@@ -25,8 +25,8 @@ def proj(api, monkeypatch):
     (root / "sub").mkdir()
     (root / "sub" / "page.html").write_text("<p>sub</p>")
     (root / "notes.txt").write_text("my notes")
-    (root / ".zeus").mkdir()
-    (root / ".zeus" / "secret.json").write_text("{}")
+    (root / ".suvai").mkdir()
+    (root / ".suvai" / "secret.json").write_text("{}")
     s = api.post("/api/sessions", json={"project_id": p["id"], "model": MODEL}).json()
     api.pj, api.root, api.sid, api.calls = p, root, s["id"], calls
     return api
@@ -47,8 +47,8 @@ def test_a_folder_serves_its_index_and_missing_files_are_404(proj):
     assert proj.get(f"/api/sessions/{proj.sid}/serve/sub").status_code == 404                 # no index.html there
 
 
-def test_serving_stays_inside_the_project_and_out_of_dot_zeus(proj):
-    assert proj.get(f"/api/sessions/{proj.sid}/serve/.zeus/secret.json").status_code == 403
+def test_serving_stays_inside_the_project_and_out_of_dot_suvai(proj):
+    assert proj.get(f"/api/sessions/{proj.sid}/serve/.suvai/secret.json").status_code == 403
     assert proj.get(f"/api/sessions/{proj.sid}/serve/..%2F..%2Fetc%2Fpasswd").status_code in (403, 404)
     assert proj.get(f"/api/sessions/{proj.sid}/serve/%2Fetc%2Fpasswd").status_code in (403, 404)
     assert proj.get("/api/sessions/99999/serve/index.html").status_code == 404
@@ -96,7 +96,7 @@ def test_create_a_file_and_a_folder(proj):
     assert (proj.root / "docs" / "new.md").read_text() == ""
     assert fs(proj, op="create_folder", path="assets").status_code == 200 and (proj.root / "assets").is_dir()
     assert fs(proj, op="create_file", path="notes.txt").status_code == 409
-    assert fs(proj, op="create_file", path=".zeus/x").status_code == 400
+    assert fs(proj, op="create_file", path=".suvai/x").status_code == 400
     assert fs(proj, op="create_file", path="../outside.txt").status_code == 400
 
 
@@ -117,13 +117,13 @@ def test_delete_moves_to_the_trash_and_shows_in_changes(proj):
     assert fs(proj, op="delete", path="sub").status_code == 200 and not (proj.root / "sub").exists()
 
 
-def test_the_project_folder_dot_git_and_dot_zeus_cannot_be_deleted(proj):
+def test_the_project_folder_dot_git_and_dot_suvai_cannot_be_deleted(proj):
     (proj.root / ".git").mkdir()
     assert fs(proj, op="delete", path=".git").status_code == 400
-    assert fs(proj, op="delete", path=".zeus/secret.json").status_code == 400
+    assert fs(proj, op="delete", path=".suvai/secret.json").status_code == 400
     assert fs(proj, op="delete", path="missing.txt").status_code == 404
     assert fs(proj, op="delete", path="../x").status_code == 400
-    assert (proj.root / ".zeus" / "secret.json").exists()
+    assert (proj.root / ".suvai" / "secret.json").exists()
 
 
 def test_read_only_projects_and_other_sites_cannot_change_files(proj):

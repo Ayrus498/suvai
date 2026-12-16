@@ -1,4 +1,4 @@
-"""The closed learning loop, after Hermes Agent: Zeus-Agent learns from its own work and the next conversation starts with what it learned.
+"""The closed learning loop, after Hermes Agent: Suvai Agent learns from its own work and the next conversation starts with what it learned.
 
 Three parts, run after a request has been answered (never in the middle of one):
 - Nudges. Every few turns (setting `learn_memory_every`, 8) the conversation is looked at for what is worth remembering about the user and the project; after a request that took real work

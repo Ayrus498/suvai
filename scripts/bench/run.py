@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The orchestrator benchmark: `make bench-orchestrator MODELS=a,b SPECS=x,y RUNS=3`. Writes docs/benchmark/runs/<run-id>.json for each run and docs/benchmark/results-<date>.md.
-It never commits or pushes anything. It uses a real Ollama (ZEUS_BENCH_OLLAMA_URL, default http://127.0.0.1:11434)."""
+It never commits or pushes anything. It uses a real Ollama (SUVAI_BENCH_OLLAMA_URL, default http://127.0.0.1:11434)."""
 from __future__ import annotations
 
 import argparse
@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--keep", action="store_true", help="keep each run's temporary folder")
     ap.add_argument("--list", action="store_true", help="list the specs and the models that would be used, then exit")
     a = ap.parse_args(argv)
-    url = __import__("os").environ.get("ZEUS_BENCH_OLLAMA_URL", "http://127.0.0.1:11434")
+    url = __import__("os").environ.get("SUVAI_BENCH_OLLAMA_URL", "http://127.0.0.1:11434")
     ids = [s for s in a.specs.replace(" ", "").split(",") if s] or specs.all_ids()
     unknown = [s for s in ids if s not in specs.all_ids()]
     if unknown:
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     prev = json.loads(prev_files[-1].read_text()).get("summary") if prev_files else None             # (the file holds the summary under "summary")
     comparison = report.within_tolerance(prev, summary, tol) if prev else None
     text = report.markdown(summary, date, commit(), a.runs, {"wall_seconds": caps.wall_seconds, "steps": caps.steps}, tol, comparison, prev_files[-1].name if prev_files else None)
-    text += "\n## Isolation (AC3)\n\n" + ("No file under the owner's ~/.zeus or data folder was added, removed or changed during the suite.\n" if not touched else
+    text += "\n## Isolation (AC3)\n\n" + ("No file under the owner's ~/.suvai or data folder was added, removed or changed during the suite.\n" if not touched else
                                           "**These files in the owner's places changed during the suite (check whether the installed app was running):**\n" + "\n".join(f"- {t}" for t in touched[:30]) + "\n")
     (OUT / f"results-{date}.md").write_text(text)
     (OUT / f"results-{date}.json").write_text(json.dumps({"date": date, "commit": commit(), "n": a.runs, "summary": summary, "runs": ids_done}, indent=2))

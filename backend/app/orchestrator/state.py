@@ -1,5 +1,5 @@
-"""Stage progress and approvals, stored in `<project>/.zeus/orchestrator/state.json` (plus a readable run log). Written by this code only: the agent's file tools
-cannot write under .zeus/."""
+"""Stage progress and approvals, stored in `<project>/.suvai/orchestrator/state.json` (plus a readable run log). Written by this code only: the agent's file tools
+cannot write under .suvai/."""
 from __future__ import annotations
 
 import hashlib
@@ -25,12 +25,12 @@ def sha(text: str) -> str:
 THREAD_MAX = 200                                                        # messages kept in the conversation beside the pipeline
 THREAD_KINDS = ("request", "feedback", "change", "debug", "stage", "approved", "note")
 
-MAIN = "main"                                                           # the first pipeline of a project: the original layout (docs/, .zeus/orchestrator/state.json)
+MAIN = "main"                                                           # the first pipeline of a project: the original layout (docs/, .suvai/orchestrator/state.json)
 PIPELINE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
 
 def pipelines_file(root: Path) -> Path:
-    return root / ".zeus" / "orchestrator" / "pipelines.json"
+    return root / ".suvai" / "orchestrator" / "pipelines.json"
 
 
 def list_pipelines(project_path: str) -> list[dict]:
@@ -74,7 +74,7 @@ def remove_pipeline(project_path: str, pipeline: str) -> bool:
     if len(items) == len(list_pipelines(project_path)) - 1:
         return False
     pipelines_file(root).write_text(json.dumps(items, indent=1))
-    shutil.rmtree(root / ".zeus" / "orchestrator" / "pipelines" / pipeline, ignore_errors=True)
+    shutil.rmtree(root / ".suvai" / "orchestrator" / "pipelines" / pipeline, ignore_errors=True)
     return True
 
 
@@ -84,7 +84,7 @@ class Store:
             raise ValueError("bad pipeline id")
         self.home = Path(project_path)                                           # where the state, logs and console live: always the project folder
         self.pipeline = pipeline
-        base = self.home / ".zeus" / "orchestrator"
+        base = self.home / ".suvai" / "orchestrator"
         self.dir = base if pipeline == MAIN else base / "pipelines" / pipeline
         self.file = self.dir / "state.json"
         self.root = self.home                                                    # where the code and the documents are: the project, or the worktree of a child that has its own
@@ -95,9 +95,9 @@ class Store:
         self.docs = self.root / self.docs_rel
 
     def work_ok(self, w) -> bool:
-        """A worktree is only believed when it is a folder made by Zeus-Agent for this project (under .zeus/worktrees): .zeus is untrusted input."""
+        """A worktree is only believed when it is a folder made by Suvai Agent for this project (under .suvai/worktrees): .suvai is untrusted input."""
         try:
-            return Path(w).resolve().is_relative_to((self.home / ".zeus" / "worktrees").resolve()) and Path(w).is_dir()
+            return Path(w).resolve().is_relative_to((self.home / ".suvai" / "worktrees").resolve()) and Path(w).is_dir()
         except (OSError, ValueError):
             return False
 
@@ -140,7 +140,7 @@ class Store:
 
     @staticmethod
     def _load_children(st: dict, data: dict) -> None:
-        """The parent/child fields, read defensively: .zeus is untrusted, so every value is checked and capped."""
+        """The parent/child fields, read defensively: .suvai is untrusted, so every value is checked and capped."""
         rid = data.get("request_id")
         st["request_id"] = rid[:40] if isinstance(rid, str) else ""
         par = data.get("parent")
@@ -168,7 +168,7 @@ class Store:
 
     def save(self, st: dict) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
-        gi = self.home / ".zeus" / ".gitignore"
+        gi = self.home / ".suvai" / ".gitignore"
         if not gi.exists():
             gi.write_text("*\n")
         fd, tmp = tempfile.mkstemp(dir=self.dir, prefix=".state-")
@@ -187,7 +187,7 @@ class Store:
         return state
 
     def say(self, role: str, kind: str, text: str, **extra) -> dict:
-        """One message in the conversation beside the pipeline: what the user sent (request, feedback, change, debug) or what Zeus-Agent answers (a stage is ready, an approval, a debug result).
+        """One message in the conversation beside the pipeline: what the user sent (request, feedback, change, debug) or what Suvai Agent answers (a stage is ready, an approval, a debug result).
         Written to the state on disk right now, so it is there for every page that reads the pipeline."""
         msg = {"id": uuid.uuid4().hex[:8], "role": role, "kind": kind if kind in THREAD_KINDS else "note", "text": text.strip()[:4000], "at": int(time.time()), **extra}
         state = self.mutate({}, lambda s: s["thread"].append(msg) or s.__setitem__("thread", s["thread"][-THREAD_MAX:]))
@@ -217,7 +217,7 @@ class Store:
     def append_changelog(self, entry: str) -> None:
         self.docs.mkdir(parents=True, exist_ok=True)
         p = self.docs / CHANGELOG
-        head = "" if p.exists() else obsidian.frontmatter_for(self, 0, self.home.name, f"Changelog - {self.home.name}", ["zeus/changelog"]) + "# Changelog\n\nEvery change request and what it touched.\n"
+        head = "" if p.exists() else obsidian.frontmatter_for(self, 0, self.home.name, f"Changelog - {self.home.name}", ["suvai/changelog"]) + "# Changelog\n\nEvery change request and what it touched.\n"
         with open(p, "a") as f:
             f.write(head + f"\n## {time.strftime('%Y-%m-%d %H:%M')}\n{entry.strip()}\n")
 

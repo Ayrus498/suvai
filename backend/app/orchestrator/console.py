@@ -1,6 +1,6 @@
 """The console of a pipeline: what the agents do, line by line, kept on disk so it can be scrolled back through after a page reload, a restart or a day later.
 
-`<project>/.zeus/orchestrator/console.jsonl` (`.../pipelines/<id>/console.jsonl` for a pipeline added later): one JSON line per console line {n, t, stage, kind, text}, `n` counting up for ever.
+`<project>/.suvai/orchestrator/console.jsonl` (`.../pipelines/<id>/console.jsonl` for a pipeline added later): one JSON line per console line {n, t, stage, kind, text}, `n` counting up for ever.
 Appended as the events happen; when the file passes TRIM_AT lines the oldest are dropped down to KEEP_LINES (an atomic rewrite), so the "memory window" is bounded: at most ~6,000 lines of at most
 LINE_CHARS characters (a few MB). Reading never fails on a damaged line.
 

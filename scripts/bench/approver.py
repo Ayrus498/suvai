@@ -1,5 +1,5 @@
 """The logged auto-approver: during a benchmark nobody answers permission questions, so this does, by a fixed rule. It approves what stays inside the project folder and rejects everything else:
-a path outside the project (or in .zeus), a command on Zeus-Agent's blocked list, a command that reaches outside the folder (absolute paths other than system tools, `..`, `~`, `cd /`), and any
+a path outside the project (or in .suvai), a command on Suvai Agent's blocked list, a command that reaches outside the folder (absolute paths other than system tools, `..`, `~`, `cd /`), and any
 question to the user. Every decision is kept for the run's record."""
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def inside(root: Path, target: str) -> bool:
         rel = p.resolve().relative_to(root.resolve())
     except (ValueError, OSError):
         return False
-    return not (rel.parts and rel.parts[0] == ".zeus")
+    return not (rel.parts and rel.parts[0] == ".suvai")
 
 
 def command_reaches_out(root: Path, command: str) -> bool:
@@ -46,7 +46,7 @@ def decide(root: Path, action: str, target: str) -> tuple[str, str]:
     if action == "clarify":
         return "reject", "nobody is there to answer questions: the agent must use its judgment"
     if action in FILE_ACTIONS or action.endswith("_file"):
-        return ("once", "inside the project") if inside(root, target) else ("reject", "outside the project folder (or in .zeus)")
+        return ("once", "inside the project") if inside(root, target) else ("reject", "outside the project folder (or in .suvai)")
     if action in ("run_command", "install_packages", "git_status", "git_diff", "execute_code"):
         if is_blocked(target):
             return "reject", "on the blocked command list"

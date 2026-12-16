@@ -27,7 +27,7 @@ MIN_LIST = 20                                   # a listing with fewer entries t
 SIZE_RE = re.compile(r"^e?\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?)?[kmbt]$", re.I)
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-]{0,80}(?:/[A-Za-z0-9][A-Za-z0-9._\-]{0,80})?$")
 _mem: dict[str, tuple[float, dict]] = {}
-_HEADERS = {"User-Agent": "zeus-agent"}
+_HEADERS = {"User-Agent": "suvai-agent"}
 
 
 def _text(s: str) -> str:
@@ -116,7 +116,7 @@ async def fetch_library(db=None, force: bool = False) -> dict:
                 except Exception:
                     pass
             return {**data, "source": "live"}
-        err = "ollama.com returned a page Zeus-Agent could not read."
+        err = "ollama.com returned a page Suvai Agent could not read."
     except (httpx.HTTPError, OSError) as e:
         err = f"Could not reach ollama.com ({type(e).__name__})."
     if db is not None:

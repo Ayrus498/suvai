@@ -180,7 +180,7 @@ async def fetch(family: str, db=None, force: bool = False) -> dict:
         return {**hit[1], "source": "cache"}
     err = None
     try:
-        async with httpx.AsyncClient(timeout=8.0, follow_redirects=True, headers={"User-Agent": "zeus-agent"}) as c:
+        async with httpx.AsyncClient(timeout=8.0, follow_redirects=True, headers={"User-Agent": "suvai-agent"}) as c:
             r = await c.get(page_url(family))
         if r.status_code == 404:
             err = "This model is not in the public Ollama library."
@@ -197,7 +197,7 @@ async def fetch(family: str, db=None, force: bool = False) -> dict:
                     except Exception:
                         pass
                 return {**data, "source": "live"}
-            err = "ollama.com returned a page Zeus-Agent could not read."
+            err = "ollama.com returned a page Suvai Agent could not read."
     except (httpx.HTTPError, OSError) as e:
         err = f"Could not reach ollama.com ({type(e).__name__})."
     if db is not None:

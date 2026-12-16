@@ -12,7 +12,7 @@ describe("serviceUrl (a command says a web service started)", () => {
     expect(serviceUrl("INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)")).toBe("http://localhost:8001");
     expect(serviceUrl("ready - started server on http://[::]:3001")).toBe("http://localhost:3001");
   });
-  it("ignores URLs that are not a service starting, and Zeus-Agent's own addresses", () => {
+  it("ignores URLs that are not a service starting, and Suvai Agent's own addresses", () => {
     expect(serviceUrl("curl http://localhost:3000/api returned 200")).toBeNull();
     expect(serviceUrl("echo serving at http://127.0.0.1:9999/api")).toBeNull();
     expect(serviceUrl("visit https://example.com for docs")).toBeNull();

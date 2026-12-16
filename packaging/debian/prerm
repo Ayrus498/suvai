@@ -1,16 +1,16 @@
 #!/bin/sh
-# Before Zeus-Agent is removed: stop it, and remove what it keeps in every user's home folder (the whole of ~/.zeus: settings, skills, notes, chats with no folder; the database and logs; window data). A project's own .zeus folder is never touched.
-#   apt remove zeus  -> all of that (Ollama and its models are never touched)
-# Upgrades and reinstalls (prerm upgrade) leave everything alone. A user can keep their data by creating ~/.zeus/keep-data.
+# Before Suvai Agent is removed: stop it, and remove what it keeps in every user's home folder (the whole of ~/.suvai: settings, skills, notes, chats with no folder; the database and logs; window data). A project's own .suvai folder is never touched.
+#   apt remove suvai  -> all of that (Ollama and its models are never touched)
+# Upgrades and reinstalls (prerm upgrade) leave everything alone. A user can keep their data by creating ~/.suvai/keep-data.
 set -e
-RES="${ZEUS_RES_DIR:-/usr/lib/zeus}"
-BIN="${ZEUS_BIN:-/usr/bin/zeus}"
+RES="${SUVAI_RES_DIR:-/usr/lib/suvai}"
+BIN="${SUVAI_BIN:-/usr/bin/suvai}"
 
-# the desktop app and the backend (also `zeus --cli`), exactly: their command line must START with the installed program
-zeus_pids() { pgrep -f "^($RES/venv/bin/python -m app|$BIN)( |\$)" 2>/dev/null || true; }
+# the desktop app and the backend (also `suvai --cli`), exactly: their command line must START with the installed program
+suvai_pids() { pgrep -f "^($RES/venv/bin/python -m app|$BIN)( |\$)" 2>/dev/null || true; }
 
-stop_zeus() {
-    pids="$(zeus_pids)"
+stop_suvai() {
+    pids="$(suvai_pids)"
     [ -n "$pids" ] || return 0
     # shellcheck disable=SC2086
     kill -TERM $pids 2>/dev/null || true
@@ -26,28 +26,28 @@ stop_zeus() {
     kill -KILL $left 2>/dev/null || true
 }
 
-# every real user (and root) who has Zeus-Agent data: the cleanup runs AS THAT USER, with a clean environment, never as root
+# every real user (and root) who has Suvai Agent data: the cleanup runs AS THAT USER, with a clean environment, never as root
 clean_users() {
     PY="$RES/venv/bin/python"
     [ -x "$PY" ] || PY="$(command -v python3 || true)"
     if [ -z "$PY" ] || ! command -v runuser >/dev/null 2>&1; then
-        echo "zeus: could not clean the Zeus-Agent data in home folders (python3 or runuser missing); remove ~/.zeus and ~/.local/share/zeus by hand." >&2
+        echo "suvai: could not clean the Suvai Agent data in home folders (python3 or runuser missing); remove ~/.suvai and ~/.local/share/suvai by hand." >&2
         return 0
     fi
     getent passwd | while IFS=: read -r name _ uid _ _ home _; do
         case "$uid" in ''|*[!0-9]*) continue ;; esac
         if [ "$uid" -ne 0 ] && { [ "$uid" -lt 1000 ] || [ "$uid" -ge 65534 ]; }; then continue; fi
         [ -d "$home" ] || continue
-        [ -e "$home/.zeus" ] || [ -e "$home/.local/share/zeus" ] || [ -e "$home/.local/share/ai.zeus.desktop" ] \
-            || [ -e "$home/.cache/ai.zeus.desktop" ] || [ -e "$home/.config/ai.zeus.desktop" ] || continue
+        [ -e "$home/.suvai" ] || [ -e "$home/.local/share/suvai" ] || [ -e "$home/.local/share/ai.suvai.desktop" ] \
+            || [ -e "$home/.cache/ai.suvai.desktop" ] || [ -e "$home/.config/ai.suvai.desktop" ] || continue
         runuser -u "$name" -- env -i HOME="$home" PATH=/usr/sbin:/usr/bin:/sbin:/bin PYTHONPATH="$RES/backend" PYTHONDONTWRITEBYTECODE=1 \
-            "$PY" -m app.maintenance.cleanup </dev/null || echo "zeus: could not clean the Zeus-Agent data in $home" >&2
+            "$PY" -m app.maintenance.cleanup </dev/null || echo "suvai: could not clean the Suvai Agent data in $home" >&2
     done
 }
 
 case "$1" in
     remove)                                              # (purge runs this too, and then postrm)
-        stop_zeus
+        stop_suvai
         clean_users
         ;;
 esac

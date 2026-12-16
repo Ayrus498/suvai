@@ -34,7 +34,7 @@ def router(ctx) -> APIRouter:
             raise HTTPException(400, str(e))
         if p["kind"] == "orchestrator":
             raise HTTPException(409, f"{p['name']} is an Orchestrator project. Open it from the Orchestrator, where it can also be moved back to the normal projects.")
-        zfiles.restore_project(p)      # bring back conversations kept in <project>/.zeus
+        zfiles.restore_project(p)      # bring back conversations kept in <project>/.suvai
         zfiles.write_home()
         return p
 
@@ -63,7 +63,7 @@ def router(ctx) -> APIRouter:
     @r.delete("/api/projects/{pid}")
     async def remove_project(pid: int):
         proj_or_404(pid)
-        zfiles.flush()          # make sure the project's .zeus/ is current; it stays on disk and restores if re-added
+        zfiles.flush()          # make sure the project's .suvai/ is current; it stays on disk and restores if re-added
         projects.remove(pid)   # DB rows only; files on disk are never touched
         zfiles.write_home()
         return {"ok": True}
@@ -78,7 +78,7 @@ def router(ctx) -> APIRouter:
     @r.post("/api/projects/{pid}/files")
     async def save_file(pid: int, b: SaveFile):
         """User-initiated 'Save as file' for a code block shown in chat. The click is the user's explicit action, so no
-        approval prompt - but the same safety rules apply: inside the project only, never in .zeus, not in read-only mode."""
+        approval prompt - but the same safety rules apply: inside the project only, never in .suvai, not in read-only mode."""
         proj = proj_or_404(pid)
         if proj["permission_mode"] == "read_only":
             raise HTTPException(403, "This project is in read-only mode. Change the permission mode to save files.")
@@ -125,7 +125,7 @@ def router(ctx) -> APIRouter:
 
     @r.get("/api/projects/{pid}/file/diff")
     async def file_diff(pid: int, path: str):
-        """What changed in a file, like `git diff`: the file as it is now against the version before the last change an agent made to it (recorded by Zeus-Agent), else against git's last commit, else
+        """What changed in a file, like `git diff`: the file as it is now against the version before the last change an agent made to it (recorded by Suvai Agent), else against git's last commit, else
         (a file nothing is known about) nothing. Answer: {"path", "diff" (unified text), "source": "agent" | "git" | "new" | "none", "note"}."""
         proj = proj_or_404(pid)
         try:

@@ -7,6 +7,8 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+from . import legacy
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE,
@@ -45,7 +47,7 @@ CREATE TABLE IF NOT EXISTS turns(
 CREATE INDEX IF NOT EXISTS idx_turns_session ON turns(session_id, id);
 """
 
-log = logging.getLogger("zeus.db")
+log = logging.getLogger("suvai.db")
 
 
 class Database:
@@ -55,7 +57,7 @@ class Database:
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._mem = sqlite3.connect(":memory:", check_same_thread=False) if self.path == ":memory:" else None
         self._ready = False
-        self.on_recreated = None   # optional callback: repopulate from .zeus/ files after a mid-run wipe
+        self.on_recreated = None   # optional callback: repopulate from .suvai/ files after a mid-run wipe
         with self.conn() as c:
             c.executescript(SCHEMA)
             self._migrate(c)
@@ -76,13 +78,15 @@ class Database:
         if "agent" not in cols:
             c.execute("ALTER TABLE sessions ADD COLUMN agent TEXT")            # the slug of the agent (persona) the chat started with, see workspace/agentkit.py
         if "scope" not in cols:
-            c.execute("ALTER TABLE sessions ADD COLUMN scope TEXT NOT NULL DEFAULT 'chat'")      # 'chat' or 'orchestrator': which folder of .zeus the conversation is kept in (workspace/layout.py)
+            c.execute("ALTER TABLE sessions ADD COLUMN scope TEXT NOT NULL DEFAULT 'chat'")      # 'chat' or 'orchestrator': which folder of .suvai the conversation is kept in (workspace/layout.py)
         for col, ddl in (("summary", "TEXT"), ("summary_msgs", "INTEGER NOT NULL DEFAULT 0"), ("summary_updated", "REAL")):
             if col not in cols:
                 c.execute(f"ALTER TABLE sessions ADD COLUMN {col} {ddl}")
         for (sid,) in c.execute("SELECT id FROM sessions WHERE uid IS NULL").fetchall():
             c.execute("UPDATE sessions SET uid=? WHERE id=?", (uuid.uuid4().hex, sid))
         c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_uid ON sessions(uid)")
+        for (path,) in c.execute("SELECT path FROM projects").fetchall():       # a project folder from the time the tool was called Zeus-Agent keeps its data under the new name
+            legacy.move_project(path)
 
     def _ensure(self):
         """If the data folder/file was deleted while the app is running, recreate an empty database

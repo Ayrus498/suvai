@@ -1,24 +1,24 @@
 ---
-title: "`zeus --cli`: terminal UI and command reference"
+title: "`suvai --cli`: terminal UI and command reference"
 aliases: ["COMMANDS"]
-tags: [zeus, zeus/cli]
+tags: [suvai, suvai/cli]
 updated: 2026-12-04
 ---
 
-# `zeus --cli`: terminal UI and command reference
+# `suvai --cli`: terminal UI and command reference
 
-`zeus --cli` is Zeus-Agent in your terminal: a chat-style coding agent that runs on your local Ollama models and
+`suvai --cli` is Suvai Agent in your terminal: a chat-style coding agent that runs on your local Ollama models and
 works in the folder you start it from. It talks to the same backend as the desktop app, so projects,
 conversations and permissions are shared.
 
 ```bash
 cd ~/my-project
-zeus                             # no option: opens the desktop app
-zeus --cli                       # open the terminal UI in the current folder (also: zeus-cli)
-zeus --cli ~/other-project       # or give a folder
-zeus --cli -m auto --permission-mode trusted
-zeus --cli -c                    # continue the latest conversation of this folder
-zeus --cli -p "explain src/main.py"   # one prompt, print the answer, exit
+suvai                             # no option: opens the desktop app
+suvai --cli                       # open the terminal UI in the current folder (also: suvai-cli)
+suvai --cli ~/other-project       # or give a folder
+suvai --cli -m auto --permission-mode trusted
+suvai --cli -c                    # continue the latest conversation of this folder
+suvai --cli -p "explain src/main.py"   # one prompt, print the answer, exit
 ```
 
 | Option | Meaning |
@@ -34,15 +34,15 @@ zeus --cli -p "explain src/main.py"   # one prompt, print the answer, exit
 
 ## The welcome screen
 
-The Zeus-Agent thunder-bolt icon is drawn as terminal pixels (true colour). Beside it: the model, context window,
+The Suvai Agent steaming-bowl icon is drawn as terminal pixels (true colour). Beside it: the model, context window,
 permission mode, project folder and Ollama status, then your CPU, GPU/VRAM, RAM and OS. The rounded input box
-stays pinned to the bottom row; everything Zeus-Agent prints appears above it.
+stays pinned to the bottom row; everything Suvai Agent prints appears above it.
 
 ![The welcome screen: icon, session and device information, command hints and the input box](screenshots/cli-01-banner.png)
 
 ## Commands in the desktop app
 
-Typing `/` in the prompt box opens a command menu (↑↓ to choose, Tab to complete, Enter to run, Esc to close). Commands run even without a model and while Zeus-Agent is working.
+Typing `/` in the prompt box opens a command menu (↑↓ to choose, Tab to complete, Enter to run, Esc to close). Commands run even without a model and while Suvai Agent is working.
 Results appear as cards in the conversation (not saved with it); other commands open the matching window.
 
 | Command | Result |
@@ -50,7 +50,7 @@ Results appear as cards in the conversation (not saved with it); other commands 
 | `/context` (`/ctx`) | Card with the context meter, messages sent vs kept, summary and memory in use |
 | `/compact` | Summarises older messages; card with before/after tokens and the summary; "Undo" button |
 | `/summary [reset]` | Shows the summary, or forgets it |
-| `/memory [show\|add <note>]` | Opens the memory window (tabs: this project, about you, Zeus-Agent's notes); `show` prints project memory; `add` appends a note |
+| `/memory [show\|add <note>]` | Opens the memory window (tabs: this project, about you, Suvai Agent's notes); `show` prints project memory; `add` appends a note |
 | `/remember <note>` | Appends a note to project memory |
 | `/models`, `/best`, `/tokens` | Open the Models window, the benchmarks view, the Token usage window |
 | `/permissions [mode]` | Shows or sets Read only / Approval / Trusted |
@@ -63,7 +63,7 @@ The context chip beside the attach button shows the same meter (Σ = summary in 
 
 ## Starting and resuming
 
-`zeus --cli --continue` (or `-c`) resumes the conversation you had last, in the desktop app or in the terminal: same project, engine, model and context (read from `~/.zeus/state.json`).
+`suvai --cli --continue` (or `-c`) resumes the conversation you had last, in the desktop app or in the terminal: same project, engine, model and context (read from `~/.suvai/state.json`).
 
 ## Slash commands
 
@@ -90,7 +90,7 @@ Type `/` to open the live command menu (arrow keys and Tab).
 | `/shell <command>` (aliases `/sh`, `!command`) | Run a shell command in the project folder and print the output |
 | `/mission <file>` | Run a Markdown, Word, PDF… document as a goal-driven mission |
 | `/new`, `/resume` | New conversation, or continue an earlier one |
-| `/changes [file]` (alias `/diff`) | Files Zeus-Agent changed, or the diff of one |
+| `/changes [file]` (alias `/diff`) | Files Suvai Agent changed, or the diff of one |
 | `/usage`, `/status`, `/doctor`, `/about` | Usage, session state, environment check, version and machine |
 | `/copy` | Copy the last answer or command output to the clipboard |
 | `/fold` (alias `/collapse`), `/unfold` (alias `/expand`) | Fold every earlier prompt to one row, or open them all again |
@@ -119,7 +119,7 @@ not stick (use `/project`). Ctrl+C stops it; there is a 2-minute limit.
 
 ## Answers
 
-The model's reply is parsed as Markdown into a titled **Zeus-Agent** card: headings, lists, tables, and code blocks in
+The model's reply is parsed as Markdown into a titled **Suvai Agent** card: headings, lists, tables, and code blocks in
 their own box with the language on the edge. Tool-call JSON that a model prints as text is dropped. Reads and
 file edits are one-line rows, and your own messages are shaded bubbles.
 
@@ -162,4 +162,4 @@ arrives, and `/clear` removes them. Mouse clicks need a terminal with mouse repo
 | Click a `▾` / `▸` row | Fold or unfold that prompt and its output |
 | Shift+drag | Select text (the app captures the mouse for scrolling); or use `/copy` |
 
-You can keep typing while Zeus-Agent works; messages are queued.
+You can keep typing while Suvai Agent works; messages are queued.

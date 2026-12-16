@@ -1,4 +1,4 @@
-"""Each phase uses the best installed model for its job, chosen by Zeus-Agent; the owner can switch a phase to another model and back."""
+"""Each phase uses the best installed model for its job, chosen by Suvai Agent; the owner can switch a phase to another model and back."""
 import pytest
 
 from app.agents.router import build_profile
@@ -51,7 +51,7 @@ def view(o):
     return o.get(f"/api/orchestrator/{o.pid}").json()
 
 
-def test_the_view_says_which_model_each_phase_uses_and_why_and_that_it_is_zeus_agents_choice(two):
+def test_the_view_says_which_model_each_phase_uses_and_why_and_that_it_is_suvai_agents_choice(two):
     v = view(two)
     assert set(v["recommended"]) == {"planning", "coding", "review"} and v["recommended"]["coding"]["model"] == "qwen3-coder:30b" and v["recommended"]["coding"]["why"]
     by = {s["key"]: s for s in v["stages"]}
@@ -64,7 +64,7 @@ def test_the_owner_can_switch_a_phase_and_switch_back(two):
     v = view(two)
     by = {s["key"]: s for s in v["stages"]}
     assert by["requirements"]["model"] == "llama3.2:3b" and by["requirements"]["model_chosen"] and by["implementation"]["model"] == "qwen3-coder:30b" and not by["implementation"]["model_chosen"]
-    two.put(f"/api/orchestrator/{two.pid}/setup", json={"models": {}})                    # back to Zeus-Agent's choice
+    two.put(f"/api/orchestrator/{two.pid}/setup", json={"models": {}})                    # back to Suvai Agent's choice
     v = view(two)
     assert {s["key"]: s["model"] for s in v["stages"]}["requirements"] == v["recommended"]["planning"]["model"] and not any(s["model_chosen"] for s in v["stages"])
 

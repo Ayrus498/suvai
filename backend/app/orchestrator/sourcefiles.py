@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..toolchain.codecheck import CODE_SUFFIXES, syntax_error
 
-SKIP_DIRS = {".git", ".zeus", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "instance", "dist", "build", ".mypy_cache"}
+SKIP_DIRS = {".git", ".suvai", ".zeus", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "instance", "dist", "build", ".mypy_cache"}
 
 
 def source_files(root: Path, docs_rel: str = "docs") -> list[str]:

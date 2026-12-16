@@ -1,4 +1,4 @@
-"""HTTP/WebSocket client for the Zeus-Agent backend, plus starting the backend when nothing is listening."""
+"""HTTP/WebSocket client for the Suvai Agent backend, plus starting the backend when nothing is listening."""
 from __future__ import annotations
 
 import asyncio
@@ -13,7 +13,7 @@ from typing import Any, AsyncIterator
 
 import httpx
 
-DEFAULT_PORT = int(os.environ.get("ZEUS_PORT", "8765"))
+DEFAULT_PORT = int(os.environ.get("SUVAI_PORT", "8765"))
 
 
 class ApiError(Exception):
@@ -32,9 +32,9 @@ def start_backend(port: int = DEFAULT_PORT, log: Path | None = None) -> subproce
     """Start the backend in this interpreter's environment unless one is already listening (e.g. the desktop app)."""
     if listening(port):
         return None
-    log = log or (Path(os.environ.get("ZEUS_DATA_DIR", Path.home() / ".local" / "share" / "zeus")) / "cli-backend.log")
+    log = log or (Path(os.environ.get("SUVAI_DATA_DIR", Path.home() / ".local" / "share" / "suvai")) / "cli-backend.log")
     log.parent.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "ZEUS_PORT": str(port)}
+    env = {**os.environ, "SUVAI_PORT": str(port)}
     pkg_root = str(Path(__file__).resolve().parents[2])      # directory containing the `app` package
     env["PYTHONPATH"] = pkg_root + os.pathsep + env.get("PYTHONPATH", "")
     fh = open(log, "ab")
@@ -44,10 +44,10 @@ def start_backend(port: int = DEFAULT_PORT, log: Path | None = None) -> subproce
         if listening(port):
             return proc
         if proc.poll() is not None:
-            raise ApiError(f"The Zeus-Agent backend exited immediately (see {log}).")
+            raise ApiError(f"The Suvai Agent backend exited immediately (see {log}).")
         time.sleep(0.1)
     proc.terminate()
-    raise ApiError(f"The Zeus-Agent backend did not start within 15 s (see {log}).")
+    raise ApiError(f"The Suvai Agent backend did not start within 15 s (see {log}).")
 
 
 def stop_backend(proc: subprocess.Popen | None) -> None:
@@ -62,7 +62,7 @@ def stop_backend(proc: subprocess.Popen | None) -> None:
 class Api:
     def __init__(self, port: int = DEFAULT_PORT):
         self.port = port
-        self.http = httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=httpx.Timeout(60.0, connect=5.0), headers={"X-Zeus-Client": "cli"})
+        self.http = httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=httpx.Timeout(60.0, connect=5.0), headers={"X-Suvai-Client": "cli"})
 
     async def close(self):
         await self.http.aclose()
@@ -73,7 +73,7 @@ class Api:
             r = await self.http.request(method, path, json=json_body, params=params, content=content,
                                         **({"timeout": timeout} if timeout else {}))
         except httpx.HTTPError as e:
-            raise ApiError(f"cannot reach the Zeus-Agent backend: {type(e).__name__}") from e
+            raise ApiError(f"cannot reach the Suvai Agent backend: {type(e).__name__}") from e
         if r.status_code >= 400:
             try:
                 msg = r.json().get("detail", r.text)

@@ -1,7 +1,7 @@
 """The event log: one append-only, typed record of what happens in a conversation (design: docs/EVENT_LOG_DESIGN.md).
 
 `SessionRuntime.emit` is the one place events are written: every event is wrapped in an envelope {v, seq, t, session, run, name, type, agent, stage, data} and appended as one JSON line to
-`<project>/.zeus/<chat|orchestrator>/events/<uid>.jsonl` (a chat without a folder: `~/.zeus/chat/<uid>/events.jsonl`). `seq` is 1, 2, 3 ... per conversation with no gaps, so a client can
+`<project>/.suvai/<chat|orchestrator>/events/<uid>.jsonl` (a chat without a folder: `~/.suvai/chat/<uid>/events.jsonl`). `seq` is 1, 2, 3 ... per conversation with no gaps, so a client can
 resume from the last one it saw. A file that passes SEGMENT_BYTES is closed as `<uid>.000001.jsonl` and a new one starts; old closed segments go by age and total size.
 
 The log is never read to build a prompt (`messages` is the model's input), tools and the kernel never write it directly (they call `ctx.emit`), and a log that cannot be written never stops a

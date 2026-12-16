@@ -1,13 +1,13 @@
-"""Reset Zeus-Agent to a fresh installation, deliberately and only as far as the user chose.
+"""Reset Suvai Agent to a fresh installation, deliberately and only as far as the user chose.
 
-`plan` describes what each choice would remove (with sizes and counts) and `run` removes it. Everything Zeus-Agent itself created can be removed;
+`plan` describes what each choice would remove (with sizes and counts) and `run` removes it. Everything Suvai Agent itself created can be removed;
 nothing else can: the code below only ever deletes files it knows by name or pattern, never follows a symlink, and never touches
 
-  * a project's own files (only the known contents of its `.zeus/` folder: session files, memory.md, project.json, README.md and the "*" .gitignore),
+  * a project's own files (only the known contents of its `.suvai/` folder: session files, memory.md, project.json, README.md and the "*" .gitignore),
   * Ollama and its models,
-  * the installed program (`sudo apt remove zeus` does that).
+  * the installed program (`sudo apt remove suvai` does that).
 
-The four choices (`ITEMS`): the app database (conversations, project list, settings, downloads), each project's `.zeus` history and memory, `~/.zeus`
+The four choices (`ITEMS`): the app database (conversations, project list, settings, downloads), each project's `.suvai` history and memory, `~/.suvai`
 (settings.json mirror and state.json), and logs and caches.
 """
 from __future__ import annotations
@@ -19,15 +19,15 @@ from pathlib import Path
 CONFIRM = "RESET"
 ITEMS = {
     "conversations": {"label": "Conversations, projects and settings", "default": True,
-                      "detail": "Everything in Zeus-Agent's database: conversations and their messages, the list of projects, settings, missions, command history of runs and downloads."},
+                      "detail": "Everything in Suvai Agent's database: conversations and their messages, the list of projects, settings, missions, command history of runs and downloads."},
     "project_data": {"label": "History and memory inside your projects", "default": True,
-                     "detail": "The <project>/.zeus folder of each known project: saved conversations, their token usage and project memory. Your own project files are never touched."},
+                     "detail": "The <project>/.suvai folder of each known project: saved conversations, their token usage and project memory. Your own project files are never touched."},
     "home": {"label": "Settings copy and last-session pointer", "default": True,
-             "detail": "~/.zeus/settings.json (the readable copy of your settings) and ~/.zeus/state.json (where `zeus --cli --continue` resumes)."},
+             "detail": "~/.suvai/settings.json (the readable copy of your settings) and ~/.suvai/state.json (where `suvai --cli --continue` resumes)."},
     "logs": {"label": "Logs, terminal history and caches", "default": True,
-             "detail": "zeus.log, cli-backend.log, the terminal app's input history and the python shim folder."},
+             "detail": "suvai.log, cli-backend.log, the terminal app's input history and the python shim folder."},
 }
-LOG_FILES = ("zeus.log", "cli-backend.log", "cli_history")
+LOG_FILES = ("suvai.log", "cli-backend.log", "cli_history")
 PROJECT_FILES = ("memory.md", "project.json", "README.md")
 
 
@@ -54,9 +54,9 @@ def _tree_files(root: Path) -> list[Path]:
 
 
 def project_files(project_path: str) -> list[Path]:
-    """The Zeus-Agent files inside `<project>/.zeus`, or [] when that folder is missing, a symlink, or not directly inside the project."""
+    """The Suvai Agent files inside `<project>/.suvai`, or [] when that folder is missing, a symlink, or not directly inside the project."""
     root = Path(project_path)
-    z = root / ".zeus"
+    z = root / ".suvai"
     try:
         if not root.is_dir() or z.is_symlink() or not z.is_dir() or z.resolve().parent != root.resolve():
             return []
@@ -66,7 +66,7 @@ def project_files(project_path: str) -> list[Path]:
     gi = z / ".gitignore"
     if gi.is_file() and not gi.is_symlink() and gi.read_text("utf-8", errors="replace").strip() == "*":
         files.append(gi)
-    for base in (z / "chat", z / "orchestrator", z):                                           # the conversations and their token usage (the old layout has them directly in .zeus)
+    for base in (z / "chat", z / "orchestrator", z):                                           # the conversations and their token usage (the old layout has them directly in .suvai)
         files += [f for f in _tree_files(base / "sessions") if f.suffix in (".json", ".tmp")]
         files += [f for f in _tree_files(base / "usage") if f.suffix in (".jsonl", ".bak", ".tmp") or f.name.startswith(".usage-")]
         files += [f for f in _tree_files(base / "events") if f.suffix == ".jsonl"]                 # the event log of each conversation (and its closed segments)
@@ -75,7 +75,7 @@ def project_files(project_path: str) -> list[Path]:
 
 
 def folderless_files(home: Path) -> list[Path]:
-    """The conversations that have no folder (and their token usage): ~/.zeus/chat/<id>/."""
+    """The conversations that have no folder (and their token usage): ~/.suvai/chat/<id>/."""
     root = home / "chat"
     if root.is_symlink() or not root.is_dir():
         return []
@@ -105,7 +105,7 @@ def plan(db, db_path: str, home: Path, data_dir: Path, project_paths: list[str])
     rows = {
         "conversations": (counts, sum(_lsize(f) for f in db_files(db_path)), [str(db_path)], f"{_n(counts['projects'], 'project')}, {_n(counts['sessions'], 'conversation')}, {_n(counts['messages'], 'message')}"),
         "project_data": ({"projects": len(proj), "files": sum(len(f) for f in proj.values()) + len(loose)}, sum(_lsize(f) for fs in proj.values() for f in fs) + sum(_lsize(f) for f in loose),
-                         [str(Path(p) / ".zeus") for p in proj] + ([str(home / "chat")] if loose else []),
+                         [str(Path(p) / ".suvai") for p in proj] + ([str(home / "chat")] if loose else []),
                          f"{_n(len(proj), 'project')} of yours ({_n(sum(len(f) for f in proj.values()), 'file')})" + (f" and {_n(len(loose), 'file')} of chats with no folder" if loose else "")),
         "home": ({"files": len(state)}, sum(_lsize(f) for f in state), [str(f) for f in state], f"{_n(len(state), 'file')} in {home}"),
         "logs": ({"files": len(logs)}, sum(_lsize(f) for f in logs), [str(f) for f in logs], f"{_n(len(logs), 'file')} in {data_dir}"),
@@ -175,7 +175,7 @@ def run(db, db_path: str, ids: list[str], home: Path, data_dir: Path, project_pa
                 for f in fs:
                     freed += _unlink(f, errors)
                     files += 1
-                z = Path(p) / ".zeus"
+                z = Path(p) / ".suvai"
                 _rmdirs([z / "chat" / "sessions", z / "chat" / "usage", z / "chat" / "events", z / "chat", z / "orchestrator" / "sessions", z / "orchestrator" / "usage", z / "orchestrator" / "events", z / "sessions", z / "usage", z])
             loose = folderless_files(home)
             for f in loose:

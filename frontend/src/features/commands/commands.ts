@@ -68,7 +68,7 @@ export const COMMANDS: Cmd[] = [
   { name: "remember", group: "Memory", args: "<note>", required: true, desc: "Save one note to project memory (every new conversation starts with it)", run: (arg) => remember(arg) },
   { name: "new", group: "Conversation", desc: "Start a new conversation in this project", async run() { await app().newSession(); } },
   { name: "clear", group: "Conversation", desc: "Clear the screen (the conversation is kept)", run() { app().clearTimeline(); } },
-  { name: "stop", group: "Conversation", desc: "Stop what Zeus-Agent is doing", run() { app().stop(); } },
+  { name: "stop", group: "Conversation", desc: "Stop what Suvai Agent is doing", run() { app().stop(); } },
   { name: "help", aliases: ["?"], group: "Conversation", desc: "List the commands", run() {
     show("Commands", "Type **/** in the prompt box to see these. Click a command to run it.", { table: COMMANDS.filter((c) => !c.insert).map((c) => ({ name: `/${c.name}${c.args ? " " + c.args : ""}`, desc: c.desc, cmd: c.required ? "" : `/${c.name}` })) });
   } },
@@ -77,15 +77,15 @@ export const COMMANDS: Cmd[] = [
   { name: "models", group: "Models", desc: "Open the Models window", run() { app().openModels(); } },
   { name: "best", aliases: ["benchmarks"], group: "Models", desc: "Which model is best for each job, with benchmarks and fit for your hardware", run() { app().openModels("arena"); } },
   { name: "tokens", aliases: ["usage"], group: "Panels", desc: "Open the Token usage window: tokens, response latency and processing time, for any conversation", async run() { await showUsageWindow(); } },
-  { name: "permissions", aliases: ["perm"], group: "Panels", args: "[read_only|approval|trusted]", desc: "What Zeus-Agent may do in this project", async run(arg) {
+  { name: "permissions", aliases: ["perm"], group: "Panels", args: "[read_only|approval|trusted]", desc: "What Suvai Agent may do in this project", async run(arg) {
     const m = arg.trim().toLowerCase().replace("-", "_") as Mode;
     if (arg.trim() && !MODES.includes(m)) return fail("Use /permissions read_only, approval or trusted.");
     if (arg.trim()) { await app().setMode(m); return show(`Permissions: ${MODE_LABEL[m]}`, undefined, { tone: "ok" }); }
     show("Permissions", `This project is in **${MODE_LABEL[app().perms?.mode ?? "approval"]}** mode.`, { actions: MODES.map((x) => ({ label: MODE_LABEL[x], cmd: `/permissions ${x}` })) });
   } },
   ...(["files", "changes", "terminal", "usage"] as RightTab[]).map<Cmd>((t) => ({ name: t, group: "Panels", desc: `Show the ${t} panel`, run() { app().setRightTab(t); } })),
-  { name: "reset", group: "Panels", desc: "Return Zeus-Agent to a fresh installation (asks what to remove and for confirmation)", run() { app().setResetOpen(true); } },
-  { name: "settings", aliases: ["about"], group: "Panels", desc: "About Zeus-Agent: version, device and memory", run() { app().openSettings("about"); } },
+  { name: "reset", group: "Panels", desc: "Return Suvai Agent to a fresh installation (asks what to remove and for confirmation)", run() { app().setResetOpen(true); } },
+  { name: "settings", aliases: ["about"], group: "Panels", desc: "About Suvai Agent: version, device and memory", run() { app().openSettings("about"); } },
 ];
 
 async function remember(note: string) {

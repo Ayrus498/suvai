@@ -46,6 +46,6 @@ def mount(r, o) -> None:
         """Write docs/08-run-report.md."""
         _, store = store_of(pid, pipeline)
         rep = build_report(rid, run_or_404(store, rid))
-        store.write_doc("08-run-report.md", obsidian.frontmatter_for(store, 0, proj_name(store), f"Run report - {proj_name(store)}", ["zeus/report"]) + report_markdown(rep))
+        store.write_doc("08-run-report.md", obsidian.frontmatter_for(store, 0, proj_name(store), f"Run report - {proj_name(store)}", ["suvai/report"]) + report_markdown(rep))
         store.log(f"run report written for {rid}")
         return {"ok": True, "path": "docs/08-run-report.md"}

@@ -1,7 +1,7 @@
 ---
 title: "Agent orchestration"
 aliases: ["ORCHESTRATION"]
-tags: [zeus, zeus/process]
+tags: [suvai, suvai/process]
 updated: 2026-12-04
 ---
 
@@ -19,7 +19,7 @@ specialised agents and enforcing gates between stages. This document is the cont
 | A2 | **Architect** | chooses where a change lives, defines interfaces and data changes, records decisions | implement features |
 | A3 | **Backend Engineer** | FastAPI, agent loop, tools, permissions, persistence, providers | touch UI or packaging |
 | A4 | **Frontend Engineer** | React and TypeScript UI, stores, services | change backend behaviour |
-| A5 | **CLI Engineer** | `zeus --cli` (prompt_toolkit and rich), the launcher script | change the desktop UI |
+| A5 | **CLI Engineer** | `suvai --cli` (prompt_toolkit and rich), the launcher script | change the desktop UI |
 | A6 | **Desktop and Packaging Engineer** | Tauri shell, process lifecycle, launcher dispatch, `.deb`, desktop entry | change agent behaviour |
 | A7 | **QA Engineer** | writes and runs tests, reproduces defects, produces the test report | fix product code (hands defects back) |
 | A8 | **Security Reviewer** | reviews changes to permissions, paths, commands, network and persistence | write features |
@@ -84,7 +84,7 @@ Every hand-off is a small written artifact, not a conversation.
 
 ```yaml
 id: T-2026-11-22-01
-title: Detach `zeus` from the terminal
+title: Detach `suvai` from the terminal
 requested_by: owner
 agent: A6
 requirements: [FR-15]
@@ -109,14 +109,14 @@ Agents run in parallel only when their file sets do not overlap.
 | Area | Paths | Primary | May also read |
 |---|---|---|---|
 | Backend | `backend/app/**` except `cli/` | A3 | all |
-| Terminal app | `backend/app/cli/**`, `packaging/zeus-cli`, `packaging/zeus-code` | A5 | A3 |
+| Terminal app | `backend/app/cli/**`, `packaging/suvai-cli`, `packaging/suvai-code` | A5 | A3 |
 | Frontend | `frontend/src/**` | A4 | A3 |
 | Shell and packaging | `src-tauri/**`, `packaging/**` | A6 | A3, A5 |
 | Tests | `backend/tests/**`, `frontend/src/__tests__/**`, `scripts/manual/*.py` | A7 | all |
 | Docs | `README.md`, `docs/**`, `RELEASE_NOTES.md`, `DEVELOPMENT_STATUS.md` | A10 | all |
 
 Rules:
-* Inside one project the same rule is enforced by code, not by an agent's judgment: a child pipeline of the Orchestrator declares a write set, the backend's lock manager refuses to run two children whose write sets overlap, and the tool engine refuses a write outside the set (FR-20, [Zeus-Agent architecture](../ARCHITECTURE.md)). Children that run side by side use separate git worktrees, and their merge is an owner approval point (§6): nothing is committed to the owner's branch or pushed without it.
+* Inside one project the same rule is enforced by code, not by an agent's judgment: a child pipeline of the Orchestrator declares a write set, the backend's lock manager refuses to run two children whose write sets overlap, and the tool engine refuses a write outside the set (FR-20, [Suvai Agent architecture](../ARCHITECTURE.md)). Children that run side by side use separate git worktrees, and their merge is an owner approval point (§6): nothing is committed to the owner's branch or pushed without it.
 * Shared contracts (the WebSocket event names, REST shapes, the `AgentSpec` interface) change only through A2's design note, and
   all consumers update in the same work item.
 * Two agents never edit the same file at once; if a change needs it, A0 serialises the work.
@@ -148,7 +148,7 @@ A delegated agent starts cold, so its prompt is self-contained:
 * the goal and why it matters, the exact files it may touch and those it must not;
 * the relevant requirement ids and acceptance criteria;
 * the commands to run and the evidence to return;
-* the isolation rules (throw-away `ZEUS_HOME`, own process ids only);
+* the isolation rules (throw-away `SUVAI_HOME`, own process ids only);
 * the report format: what changed, what was run, what was not verified.
 
 ## 9. Worked example: the batch of 2026-11-22
@@ -157,7 +157,7 @@ The owner asked for three things in one message.
 
 | Task | Agents | Requirement | Evidence |
 |---|---|---|---|
-| `zeus` in a terminal opens the app and frees the terminal | A6 | FR-15 | unit test of the decision function; the release binary under a pseudo-terminal and a virtual display: prompt returned in 0.04 s, own session, survived the terminal closing; `--foreground` and no-terminal launches stay in-process |
+| `suvai` in a terminal opens the app and frees the terminal | A6 | FR-15 | unit test of the decision function; the release binary under a pseudo-terminal and a virtual display: prompt returned in 0.04 s, own session, survived the terminal closing; `--foreground` and no-terminal launches stay in-process |
 | Scrolling during generation must not snap back | A4, A7 | FR-16 | 8 unit tests of the scroll controller including the race that caused the bug; a real-browser run with a real model: position held while the answer grew, and the same script against the previous build reproduced the bug |
 | These documents | A1, A2, A10 | FR-17 | written from the repository, reviewed against the code |
 
@@ -169,7 +169,7 @@ so they came last. Nothing was committed or pushed; that waited for the owner.
 | Observation | Rule |
 |---|---|
 | a model ran `cat swap.out` instead of executing it; unit tests could not see it | real-model cases (A9) are part of G5 for agent-behaviour changes |
-| a test backend loaded the owner's recent projects from `~/.zeus` | always isolate with `ZEUS_HOME` and `ZEUS_DATA_DIR` |
+| a test backend loaded the owner's recent projects from `~/.suvai` | always isolate with `SUVAI_HOME` and `SUVAI_DATA_DIR` |
 | a `pkill` pattern matched its own shell | stop processes by recorded pid |
 | hard-coded totals in tests broke when content grew | update snapshot-style counts in the same change and say so in the report |
 | the old UI and the fix behaved differently only under fast streaming | reproduce a defect against the previous build before claiming the fix |

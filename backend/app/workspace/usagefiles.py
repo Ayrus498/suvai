@@ -1,6 +1,6 @@
-"""The token usage of a conversation, kept with the conversation (see workspace/layout.py): `<project>/.zeus/<chat|orchestrator>/usage/<session uid>.jsonl`, or `~/.zeus/chat/<uid>/usage.jsonl` for a conversation with no folder: one JSON line per model call, appended (and synced) the moment the call ends.
+"""The token usage of a conversation, kept with the conversation (see workspace/layout.py): `<project>/.suvai/<chat|orchestrator>/usage/<session uid>.jsonl`, or `~/.suvai/chat/<uid>/usage.jsonl` for a conversation with no folder: one JSON line per model call, appended (and synced) the moment the call ends.
 
-The database (`turns`) is what the Token usage window reads, but a database can be lost (deleted, recreated, a reset of the app's data). The session file under `.zeus/sessions/` keeps the
+The database (`turns`) is what the Token usage window reads, but a database can be lost (deleted, recreated, a reset of the app's data). The session file under `.suvai/sessions/` keeps the
 totals; these files keep every call, so the graphs come back. Three defences:
   1. every call is written to the file as it is recorded (append-only: an interruption can cost the last line, never earlier ones);
   2. at start-up, and whenever a conversation is restored, the file and the database are made to agree both ways (`reconcile`): calls the database lacks are loaded from the file, calls only the
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import layout
 
-log = logging.getLogger("zeus.usagefiles")
+log = logging.getLogger("suvai.usagefiles")
 COLUMNS = ("created", "model", "ctx", "prompt_tokens", "completion_tokens", "first_token_ms", "total_ms", "load_ms", "prompt_eval_ms", "eval_ms", "tokens_per_sec", "tool_calls")
 MAX_LINES = 200_000                                   # calls read back from one file
 MAX_BYTES = 64 * 1024 * 1024
@@ -65,7 +65,7 @@ def append(loc: dict, turn: dict) -> bool:
     try:
         with _lock:
             p.parent.mkdir(parents=True, exist_ok=True)
-            gi = (loc["root"] / ".zeus" / ".gitignore") if loc["root"] is not None else None
+            gi = (loc["root"] / ".suvai" / ".gitignore") if loc["root"] is not None else None
             if gi is not None and not gi.exists():
                 gi.write_text("*\n")
             with open(p, "a", encoding="utf-8") as f:

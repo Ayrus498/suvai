@@ -32,7 +32,7 @@ describe("displayTitle", () => {
 
 describe("pickResume (what the first start-page tile opens)", () => {
   const folders = [proj(1, "app"), proj(2, "gone", false)];
-  it("prefers the conversation that was open when Zeus-Agent was closed", () => {
+  it("prefers the conversation that was open when Suvai Agent was closed", () => {
     const last = sess(5, 1, "last");
     expect(pickResume(saved(last), [sess(9, 1), sess(8, 1)], folders)?.session.id).toBe(5);
   });

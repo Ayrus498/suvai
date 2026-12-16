@@ -5,7 +5,7 @@ from app.agents.rescue import find_printed_file
 from app.workspace.sessions import SessionManager
 from app.toolchain.engine import ToolEngine
 
-HTML = "<!DOCTYPE html>\n<html>\n<head><title>Zeus</title></head>\n<body>\n" + "<p>line</p>\n" * 12 + "</body>\n</html>"
+HTML = "<!DOCTYPE html>\n<html>\n<head><title>Suvai</title></head>\n<body>\n" + "<p>line</p>\n" * 12 + "</body>\n</html>"
 LANDING = "You are a senior front-end developer. Generate ONE complete, self-contained HTML file for a product landing page. Output ONLY the raw HTML code."
 
 
@@ -82,15 +82,15 @@ def test_traversal_in_prompt_never_becomes_a_path():
 
 
 def test_long_spec_mentioning_example_later_still_counts_as_a_file_request():
-    spec = LANDING + "\n\n" + "Requirements: be responsive.\n" * 30 + "Example commands: zeus --help. For example, show a copy button.\nHow to verify: open it in a browser."
+    spec = LANDING + "\n\n" + "Requirements: be responsive.\n" * 30 + "Example commands: suvai --help. For example, show a copy button.\nHow to verify: open it in a browser."
     r = find_printed_file(spec, f"```html\n{HTML}\n```")
     assert r and r["path"] == "index.html"
     assert find_printed_file("Show me an example HTML page for a landing page", f"```html\n{HTML}\n```") is None
 
 
 def test_named_file_in_a_long_spec_does_not_rename_unrelated_code():
-    """Regression (real run): the spec showed `zeus run --config zeus.yaml` as a CLI example, so the HTML page was saved as zeus.yaml."""
-    spec = LANDING + "\n\n" + "Requirements.\n" * 20 + "Example commands: `zeus --help`, `zeus run --config zeus.yaml`."
+    """Regression (real run): the spec showed `suvai run --config suvai.yaml` as a CLI example, so the HTML page was saved as suvai.yaml."""
+    spec = LANDING + "\n\n" + "Requirements.\n" * 20 + "Example commands: `suvai --help`, `suvai run --config suvai.yaml`."
     assert find_printed_file(spec, f"```html\n{HTML}\n```")["path"] == "index.html"
     # a name in the request itself is honoured when its extension fits the code...
     assert find_printed_file("Generate a landing page file called site.html", f"```html\n{HTML}\n```")["path"] == "site.html"

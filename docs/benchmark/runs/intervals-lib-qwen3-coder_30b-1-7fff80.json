@@ -131,28 +131,28 @@
     {
       "id": "eedd1380599b4a0988e95cb3d111d672",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python -m pytest tests/test_intervals.py -v",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python -m pytest tests/test_intervals.py -v",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "647330277e5c4002a2dcdab19dc5262f",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m pytest tests/test_intervals.py -v",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m pytest tests/test_intervals.py -v",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "f5c00386d50d4e18a6ac4d471eb328ab",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "b977ca15941d4570a97a0a5a02b58077",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -c \"import sys; sys.path.insert(0, 'src'); import intervals; print('Import successful')\"",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -c \"import sys; sys.path.insert(0, 'src'); import intervals; print('Import successful')\"",
       "decision": "once",
       "why": "a command inside the project"
     },
@@ -166,14 +166,14 @@
     {
       "id": "fa533da72f2846a39158ff2b61bb9db0",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "ddc8444486884abdbb0f05e3c3234306",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\nprint('Testing gaps with empty list:')\nresult = intervals.gaps([], 0, 5)\nprint",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\nprint('Testing gaps with empty list:')\nresult = intervals.gaps([], 0, 5)\nprint",
       "decision": "once",
       "why": "a command inside the project"
     },
@@ -194,14 +194,14 @@
     {
       "id": "746912cf6571486cb7b338ff4bf9ea41",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\n\n# Test the fixed gaps function\nprint('=== Testing fixed gaps function ===')\n\n",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\n\n# Test the fixed gaps function\nprint('=== Testing fixed gaps function ===')\n\n",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "4b4a92ed41744aabbfc507af69b3fe11",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
       "decision": "once",
       "why": "a command inside the project"
     },
@@ -215,14 +215,14 @@
     {
       "id": "7a59c6dc93554670804357161906033a",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m unittest tests/test_intervals.py",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "0a001484bed04ba2904f60c60e64ab98",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\n\n# Quick smoke test of all functions\nprint('Testing basic functionality:')\npri",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -c \"\nimport sys\nsys.path.insert(0, 'src')\nimport intervals\n\n# Quick smoke test of all functions\nprint('Testing basic functionality:')\npri",
       "decision": "once",
       "why": "a command inside the project"
     },
@@ -236,28 +236,28 @@
     {
       "id": "1861e64a3fd64016806f615e1e5dfbfc",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -c \"import sys; print(sys.path)\"",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -c \"import sys; print(sys.path)\"",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "c21edc23c94c4f3f9a4de28aa1f4b7d8",
       "action": "run_command",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && PYTHONPATH=src python3 -m pytest tests/test_intervals.py -v",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && PYTHONPATH=src python3 -m pytest tests/test_intervals.py -v",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "6c5ccd78f47941639c4dc55445fa2a9f",
       "action": "install_packages",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && pip3 install pytest",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && pip3 install pytest",
       "decision": "once",
       "why": "a command inside the project"
     },
     {
       "id": "606321a39f114b5e884af59333899dd9",
       "action": "install_packages",
-      "target": "cd /tmp/zeus-bench-eii54r1_/workspace/intervals-lib && python3 -m venv .venv && .venv/bin/pip install pytest && .venv/bin/python -m pytest tests/test_intervals.py -v",
+      "target": "cd /tmp/suvai-bench-eii54r1_/workspace/intervals-lib && python3 -m venv .venv && .venv/bin/pip install pytest && .venv/bin/python -m pytest tests/test_intervals.py -v",
       "decision": "once",
       "why": "a command inside the project"
     },

@@ -1,14 +1,14 @@
-"""Agents and skills are Markdown files: <project>/.zeus/{agents,skills} for one project, ~/.zeus/{agents,skills} for all."""
+"""Agents and skills are Markdown files: <project>/.suvai/{agents,skills} for one project, ~/.suvai/{agents,skills} for all."""
 import pytest
 
 from app.workspace import agentkit
 from app.workspace.agentkit import KitError
-from app.workspace.zeusdir import zeus_home
+from app.workspace.suvaidir import suvai_home
 
 
 @pytest.fixture(autouse=True)
 def no_builtin_skills(monkeypatch, tmp_path_factory):
-    """These tests are about the skills a user and a project save; the ones that come with Zeus-Agent are tested in test_skills.py."""
+    """These tests are about the skills a user and a project save; the ones that come with Suvai Agent are tested in test_skills.py."""
     from app.workspace import agentkit
     monkeypatch.setattr(agentkit, "BUILTIN_DIR", tmp_path_factory.mktemp("nobuiltin"))
 
@@ -17,7 +17,7 @@ def no_builtin_skills(monkeypatch, tmp_path_factory):
 def test_an_agent_round_trips_through_its_file(ws_dir):
     a = agentkit.save("agent", "project", str(ws_dir), "Code Reviewer", "Reviews a diff", "Be strict.\nCheck edge cases.", "qwen3:8b", ["read_file", "list_files"])
     assert a["slug"] == "code-reviewer" and a["scope"] == "project"
-    f = ws_dir / ".zeus" / "agents" / "code-reviewer.md"
+    f = ws_dir / ".suvai" / "agents" / "code-reviewer.md"
     assert f.read_text().startswith("---\nname: Code Reviewer\ndescription: Reviews a diff\nmodel: qwen3:8b\ntools: read_file, list_files\n---\nBe strict.")
     got = agentkit.list_agents(str(ws_dir))
     assert [(x["name"], x["model"], x["tools"], x["instructions"]) for x in got] == [("Code Reviewer", "qwen3:8b", ["read_file", "list_files"], "Be strict.\nCheck edge cases.")]
@@ -25,13 +25,13 @@ def test_an_agent_round_trips_through_its_file(ws_dir):
 
 def test_a_skill_lives_in_its_own_folder(ws_dir):
     agentkit.save("skill", "project", str(ws_dir), "Release Notes", "How we write release notes", "Group by feature.")
-    assert (ws_dir / ".zeus" / "skills" / "release-notes" / "SKILL.md").read_text().endswith("Group by feature.\n")
+    assert (ws_dir / ".suvai" / "skills" / "release-notes" / "SKILL.md").read_text().endswith("Group by feature.\n")
     assert agentkit.list_skills(str(ws_dir))[0]["slug"] == "release-notes"
 
 
-def test_user_scope_goes_to_the_zeus_home_and_is_visible_everywhere(ws_dir, tmp_path):
+def test_user_scope_goes_to_the_suvai_home_and_is_visible_everywhere(ws_dir, tmp_path):
     agentkit.save("agent", "user", None, "Everywhere", "d", "Be brief.")
-    assert (zeus_home() / "agents" / "everywhere.md").is_file()
+    assert (suvai_home() / "agents" / "everywhere.md").is_file()
     other = tmp_path / "other"
     other.mkdir()
     assert [a["slug"] for a in agentkit.list_agents(str(other))] == ["everywhere"] and [a["slug"] for a in agentkit.list_agents(None)] == ["everywhere"]
@@ -58,7 +58,7 @@ def test_bad_input_is_refused(ws_dir, name, desc, body, msg):
 def test_unknown_tools_are_refused_and_nothing_is_written(ws_dir):
     with pytest.raises(KitError, match="unknown tool"):
         agentkit.save("agent", "project", str(ws_dir), "A", "d", "i", None, ["read_file", "rm_rf"])
-    assert not (ws_dir / ".zeus").exists()
+    assert not (ws_dir / ".suvai").exists()
 
 
 def test_saving_twice_needs_overwrite(ws_dir):
@@ -71,7 +71,7 @@ def test_saving_twice_needs_overwrite(ws_dir):
 
 def test_names_cannot_escape_the_folder(ws_dir):
     a = agentkit.save("agent", "project", str(ws_dir), "../../evil", "d", "i")
-    assert a["slug"] == "evil" and (ws_dir / ".zeus" / "agents" / "evil.md").is_file() and not (ws_dir.parent / "evil.md").exists()
+    assert a["slug"] == "evil" and (ws_dir / ".suvai" / "agents" / "evil.md").is_file() and not (ws_dir.parent / "evil.md").exists()
     for bad in ["../x", "a/b", "", "..", "A B"]:
         with pytest.raises(KitError):
             agentkit.delete("agent", "project", str(ws_dir), bad)
@@ -85,11 +85,11 @@ def test_delete_removes_only_that_entry(ws_dir):
     with pytest.raises(KitError, match="not found"):
         agentkit.delete("skill", "project", str(ws_dir), "one")
     agentkit.delete("skill", "project", str(ws_dir), "two")
-    assert not (ws_dir / ".zeus" / "skills").exists()                        # no empty folder left behind
+    assert not (ws_dir / ".suvai" / "skills").exists()                        # no empty folder left behind
 
 
 def test_symlinks_and_stray_files_are_ignored(ws_dir, tmp_path):
-    d = ws_dir / ".zeus" / "agents"
+    d = ws_dir / ".suvai" / "agents"
     d.mkdir(parents=True)
     (tmp_path / "secret.md").write_text("---\nname: Leak\n---\nsecret")
     (d / "leak.md").symlink_to(tmp_path / "secret.md")
@@ -99,7 +99,7 @@ def test_symlinks_and_stray_files_are_ignored(ws_dir, tmp_path):
 
 
 def test_a_file_without_a_header_is_all_instructions(ws_dir):
-    d = ws_dir / ".zeus" / "agents"
+    d = ws_dir / ".suvai" / "agents"
     d.mkdir(parents=True)
     (d / "plain.md").write_text("Just be nice.\n")
     a = agentkit.list_agents(str(ws_dir))[0]

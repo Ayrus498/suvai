@@ -1,4 +1,4 @@
-"""The git work of parallel children: worktrees, snapshots and merges. Everything happens on branches and worktrees that Zeus-Agent makes under `zeus/` and `<project>/.zeus/worktrees/`; the
+"""The git work of parallel children: worktrees, snapshots and merges. Everything happens on branches and worktrees that Suvai Agent makes under `suvai/` and `<project>/.suvai/worktrees/`; the
 owner's branch, index and working tree are never committed to, reset or pushed (a snapshot uses a temporary index file)."""
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-IDENT = ["-c", "user.name=Zeus-Agent", "-c", "user.email=zeus-agent@localhost", "-c", "commit.gpgsign=false"]
+IDENT = ["-c", "user.name=Suvai Agent", "-c", "user.email=suvai-agent@localhost", "-c", "commit.gpgsign=false"]
 
 
 class GitError(Exception):
@@ -36,7 +36,7 @@ def is_repo(path: str | Path) -> bool:
         return False
 
 
-GENERATED = [":(exclude).zeus", ":(exclude)docs/index.md", ":(exclude)docs/.obsidian", ":(exclude)**/__pycache__", ":(exclude)**/*.pyc", ":(exclude).pytest_cache", ":(exclude)node_modules"]
+GENERATED = [":(exclude).suvai", ":(exclude)docs/index.md", ":(exclude)docs/.obsidian", ":(exclude)**/__pycache__", ":(exclude)**/*.pyc", ":(exclude).pytest_cache", ":(exclude)node_modules"]
 
 
 def _pathspecs(entries: list[str]) -> list[str]:
@@ -44,8 +44,8 @@ def _pathspecs(entries: list[str]) -> list[str]:
     return [f":(glob){e}" if any(c in e for c in "*?[") else (e or ".") for e in entries]
 
 
-def snapshot(path: str | Path, message: str = "Zeus-Agent snapshot") -> str:
-    """A commit with the project's files as they are now (uncommitted work included; `.zeus` and generated files such as docs/index.md and caches left out), made with a temporary index so the owner's
+def snapshot(path: str | Path, message: str = "Suvai Agent snapshot") -> str:
+    """A commit with the project's files as they are now (uncommitted work included; `.suvai` and generated files such as docs/index.md and caches left out), made with a temporary index so the owner's
     branch, index and files are untouched. Returns its sha."""
     with tempfile.TemporaryDirectory() as td:
         env = {"GIT_INDEX_FILE": str(Path(td) / "index")}
@@ -80,7 +80,7 @@ def add_worktree(path: str | Path, worktree: Path, branch: str, base: str) -> No
 
 def changed_files(path: str | Path, base: str, tip: str) -> list[str]:
     out = git(path, "diff", "--name-only", base, tip, check=False)
-    return [l for l in out.splitlines() if l and not l.startswith(".zeus/")][:200]
+    return [l for l in out.splitlines() if l and not l.startswith(".suvai/")][:200]
 
 
 def remove_worktree(path: str | Path, worktree: Path) -> None:
@@ -98,7 +98,7 @@ def merge_branches(path: str | Path, worktree: Path, target: str, base: str, bra
     git(path, "worktree", "add", str(worktree), target)
     merged: list[str] = []
     for b in branches:
-        p = subprocess.run(["git", *IDENT, "merge", "--no-ff", "-m", f"Zeus-Agent: merge {b}", b], cwd=str(worktree), capture_output=True, text=True, timeout=300)
+        p = subprocess.run(["git", *IDENT, "merge", "--no-ff", "-m", f"Suvai Agent: merge {b}", b], cwd=str(worktree), capture_output=True, text=True, timeout=300)
         if p.returncode != 0:
             files = git(worktree, "diff", "--name-only", "--diff-filter=U", check=False).splitlines()
             git(worktree, "merge", "--abort", check=False)

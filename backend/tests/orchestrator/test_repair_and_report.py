@@ -123,7 +123,7 @@ def test_two_failed_repair_rounds_are_logged_and_summarised(orch):
     assert ex["path"] == "docs/08-run-report.md"
     md = (orch.p / "docs" / "08-run-report.md").read_text()
     assert "| 7. Verification | failed | 1 |" in md and "tests/test_app.py::test_add" in md and "Repair rounds: 2" in md
-    lines = [json.loads(l) for l in (orch.p / ".zeus" / "orchestrator" / "runs" / f"{rid}.jsonl").read_text().splitlines()]
+    lines = [json.loads(l) for l in (orch.p / ".suvai" / "orchestrator" / "runs" / f"{rid}.jsonl").read_text().splitlines()]
     assert all({"t", "run", "kind"} <= set(l) for l in lines)                                   # one JSON object per line, each timestamped
 
 

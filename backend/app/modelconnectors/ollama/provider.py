@@ -15,10 +15,10 @@ class OllamaError(ConnectorError):
 
 
 def read_timeout() -> float:
-    """Seconds Zeus-Agent waits for the next piece of an answer before giving up (ZEUS_MODEL_TIMEOUT, default 30 minutes). A large model on a CPU or a small GPU can take many minutes to read a
+    """Seconds Suvai Agent waits for the next piece of an answer before giving up (SUVAI_MODEL_TIMEOUT, default 30 minutes). A large model on a CPU or a small GPU can take many minutes to read a
     long prompt before its first word, and a timeout that is too short fails a stage that would have worked."""
     try:
-        return max(30.0, float(os.environ.get("ZEUS_MODEL_TIMEOUT", "1800")))
+        return max(30.0, float(os.environ.get("SUVAI_MODEL_TIMEOUT", "1800")))
     except ValueError:
         return 1800.0
 
@@ -214,7 +214,7 @@ class OllamaProvider:
                     yield j
         except httpx.TimeoutException as e:
             raise OllamaError(f"The model did not answer within {int(wait // 60) or 1} minute(s) ({type(e).__name__}). It may be too large or too slow for this prompt on this machine, or still loading: "
-                              f"try a smaller model or a smaller context, or raise ZEUS_MODEL_TIMEOUT (seconds) and try again.") from e
+                              f"try a smaller model or a smaller context, or raise SUVAI_MODEL_TIMEOUT (seconds) and try again.") from e
         except httpx.ConnectError as e:
             raise OllamaError(f"Ollama is not reachable at {self.base_url} ({e}). Start it and try again.") from e
 

@@ -4,7 +4,7 @@ Panels that live in the tabs of the right pane, next to Files, Changes, Terminal
 
 | Tool | Folder | What it does |
 |---|---|---|
-| Browser | `browser/` | Shows a web page or a web service (a dev server the agent started, an API, documentation) inside Zeus-Agent. |
+| Browser | `browser/` | Shows a web page or a web service (a dev server the agent started, an API, documentation) inside Suvai Agent. |
 
 ## Browser
 
@@ -13,7 +13,7 @@ Panels that live in the tabs of the right pane, next to Files, Changes, Terminal
 * **Before showing it** the backend looks at the address (`GET /api/browser/probe`, `backend/app/system/web.py`): does it answer, what is the page called, does it allow being framed.
   A page that sends `X-Frame-Options` / `frame-ancestors` cannot be embedded: the tool says so and offers "Open in your browser" (`POST /api/browser/open-external`) or "Show anyway".
   Both endpoints answer only to the app itself (`backend/app/api/guards.py`), because they make this computer fetch an address.
-* **Safety.** Only `http(s)` addresses. The page runs in a sandboxed `<iframe>` (no access to Zeus-Agent), and Zeus-Agent's own address is refused (a page of the same origin would not be sandboxed).
+* **Safety.** Only `http(s)` addresses. The page runs in a sandboxed `<iframe>` (no access to Suvai Agent), and Suvai Agent's own address is refused (a page of the same origin would not be sandboxed).
   The desktop app's content-security policy allows frames in `src-tauri/tauri.conf.json` (`frame-src http: https:`).
 * **Automatic opening.** An HTML page the agent writes (`create_file` / `edit_file` of `.html`, `.htm`, `.xhtml`, `.svg`) and a web service a command starts (output such as `Local: http://localhost:5173/`,
   `Running on http://127.0.0.1:5000`, `Serving HTTP on 0.0.0.0 port 8000`) open here by themselves; the **Auto** button in the tool turns it off. Project files are served by

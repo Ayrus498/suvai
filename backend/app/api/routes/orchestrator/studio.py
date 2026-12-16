@@ -125,7 +125,7 @@ def mount(r, o) -> None:
         (only projects with a pipeline). The pages show a yellow exclamation mark next to those projects."""
         out = {}
         for p in projects.list():
-            if p.get("scratch") or not (Path(p["path"]) / ".zeus" / "orchestrator").is_dir():
+            if p.get("scratch") or not (Path(p["path"]) / ".suvai" / "orchestrator").is_dir():
                 continue
             per, review, running, perms = {}, [], False, 0
             for pl in list_pipelines(p["path"]):

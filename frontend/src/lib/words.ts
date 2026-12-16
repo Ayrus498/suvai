@@ -12,7 +12,7 @@ export const displayTitle = (title: string, noun: Noun) => (/^New (chat|session)
 
 export interface Resume { session: Session; folder: Project | null }          // folder is null for a chat that has no folder
 
-/** The conversation "Resume" should open: the one that was open when Zeus-Agent was last closed (from the saved state), else the most recently used one in the history.
+/** The conversation "Resume" should open: the one that was open when Suvai Agent was last closed (from the saved state), else the most recently used one in the history.
  *  A conversation in a folder that no longer exists is skipped. Sessions of the hidden no-folder project are the ones whose project is not in `projects`. */
 export function pickResume(saved: SavedState | null, recent: Session[], projects: Project[]): Resume | null {
   const candidates = [...(saved?.resolved?.session ? [saved.resolved.session] : []), ...recent];

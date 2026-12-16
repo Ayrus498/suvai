@@ -1,4 +1,4 @@
-//! Zeus-Agent desktop shell.
+//! Suvai Agent desktop shell.
 //!
 //! The shell is intentionally thin: it owns the window and the lifecycle of the Python
 //! backend process. All file access, permissions, and Ollama traffic live in the backend.
@@ -98,52 +98,52 @@ fn spawn_backend(app: &tauri::AppHandle) -> Option<Child> {
             Some(child)
         }
         Err(e) => {
-            eprintln!("zeus: failed to start backend ({python:?} in {cwd:?}): {e}");
+            eprintln!("suvai: failed to start backend ({python:?} in {cwd:?}): {e}");
             None
         }
     }
 }
 
-/// Locate the `zeus-cli` launcher: $ZEUS_CLI_BIN (or the old $ZEUS_CODE_BIN), next to this executable (/usr/bin/zeus-cli), the source checkout
+/// Locate the `suvai-cli` launcher: $SUVAI_CLI_BIN (or the old $SUVAI_CODE_BIN), next to this executable (/usr/bin/suvai-cli), the source checkout
 /// (dev builds), then PATH.
 fn code_launcher() -> PathBuf {
-    if let Ok(p) = std::env::var("ZEUS_CLI_BIN").or_else(|_| std::env::var("ZEUS_CODE_BIN")) {
+    if let Ok(p) = std::env::var("SUVAI_CLI_BIN").or_else(|_| std::env::var("SUVAI_CODE_BIN")) {
         return PathBuf::from(p);
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            let sib = dir.join("zeus-cli");
+            let sib = dir.join("suvai-cli");
             if sib.exists() {
                 return sib;
             }
         }
     }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../packaging/zeus-cli");
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../packaging/suvai-cli");
     if dev.exists() {
         return dev;
     }
-    PathBuf::from("zeus-cli")
+    PathBuf::from("suvai-cli")
 }
 
-/// `zeus --cli [args]`: hand the terminal over to the Python terminal UI (no window is created).
+/// `suvai --cli [args]`: hand the terminal over to the Python terminal UI (no window is created).
 #[cfg(unix)]
 pub fn run_code(args: &[String]) -> ! {
     use std::os::unix::process::CommandExt;
     let launcher = code_launcher();
     let err = Command::new(&launcher).args(args).exec(); // only returns on failure
-    eprintln!("zeus: cannot start the terminal UI ({launcher:?}): {err}");
+    eprintln!("suvai: cannot start the terminal UI ({launcher:?}): {err}");
     std::process::exit(1);
 }
 
 #[cfg(not(unix))]
 pub fn run_code(_args: &[String]) -> ! {
-    eprintln!("zeus --cli is only available on Linux and macOS.");
+    eprintln!("suvai --cli is only available on Linux and macOS.");
     std::process::exit(1);
 }
 
-/// Should `zeus` hand itself over to a detached copy and give the terminal back?
+/// Should `suvai` hand itself over to a detached copy and give the terminal back?
 /// Yes when it was started from a terminal, unless it already is that detached copy, the user asked to stay attached
-/// (`--foreground`, `--no-detach` or ZEUS_FOREGROUND), or this is a debug build (`cargo tauri dev` needs the process to stay).
+/// (`--foreground`, `--no-detach` or SUVAI_FOREGROUND), or this is a debug build (`cargo tauri dev` needs the process to stay).
 pub fn detach_wanted(args: &[String], already_detached: bool, foreground_env: bool, has_terminal: bool, debug_build: bool) -> bool {
     let stay = args.iter().any(|a| a == "--foreground" || a == "--no-detach");
     has_terminal && !already_detached && !foreground_env && !stay && !debug_build
@@ -160,16 +160,17 @@ fn spawn_detached(args: &[String]) -> std::io::Result<u32> {
     }
     let exe = std::env::current_exe()?;
     let rest: Vec<&String> = args.iter().filter(|a| *a != "--foreground" && *a != "--no-detach").collect();
-    let log = std::env::var("ZEUS_DATA_DIR")
+    let log = std::env::var("SUVAI_DATA_DIR")
+        .or_else(|_| std::env::var("ZEUS_DATA_DIR"))
         .map(PathBuf::from)
-        .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".local/share/zeus")))
+        .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".local/share/suvai")))
         .ok()
         .and_then(|dir| {
             std::fs::create_dir_all(&dir).ok()?;
-            OpenOptions::new().create(true).append(true).open(dir.join("zeus.log")).ok()
+            OpenOptions::new().create(true).append(true).open(dir.join("suvai.log")).ok()
         });
     let mut cmd = Command::new(exe);
-    cmd.args(rest).env("ZEUS_DETACHED", "1").stdin(Stdio::null());
+    cmd.args(rest).env("SUVAI_DETACHED", "1").stdin(Stdio::null());
     match log {
         Some(f) => {
             let g = f.try_clone()?;
@@ -189,22 +190,22 @@ fn spawn_detached(args: &[String]) -> std::io::Result<u32> {
     Ok(cmd.spawn()?.id())
 }
 
-/// `zeus` typed in a terminal: open the app in the background and return the prompt. Falls back to running in the
+/// `suvai` typed in a terminal: open the app in the background and return the prompt. Falls back to running in the
 /// foreground when the detached copy cannot be started.
 #[cfg(unix)]
 pub fn maybe_detach(args: &[String]) {
     use std::io::IsTerminal;
     let has_terminal = std::io::stdin().is_terminal() || std::io::stdout().is_terminal() || std::io::stderr().is_terminal();
-    let wanted = detach_wanted(args, std::env::var_os("ZEUS_DETACHED").is_some(), std::env::var_os("ZEUS_FOREGROUND").is_some(), has_terminal, cfg!(debug_assertions));
+    let wanted = detach_wanted(args, std::env::var_os("SUVAI_DETACHED").is_some(), std::env::var_os("SUVAI_FOREGROUND").is_some(), has_terminal, cfg!(debug_assertions));
     if !wanted {
         return;
     }
     match spawn_detached(args) {
         Ok(pid) => {
-            println!("Zeus-Agent started (pid {pid}); the terminal is free. Add --foreground to keep it attached.");
+            println!("Suvai Agent started (pid {pid}); the terminal is free. Add --foreground to keep it attached.");
             std::process::exit(0);
         }
-        Err(e) => eprintln!("zeus: could not start in the background ({e}); running in this terminal"),
+        Err(e) => eprintln!("suvai: could not start in the background ({e}); running in this terminal"),
     }
 }
 
@@ -219,7 +220,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building Zeus-Agent")
+        .expect("error while building Suvai Agent")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 if let Some(state) = app.try_state::<Backend>() {
@@ -244,7 +245,7 @@ mod tests {
         assert!(detach_wanted(&a(&[]), false, false, true, false));
         assert!(!detach_wanted(&a(&[]), false, false, false, false), "desktop launcher has no terminal");
         assert!(!detach_wanted(&a(&[]), true, false, true, false), "already the detached copy");
-        assert!(!detach_wanted(&a(&[]), false, true, true, false), "ZEUS_FOREGROUND");
+        assert!(!detach_wanted(&a(&[]), false, true, true, false), "SUVAI_FOREGROUND");
         assert!(!detach_wanted(&a(&["--foreground"]), false, false, true, false));
         assert!(!detach_wanted(&a(&["--no-detach"]), false, false, true, false));
         assert!(!detach_wanted(&a(&[]), false, false, true, true), "debug builds stay attached");

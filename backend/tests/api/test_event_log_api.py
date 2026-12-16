@@ -6,7 +6,7 @@ from .scripted_ollama import MODEL, api, project, run_prompt  # noqa: F401
 
 
 def log_of(api, p, uid, scope="chat"):
-    return p / ".zeus" / scope / "events" / f"{uid}.jsonl"
+    return p / ".suvai" / scope / "events" / f"{uid}.jsonl"
 
 
 def events(path):
@@ -59,7 +59,7 @@ def test_deleting_a_conversation_deletes_its_log(api):
 
 def test_the_orchestrators_conversation_logs_in_its_own_folder(orch):
     run(orch, 1)
-    state = json.loads((orch.p / ".zeus" / "orchestrator" / "state.json").read_text())
+    state = json.loads((orch.p / ".suvai" / "orchestrator" / "state.json").read_text())
     uid = state["session_uid"]
     path = log_of(orch, orch.p, uid, "orchestrator")
     ev = events(path)

@@ -56,8 +56,8 @@ def test_a_project_can_have_several_pipelines_with_their_own_state_and_documents
     assert v["stages"][0]["status"] == "review"
     main = orch.get(f"/api/orchestrator/{pid}", params={"pipeline": "main"}).json()
     assert main["request"] == "A tiny adder library" and main["stages"][0]["status"] == "review"               # separate requests, separate state
-    assert (orch.p / ".zeus" / "orchestrator" / "pipelines" / "export-to-csv" / "state.json").exists()
-    assert (orch.p / ".zeus" / "orchestrator" / "state.json").exists()
+    assert (orch.p / ".suvai" / "orchestrator" / "pipelines" / "export-to-csv" / "state.json").exists()
+    assert (orch.p / ".suvai" / "orchestrator" / "state.json").exists()
     files = orch.get(f"/api/orchestrator/{pid}/files", params={"pipeline": "export-to-csv"}).json()["files"]
     assert [f["name"] for f in files] == ["01-srs.md", "index.md"]               # (and the index note for Obsidian)
     prompt_doc = (orch.p / "docs" / "export-to-csv" / "01-srs.md").read_text()
@@ -113,7 +113,7 @@ def test_a_pipeline_can_be_removed_but_not_the_main_one_or_a_running_one(orch):
     assert orch.delete(f"/api/orchestrator/{pid}/pipelines/nope").status_code == 404
     r = orch.delete(f"/api/orchestrator/{pid}/pipelines/temp").json()
     assert [p["id"] for p in r["pipelines"]] == ["main"]
-    assert not (orch.p / ".zeus" / "orchestrator" / "pipelines" / "temp").exists()
+    assert not (orch.p / ".suvai" / "orchestrator" / "pipelines" / "temp").exists()
 
 
 def test_the_pending_marker_counts_every_pipeline_of_a_project(orch):

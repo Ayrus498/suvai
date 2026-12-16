@@ -1,4 +1,4 @@
-/** The title of the window ("Zeus-Agent" by default). In the desktop app it is the native window title; in a browser it is the tab title. */
+/** The title of the window ("Suvai Agent" by default). In the desktop app it is the native window title; in a browser it is the tab title. */
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export async function setWindowTitle(title: string): Promise<void> {

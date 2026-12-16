@@ -1,7 +1,7 @@
 ---
 title: "Event log: design"
 aliases: ["EVENT_LOG_DESIGN"]
-tags: [zeus, zeus/architecture, zeus/design]
+tags: [suvai, suvai/architecture, suvai/design]
 updated: 2026-12-04
 ---
 
@@ -11,13 +11,13 @@ Status: phase 1 built (envelope, registry, writer, wiring in `SessionRuntime.emi
 
 ## 1. Why
 
-Zeus emits about 35 kinds of events from about 80 call sites (`emit({"type": ...})`), but they only travel to the open window over the WebSocket. What survives is spread over four stores, none complete:
+Suvai emits about 35 kinds of events from about 80 call sites (`emit({"type": ...})`), but they only travel to the open window over the WebSocket. What survives is spread over four stores, none complete:
 
 | Store | Holds | Gap |
 |---|---|---|
 | `messages` table / `sessions/<uid>.json` | the conversation the model is sent | no permission asks, notices, timings, sandbox findings, guard nudges |
-| `.zeus/orchestrator/console.jsonl` | the Orchestrator's console, trimmed | Orchestrator only; trimmed to a window; lines, not events |
-| `.zeus/orchestrator/runs/<run>.jsonl` | run summary: steps, fixes, repairs | Orchestrator only; chosen fields |
+| `.suvai/orchestrator/console.jsonl` | the Orchestrator's console, trimmed | Orchestrator only; trimmed to a window; lines, not events |
+| `.suvai/orchestrator/runs/<run>.jsonl` | run summary: steps, fixes, repairs | Orchestrator only; chosen fields |
 | `file_changes` table | file content before and after | no link to the step that made it |
 
 Much of what was built to compensate for the missing record: checkpoints, the benchmark's "final state" capture, the console file, the run log. A chat that is reloaded mid-run cannot show what it missed. A bug found with a real model cannot be replayed.
@@ -68,7 +68,7 @@ Not logged by default: the full prompt sent to the model (private, large). The l
 
 ## 4. Storage
 
-- **One file per session**, JSON Lines, append-only: `<project>/.zeus/chat/events/<uid>.jsonl` and `<project>/.zeus/orchestrator/events/<uid>.jsonl`; a chat without a folder: `~/.zeus/chat/<id>/events.jsonl`. Folders stay the source of truth and SQLite only an index (the rule everywhere else in Zeus): no events table.
+- **One file per session**, JSON Lines, append-only: `<project>/.suvai/chat/events/<uid>.jsonl` and `<project>/.suvai/orchestrator/events/<uid>.jsonl`; a chat without a folder: `~/.suvai/chat/<id>/events.jsonl`. Folders stay the source of truth and SQLite only an index (the rule everywhere else in Suvai): no events table.
 - **Segments**: when a file passes 8 MB it is closed and `<uid>.000002.jsonl` starts; `seq` continues. Retention is by the existing cleanup (`maintenance/cleanup.py`): age and total size, oldest segments first. A session is never left without its last segment.
 - **Permissions**: files `0600`, folders `0700`, like `console.jsonl`.
 - **One writer** per session: the session's runtime. No locks across processes; a second backend on the same folder is not supported (as for the rest of the session files).
@@ -112,7 +112,7 @@ A recorded session is a fixture: the `model.text` events (with their tool calls)
 
 ## 9. Phases
 
-1. **Envelope and writer** (built; no behaviour change): registry, `EventLog` writer (segments, recovery, redaction, caps), `SessionRuntime.emit` stamps and writes, `seq` added to the WebSocket events, setting `event_log` (on unless set to `off`, or `ZEUS_EVENT_LOG=off`), two new events (`model.request`, `context.trimmed`), tests.
+1. **Envelope and writer** (built; no behaviour change): registry, `EventLog` writer (segments, recovery, redaction, caps), `SessionRuntime.emit` stamps and writes, `seq` added to the WebSocket events, setting `event_log` (on unless set to `off`, or `SUVAI_EVENT_LOG=off`), two new events (`model.request`, `context.trimmed`), tests.
 2. **Read and resume**: the events route, `last_seq` on the WebSocket, the frontend sends it on reconnect.
 3. **Replay harness and the first golden traces**, from the failures above.
 4. **Derive the console and the run summary** from events; delete the duplicate writers.
@@ -125,11 +125,11 @@ Each phase ships alone. Phase 1 is about 250 lines plus tests.
 1. **Names**: write canonical dotted `name` next to the legacy `type` now and migrate the frontends later (recommended), or rename on the wire in phase 1 (touches the whole frontend and the terminal app).
 2. **Prompts**: hash and counts by default, full prompt only in trace mode (recommended), or never.
 3. **Retention default**: 30 days and 200 MB per project (proposed).
-4. **Chats without a folder**: log them (in `~/.zeus/chat/<id>/`, proposed) or skip.
+4. **Chats without a folder**: log them (in `~/.suvai/chat/<id>/`, proposed) or skip.
 
 ## 11. Risks
 
-- **Privacy**: events contain file content, commands and their output, as the conversation does. They sit under the project's `.zeus/` with private permissions; output is capped; a redaction pass for token-shaped strings (`ghp_...`, `sk-...`) belongs in phase 1.
+- **Privacy**: events contain file content, commands and their output, as the conversation does. They sit under the project's `.suvai/` with private permissions; output is capped; a redaction pass for token-shaped strings (`ghp_...`, `sk-...`) belongs in phase 1.
 - **Size**: tool output and tokens dominate; the cap, coalescing of tokens and segment retention bound it. A heavy Orchestrator run is expected in the low tens of MB.
 - **Ordering**: events from concurrent tasks (a subagent, a command streaming) interleave; `seq` is assigned at the writer so the file is totally ordered, and `run`/`agent` identify the source.
 - **Writer lag**: not an issue with direct appends; if it ever is (a slow disk), a bounded queue goes in front of the same function.

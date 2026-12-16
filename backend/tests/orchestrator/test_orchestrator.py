@@ -64,7 +64,7 @@ def test_state_round_trips_and_approved_document_changes_send_it_back(tmp_path):
     again = store.reconcile(store.load())
     assert again["stages"]["1"]["status"] == "review" and again["stages"]["2"]["status"] == "stale"      # what was built on it is stale
     assert store.load()["stages"]["1"]["status"] == "review"                                              # and that was saved
-    assert (tmp_path / ".zeus" / ".gitignore").read_text() == "*\n"
+    assert (tmp_path / ".suvai" / ".gitignore").read_text() == "*\n"
 
 
 def test_test_command_detection(tmp_path):
@@ -185,8 +185,8 @@ def test_stage_one_writes_its_document_and_waits_for_approval(orch):
     assert v["stages"][1]["blocked"] and "Approve Requirements" in v["stages"][1]["blocked"]
     assert orch.get(f"/api/orchestrator/{orch.pid}/docs/1").json()["exists"] is True
     assert approve(orch, 1)["stages"][0]["status"] == "approved"
-    assert (orch.p / ".zeus" / "orchestrator" / "state.json").exists()
-    log = (orch.p / ".zeus" / "orchestrator" / "runs.log").read_text()
+    assert (orch.p / ".suvai" / "orchestrator" / "state.json").exists()
+    log = (orch.p / ".suvai" / "orchestrator" / "runs.log").read_text()
     assert "Requirements: started" in log and "document ready for review" in log and "approved" in log      # a readable trail
 
 
@@ -306,10 +306,10 @@ def test_with_auto_proceed_the_whole_pipeline_runs_without_waiting_for_approval(
     v = settle(orch)
     assert [s["status"] for s in v["stages"]] == ["approved"] * 7, [(s["n"], s["status"], s["reason"]) for s in v["stages"]]
     assert "Verdict: PASSED" in (orch.p / "docs" / "07-test-results.md").read_text()
-    events = [json.loads(l) for l in (orch.p / ".zeus" / "orchestrator" / "runs" / f"{v['current_run']}.jsonl").read_text().splitlines()]
+    events = [json.loads(l) for l in (orch.p / ".suvai" / "orchestrator" / "runs" / f"{v['current_run']}.jsonl").read_text().splitlines()]
     approvals = [e for e in events if e["kind"] == "approved"]
     assert [e["stage"] for e in approvals] == [1, 2, 3, 4, 5, 6, 7] and all(e["auto"] for e in approvals)
-    assert "approved automatically" in (orch.p / ".zeus" / "orchestrator" / "runs.log").read_text()
+    assert "approved automatically" in (orch.p / ".suvai" / "orchestrator" / "runs.log").read_text()
     assert orch.get(f"/api/orchestrator/{orch.pid}").json()["auto_proceed"] is True            # saved with the project
 
 

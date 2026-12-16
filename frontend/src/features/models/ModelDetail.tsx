@@ -104,7 +104,7 @@ function LiveDetails({ family, ov, hideSummary = false }: { family: string; ov?:
             {info.readme && (
               <details data-testid="live-readme">
                 <summary className="cursor-pointer text-muted hover:text-foreground">Model notes (README from ollama.com)</summary>
-                <div className="prose-zeus mt-1 max-h-72 overflow-y-auto pr-1">
+                <div className="prose-suvai mt-1 max-h-72 overflow-y-auto pr-1">
                   <ReactMarkdown remarkPlugins={REMARK} components={MD_COMPONENTS}>{info.readme}</ReactMarkdown></div>
               </details>)}
           </>)}
@@ -119,7 +119,7 @@ const libraryFamily = (name: string) => { const b = name.split(":")[0]; return /
 function Examples({ items }: { items: { prompt: string; shows: string }[] }) {
   return (
     <section data-testid="model-examples">
-      <div className="mb-1 text-xs font-medium text-muted">Examples <span className="font-normal">(paste into the Zeus-Agent prompt)</span></div>
+      <div className="mb-1 text-xs font-medium text-muted">Examples <span className="font-normal">(paste into the Suvai Agent prompt)</span></div>
       <div className="space-y-1.5">
         {items.map((e) => (
           <div key={e.prompt} className="rounded-md border border-border bg-surface px-3 py-2 text-xs">
@@ -131,14 +131,14 @@ function Examples({ items }: { items: { prompt: string; shows: string }[] }) {
   );
 }
 
-/** What the capability badges on ollama.com mean for Zeus-Agent. */
+/** What the capability badges on ollama.com mean for Suvai Agent. */
 function capabilityNotes(caps: string[]): { text: string; warn?: boolean }[] {
   const n: { text: string; warn?: boolean }[] = [];
-  if (caps.includes("embedding")) n.push({ text: "Embedding model: it turns text into vectors and cannot chat, so Zeus-Agent cannot use it as the coding model.", warn: true });
-  else if (caps.includes("tools")) n.push({ text: "Supports tool calling, so Zeus-Agent can use it as an agent: read, edit and run code in your project, with your approval." });
-  else n.push({ text: "No tool-calling badge: it can answer questions, but Zeus-Agent's actions (editing files, running commands) may not work reliably. Prefer a model with tools for coding.", warn: true });
+  if (caps.includes("embedding")) n.push({ text: "Embedding model: it turns text into vectors and cannot chat, so Suvai Agent cannot use it as the coding model.", warn: true });
+  else if (caps.includes("tools")) n.push({ text: "Supports tool calling, so Suvai Agent can use it as an agent: read, edit and run code in your project, with your approval." });
+  else n.push({ text: "No tool-calling badge: it can answer questions, but Suvai Agent's actions (editing files, running commands) may not work reliably. Prefer a model with tools for coding.", warn: true });
   if (caps.includes("thinking")) n.push({ text: "Thinks before it answers: slower, often better on hard problems." });
-  if (caps.includes("vision")) n.push({ text: "Can read images. Zeus-Agent sends text, so this does not change how it works here." });
+  if (caps.includes("vision")) n.push({ text: "Can read images. Suvai Agent sends text, so this does not change how it works here." });
   if (caps.includes("cloud")) n.push({ text: "Cloud model: it runs on ollama.com's servers, not on your machine, needs an Ollama account and sends your prompts to Ollama. That is not local.", warn: true });
   return n;
 }
@@ -161,7 +161,7 @@ function LibraryDetail({ item, ov }: { item: Extract<Item, { kind: "library" }>;
       </div>
       {publisher && (
         <div className="rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-[11px] text-warn" data-testid="community-warning">
-          Published by <b>{publisher}</b>, not by Ollama or Zeus-Agent, and not reviewed by either. Read its page on ollama.com before you download it.
+          Published by <b>{publisher}</b>, not by Ollama or Suvai Agent, and not reviewed by either. Read its page on ollama.com before you download it.
         </div>)}
       <div className="flex flex-wrap gap-1">
         {e.capabilities.map((c) => <Chip key={c} cls="bg-accent/15 text-accent">{c}</Chip>)}
@@ -197,7 +197,7 @@ export function ModelDetail({ item, ov, catalog }: { item: Item; ov: Overview; c
     return (
       <div className="space-y-3" data-testid="model-detail">
         <div><div className="flex flex-wrap items-center gap-2"><h3 className="font-mono text-base">{m.name}</h3><Chip cls="bg-ok/15 text-ok"><Check size={10} className="mr-0.5 inline" />installed</Chip></div>
-          <p className="mt-1 text-xs text-muted">This model is installed on your machine but is not part of Zeus-Agent's model guide, so there is no curated description. Zeus-Agent still reads its capabilities from Ollama when you use it.</p></div>
+          <p className="mt-1 text-xs text-muted">This model is installed on your machine but is not part of Suvai Agent's model guide, so there is no curated description. Suvai Agent still reads its capabilities from Ollama when you use it.</p></div>
         <InstalledRow m={m} ov={ov} notChat={false} />
         {libraryFamily(m.name) && <LiveDetails family={libraryFamily(m.name)!} />}
       </div>

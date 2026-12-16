@@ -9,8 +9,8 @@ from ..core import config
 from ..core.database import Database, now
 from ..workspace import usagefiles
 
-log = logging.getLogger("zeus.usage")
-EXPORT_FORMAT, EXPORT_VERSION = "zeus-usage", 1
+log = logging.getLogger("suvai.usage")
+EXPORT_FORMAT, EXPORT_VERSION = "suvai-usage", 1
 EXPORT_TURNS = 20000                                 # model calls kept per conversation in an export (the newest)
 KEEP = 500                                           # turns sent to the window for one conversation (the summary covers all of them)
 
@@ -50,7 +50,7 @@ class UsageLog:
             self.db.x("INSERT INTO turns(session_id,created,model,ctx,prompt_tokens,completion_tokens,first_token_ms,total_ms,load_ms,prompt_eval_ms,eval_ms,tokens_per_sec,tool_calls)"
                       " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (session_id, *row))
             loc = usagefiles.where(self.db, session_id)
-            if loc:                                                              # and into the conversation's own folder (.zeus), so a lost database does not lose it
+            if loc:                                                              # and into the conversation's own folder (.suvai), so a lost database does not lose it
                 usagefiles.append(loc, dict(zip(usagefiles.COLUMNS, row)))
         except Exception:                                                  # noqa: BLE001
             log.exception("could not record the usage of a model call")

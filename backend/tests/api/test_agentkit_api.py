@@ -1,13 +1,13 @@
 """Agents and skills through the API, and starting a chat with an agent."""
 from pathlib import Path
 
-from app.workspace.zeusdir import zeus_home
+from app.workspace.suvaidir import suvai_home
 
 import pytest
 
 @pytest.fixture(autouse=True)
 def no_builtin_skills(monkeypatch, tmp_path_factory):
-    """These tests are about the skills a user and a project save; the ones that come with Zeus-Agent are tested in test_skills.py."""
+    """These tests are about the skills a user and a project save; the ones that come with Suvai Agent are tested in test_skills.py."""
     from app.workspace import agentkit
     monkeypatch.setattr(agentkit, "BUILTIN_DIR", tmp_path_factory.mktemp("nobuiltin"))
 
@@ -26,9 +26,9 @@ def item(**k):
 def test_save_list_delete_in_both_scopes(client, tmp_path):
     p = project(client, tmp_path)
     a = client.post("/api/agents", json=item(scope="project", project_id=p["id"], tools=["read_file"])).json()
-    assert a["slug"] == "reviewer" and Path(a["path"]) == Path(p["path"]) / ".zeus" / "agents" / "reviewer.md"
+    assert a["slug"] == "reviewer" and Path(a["path"]) == Path(p["path"]) / ".suvai" / "agents" / "reviewer.md"
     s = client.post("/api/skills", json=item(name="Style Guide", scope="user")).json()
-    assert Path(s["path"]) == zeus_home() / "skills" / "style-guide" / "SKILL.md"
+    assert Path(s["path"]) == suvai_home() / "skills" / "style-guide" / "SKILL.md"
     lib = client.get(f"/api/kit?project_id={p['id']}").json()
     assert [x["slug"] for x in lib["agents"]] == ["reviewer"] and [x["slug"] for x in lib["skills"]] == ["style-guide"] and lib["project"] is True
     assert client.delete(f"/api/agents/project/reviewer?project_id={p['id']}").status_code == 200
@@ -62,5 +62,5 @@ def test_a_chat_remembers_its_agent_and_the_file_mirror_keeps_it(client, tmp_pat
     assert sess["agent"] == "reviewer"
     client.app.state.zfiles.flush()
     import json
-    doc = json.loads(next((Path(p["path"]) / ".zeus" / "chat" / "sessions").glob("*.json")).read_text())
+    doc = json.loads(next((Path(p["path"]) / ".suvai" / "chat" / "sessions").glob("*.json")).read_text())
     assert doc["agent"] == "reviewer"

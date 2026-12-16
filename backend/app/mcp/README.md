@@ -15,8 +15,8 @@ agents/engine.py  ──asks for tool schemas / executes a call──▶  toolch
   `schemas()` and `call(name, args, ctx)`; the built-in tools become the first source and `mcp/` provides another.
 * **Permissions.** Calls pass through `toolchain/permissions.py` with a new action (default: ask), shown in the approval card with the server's name. A project's permission
   mode applies unchanged (read-only denies, trusted may allow).
-* **Configuration.** Servers are defined in the user's settings (`~/.zeus/`), never in a project folder: a cloned repository must not be able to start a program on the
-  user's machine (the same reason permissions are never read from `<project>/.zeus`).
+* **Configuration.** Servers are defined in the user's settings (`~/.suvai/`), never in a project folder: a cloned repository must not be able to start a program on the
+  user's machine (the same reason permissions are never read from `<project>/.suvai`).
 * **Isolation.** A server is a subprocess started with a clean environment and no secrets unless the user adds them; its output is untrusted text.
 * **Naming.** `mcp__<server>__<tool>`: unique, and unable to shadow `create_file`, `run_command` and the rest.
 

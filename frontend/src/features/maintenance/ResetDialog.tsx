@@ -7,7 +7,7 @@ import { useApp } from "../../stores/app";
 import { fmtBytes } from "../../lib/utils";
 import type { ResetItem, ResetPlan, ResetReport } from "../../services/types";
 
-/** Reset: return Zeus-Agent to a fresh installation. Shows exactly what each choice removes, what is never touched, and asks for the word RESET. */
+/** Reset: return Suvai Agent to a fresh installation. Shows exactly what each choice removes, what is never touched, and asks for the word RESET. */
 export function ResetDialog() {
   const { resetOpen, setResetOpen } = useApp();
   const [plan, setPlan] = useState<ResetPlan | null>(null);
@@ -35,7 +35,7 @@ export function ResetDialog() {
     try {
       const r = await api.reset([...picked], word);
       setDone(r);
-      try { Object.keys(localStorage).filter((k) => k.startsWith("zeus")).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+      try { Object.keys(localStorage).filter((k) => k.startsWith("suvai")).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
       setTimeout(() => window.location.reload(), 2200);                 // the app starts again like a first run
     } catch (e) { setError(String(e instanceof Error ? e.message : e)); setBusy(false); }
   };
@@ -55,16 +55,16 @@ export function ResetDialog() {
   );
 
   return (
-    <Dialog open={resetOpen} onOpenChange={(o) => { if (!busy) setResetOpen(o); }} dismissable={!busy && !done} title="Reset Zeus-Agent" description="Remove what Zeus-Agent saved and start as a fresh installation" className="w-[min(720px,96vw)]">
+    <Dialog open={resetOpen} onOpenChange={(o) => { if (!busy) setResetOpen(o); }} dismissable={!busy && !done} title="Reset Suvai Agent" description="Remove what Suvai Agent saved and start as a fresh installation" className="w-[min(720px,96vw)]">
       <div className="space-y-3 text-sm" data-testid="reset-dialog">
         {done ? (
           <div className="space-y-2" data-testid="reset-done">
-            <div className="flex items-center gap-2 font-medium text-ok"><Check size={16} />Zeus-Agent was reset. Freed {fmtBytes(done.removed_bytes)}.</div>
+            <div className="flex items-center gap-2 font-medium text-ok"><Check size={16} />Suvai Agent was reset. Freed {fmtBytes(done.removed_bytes)}.</div>
             {done.items.some((i) => !i.ok) && <div className="rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-xs text-warn">Some files could not be removed:
               <ul className="mt-1 list-disc pl-4 font-mono text-[10px]">{done.items.flatMap((i) => i.errors).map((e) => <li key={e}>{e}</li>)}</ul></div>}
             <div className="flex items-center gap-2 text-xs text-muted"><Loader2 size={12} className="animate-spin" />Restarting the interface…</div>
           </div>
-        ) : !plan ? (error ? <div className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger" role="alert">{error}</div> : <div className="flex items-center gap-2 text-xs text-muted"><Loader2 size={12} className="animate-spin" />Looking at what Zeus-Agent has saved…</div>) : (
+        ) : !plan ? (error ? <div className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger" role="alert">{error}</div> : <div className="flex items-center gap-2 text-xs text-muted"><Loader2 size={12} className="animate-spin" />Looking at what Suvai Agent has saved…</div>) : (
           <>
             <div className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger"><AlertTriangle size={14} className="mt-0.5 shrink-0" />
               <span>This cannot be undone. Choose what to remove; the sizes below are what will be freed.</span></div>

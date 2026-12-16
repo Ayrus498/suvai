@@ -1,4 +1,4 @@
-"""Where things are kept (workspace/layout.py): a folder's .zeus holds that folder's chat and Orchestrator, ~/.zeus holds the tool's own configuration and the chats that have no folder, and the
+"""Where things are kept (workspace/layout.py): a folder's .suvai holds that folder's chat and Orchestrator, ~/.suvai holds the tool's own configuration and the chats that have no folder, and the
 database is only an index that follows the folders."""
 import json
 import os
@@ -25,7 +25,7 @@ def make(tmp_path, name="a.db"):
 
 @pytest.fixture
 def home():
-    return Path(os.environ["ZEUS_HOME"])
+    return Path(os.environ["SUVAI_HOME"])
 
 
 @pytest.fixture
@@ -49,11 +49,11 @@ def uid_of(app, sid):
 # ------------------------------------------------------------------ the map
 def test_every_path_comes_from_one_place(tmp_path):
     uid = "a" * 32
-    assert layout.session_file("/p", "chat", uid) == Path("/p/.zeus/chat/sessions") / f"{uid}.json" and layout.usage_file("/p", "orchestrator", uid) == Path("/p/.zeus/orchestrator/usage") / f"{uid}.jsonl"
+    assert layout.session_file("/p", "chat", uid) == Path("/p/.suvai/chat/sessions") / f"{uid}.json" and layout.usage_file("/p", "orchestrator", uid) == Path("/p/.suvai/orchestrator/usage") / f"{uid}.jsonl"
     assert layout.session_file("/p", "nonsense", uid).parts[-3] == "chat"                                                   # an unknown scope is the chat
     assert layout.folderless_session(uid, tmp_path) == tmp_path / "chat" / uid / "session.json" and layout.folderless_usage(uid, tmp_path) == tmp_path / "chat" / uid / "usage.jsonl"
     loc = layout.locate("/p", False, "chat", uid)
-    assert loc["session"] == layout.session_file("/p", "chat", uid) and loc["base"] == Path("/p/.zeus")
+    assert loc["session"] == layout.session_file("/p", "chat", uid) and loc["base"] == Path("/p/.suvai")
     assert layout.locate("/p", True, "chat", uid, tmp_path)["session"] == layout.folderless_session(uid, tmp_path)
     assert not layout.valid_uid("../x") and layout.valid_uid(uid)
 
@@ -66,11 +66,11 @@ def test_the_chat_and_the_orchestrator_of_a_folder_keep_their_conversations_apar
     orch = SessionManager(app.state.db).create(p["id"], "Orchestrator", MODEL, scope="orchestrator")
     say(app, chat["id"])
     say(app, orch["id"], 3)
-    assert (proj / ".zeus/chat/sessions" / f"{chat['uid']}.json").is_file() and (proj / ".zeus/chat/usage" / f"{chat['uid']}.jsonl").is_file()
-    assert (proj / ".zeus/orchestrator/sessions" / f"{orch['uid']}.json").is_file() and (proj / ".zeus/orchestrator/usage" / f"{orch['uid']}.jsonl").is_file()
-    assert not (proj / ".zeus/chat/sessions" / f"{orch['uid']}.json").exists() and not (proj / ".zeus/sessions").exists() and not (proj / ".zeus/usage").exists()
+    assert (proj / ".suvai/chat/sessions" / f"{chat['uid']}.json").is_file() and (proj / ".suvai/chat/usage" / f"{chat['uid']}.jsonl").is_file()
+    assert (proj / ".suvai/orchestrator/sessions" / f"{orch['uid']}.json").is_file() and (proj / ".suvai/orchestrator/usage" / f"{orch['uid']}.jsonl").is_file()
+    assert not (proj / ".suvai/chat/sessions" / f"{orch['uid']}.json").exists() and not (proj / ".suvai/sessions").exists() and not (proj / ".suvai/usage").exists()
     assert not (home / "chat").exists()                                                       # nothing about a folder is kept in the tool's home
-    client2, app2 = make(tmp_path, "new.db")                                                  # another Zeus-Agent: it opens the folder and finds both, each in its kind
+    client2, app2 = make(tmp_path, "new.db")                                                  # another Suvai Agent: it opens the folder and finds both, each in its kind
     p2 = client2.post("/api/projects", json={"path": str(proj)}).json()
     rows = {r["uid"]: r for r in app2.state.db.q("SELECT uid, scope FROM sessions WHERE project_id=?", (p2["id"],))}
     assert rows[chat["uid"]]["scope"] == "chat" and rows[orch["uid"]]["scope"] == "orchestrator"
@@ -87,9 +87,9 @@ def test_the_orchestrator_finds_its_conversation_in_a_new_environment_by_its_own
         if v["session_id"] and not v["running"] and v["stages"][0]["status"] == "review":
             break
         time.sleep(0.1)
-    state = json.loads((Path(p["path"]) / ".zeus/orchestrator/state.json").read_text())
+    state = json.loads((Path(p["path"]) / ".suvai/orchestrator/state.json").read_text())
     uid = state["session_uid"]
-    assert layout.valid_uid(uid) and (Path(p["path"]) / ".zeus/orchestrator/sessions" / f"{uid}.json").is_file()
+    assert layout.valid_uid(uid) and (Path(p["path"]) / ".suvai/orchestrator/sessions" / f"{uid}.json").is_file()
     api.app.state.zfiles.flush()
     client2, app2 = make(api.tmp, "elsewhere.db")                                              # a different environment, a different database (other counting numbers)
     app2.state.db.x("INSERT INTO projects(name,path,last_opened) VALUES('other','/tmp/nowhere-x',0)")             # (so that ids differ)
@@ -109,15 +109,15 @@ def test_a_chat_with_no_folder_lives_in_the_tools_home_under_its_own_id(api, hom
     say(api.app, s["id"], 3)
     d = home / "chat" / uid
     assert (d / "session.json").is_file() and (d / "usage.jsonl").is_file() and len((d / "usage.jsonl").read_text().splitlines()) == 3
-    assert not (config.SCRATCH_DIR / ".zeus").exists()                                          # (the hidden scratch folder keeps nothing)
+    assert not (config.SCRATCH_DIR / ".suvai").exists()                                          # (the hidden scratch folder keeps nothing)
     doc = json.loads((d / "session.json").read_text())
     assert doc["uid"] == uid
     api.app.state.zfiles.flush()
-    client2, app2 = make(api.tmp, "fresh.db")                                                   # the database is lost: the chat comes back from ~/.zeus/chat/<id>
+    client2, app2 = make(api.tmp, "fresh.db")                                                   # the database is lost: the chat comes back from ~/.suvai/chat/<id>
     row = app2.state.db.one("SELECT id FROM sessions WHERE uid=?", (uid,))
     assert row and app2.state.db.one("SELECT COUNT(*) AS n FROM turns WHERE session_id=?", (row["id"],))["n"] == 3
     assert client2.delete(f"/api/sessions/{row['id']}").status_code == 200
-    assert not d.exists()                                                                       # deleting the chat removes its folder in ~/.zeus
+    assert not d.exists()                                                                       # deleting the chat removes its folder in ~/.suvai
 
 
 def test_a_chat_that_gets_a_folder_moves_its_files_into_that_folder(api, home, tmp_path):
@@ -131,7 +131,7 @@ def test_a_chat_that_gets_a_folder_moves_its_files_into_that_folder(api, home, t
     SessionManager(api.app.state.db).set_project(s["id"], p["id"])
     api.app.state.zfiles.flush()
     api.app.state.zfiles.write_session(s["id"])
-    assert (target / ".zeus/chat/sessions" / f"{uid}.json").is_file() and len((target / ".zeus/chat/usage" / f"{uid}.jsonl").read_text().splitlines()) == 2
+    assert (target / ".suvai/chat/sessions" / f"{uid}.json").is_file() and len((target / ".suvai/chat/usage" / f"{uid}.jsonl").read_text().splitlines()) == 2
     assert not (home / "chat" / uid).exists()                                                   # it left the tool's home
 
 
@@ -171,7 +171,7 @@ def test_a_deleted_orchestrator_project_is_gone_from_the_orchestrator_too(tmp_pa
 
 # ------------------------------------------------------------------ what older versions left
 def test_the_old_layout_is_moved_to_the_new_one_when_the_folder_is_opened(tmp_path, proj):
-    z = proj / ".zeus"
+    z = proj / ".suvai"
     chat_uid, orch_uid = uuid.uuid4().hex, uuid.uuid4().hex
     (z / "sessions").mkdir(parents=True)
     (z / "usage").mkdir()
@@ -188,7 +188,7 @@ def test_the_old_layout_is_moved_to_the_new_one_when_the_folder_is_opened(tmp_pa
 
 
 def test_a_file_already_in_the_new_place_is_never_overwritten_by_the_old_one(tmp_path, proj):
-    z = proj / ".zeus"
+    z = proj / ".suvai"
     uid = uuid.uuid4().hex
     (z / "sessions").mkdir(parents=True)
     (z / "chat/sessions").mkdir(parents=True)

@@ -90,7 +90,7 @@ function WorkingIndicator() {
   return (
     <div className="flex items-center gap-2 py-1 text-sm text-muted" role="status" aria-live="polite" data-testid="working-indicator">
       <Zap size={16} className={cn("text-accent", waiting ? "" : "animate-pulse")} />
-      <span>{waiting ? "Waiting for your approval" : reviewing ? "Reviewing the mission" : "Thunderstorm is approaching"}<Dots /></span>
+      <span>{waiting ? "Waiting for your approval" : reviewing ? "Reviewing the mission" : "Cooking something up"}<Dots /></span>
     </div>
   );
 }
@@ -98,13 +98,13 @@ function WorkingIndicator() {
 export function Timeline({ items }: { items: TimelineItem[] }) {
   const root = useRef<HTMLDivElement>(null);
   const pendingCount = useApp((s) => s.pending.length);
-  // Follow the newest content only while the reader is at the bottom; scrolling up while Zeus-Agent writes stays where you put it.
+  // Follow the newest content only while the reader is at the bottom; scrolling up while Suvai Agent writes stays where you put it.
   const { following, jump } = useStickScroll(() => root.current?.parentElement, [items, pendingCount], items.length > 0);
   useLayoutEffect(() => { if (items[items.length - 1]?.kind === "user") jump(); }, [items, jump]);     // you just sent something: go down
   if (!items.length) return (
     <div className="grid h-full place-items-center text-center text-muted">
       <div><Zap className="mx-auto mb-2 text-accent" size={28} /><div className="text-foreground">What should we build?</div>
-        <div className="mt-1 text-xs">Zeus-Agent reads, edits and runs code in your project — with your approval.</div></div>
+        <div className="mt-1 text-xs">Suvai Agent reads, edits and runs code in your project — with your approval.</div></div>
     </div>
   );
   return (
@@ -113,7 +113,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
       {items.map((it, i) => {
         if (it.kind === "user") return <div key={i} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-surface-2 px-4 py-2.5">{it.text}</div>;
         if (it.kind === "assistant") return (
-          <div key={i}><div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-accent">Zeus-Agent</div>
+          <div key={i}><div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-accent">Suvai Agent</div>
             <Markdown text={it.text} streaming={!!it.streaming} /></div>);
         if (it.kind === "route") return (
           <div key={i} className="flex items-start gap-1.5 text-[11px] text-muted" title={it.reason} data-testid="route-note">

@@ -1,4 +1,4 @@
-"""The welcome screen: thunder-bolt mark on the left, organised system information on the right."""
+"""The welcome screen: steaming-bowl mark on the left, organised system information on the right."""
 from __future__ import annotations
 
 from rich import box
@@ -9,7 +9,7 @@ from rich.text import Text
 
 from .fmt import fmt_bytes, fmt_ctx, short_path
 from .pixels import logo_size, logo_text
-from .theme import BOLT, DIM, PURPLE, PURPLE_DEEP
+from .theme import MARK, DIM, PURPLE, PURPLE_DEEP
 
 MODE_LABEL = {"read_only": "Read only", "approval": "Approval (ask first)", "trusted": "Trusted workspace", "custom": "Custom"}
 
@@ -61,8 +61,8 @@ def info_panel(st: dict, about: dict | None) -> Group:
 def banner(st: dict, about: dict | None, width: int, color: bool = True) -> RenderableType:
     """Side-by-side when the terminal is wide enough, stacked otherwise."""
     version = (about or {}).get("version") or st.get("version") or ""
-    mark = logo_text() if color else Text("\n".join(BOLT), style=f"bold {PURPLE}")
-    left = Group(mark, Text(""), Text("Zeus-Agent", style=f"bold {PURPLE}"), Text("local coding agent", style=DIM),
+    mark = logo_text() if color else Text("\n".join(MARK), style=f"bold {PURPLE}")
+    left = Group(mark, Text(""), Text("Suvai Agent", style=f"bold {PURPLE}"), Text("local coding agent", style=DIM),
                  Text("powered by Ollama", style=DIM))
     right = info_panel(st, about)
     if width >= 96:
@@ -75,13 +75,13 @@ def banner(st: dict, about: dict | None, width: int, color: bool = True) -> Rend
         body: RenderableType = grid
     else:
         body = Group(Text.assemble(mark), Text(""), right)
-    return Panel(body, title=Text(f" Zeus-Agent {('v' + version) if version else ''} ", style=f"bold {PURPLE}"), title_align="left",
+    return Panel(body, title=Text(f" Suvai Agent {('v' + version) if version else ''} ", style=f"bold {PURPLE}"), title_align="left",
                  border_style=PURPLE_DEEP, box=box.ROUNDED, padding=(1, 2))
 
 
 TIPS = [
     ("/help", "all commands"), ("/settings", "models, endpoint, about"), ("/model", "switch model"),
-    ("/ollama-ctx", "context size"), ("/permissions", "what Zeus-Agent may do"), ("/project", "change folder"), ("/shell ls", "run a command here"),
+    ("/ollama-ctx", "context size"), ("/permissions", "what Suvai Agent may do"), ("/project", "change folder"), ("/shell ls", "run a command here"),
 ]
 
 

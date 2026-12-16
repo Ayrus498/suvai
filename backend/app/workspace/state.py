@@ -1,7 +1,7 @@
-"""The "where was I" file: ~/.zeus/state.json.
+"""The "where was I" file: ~/.suvai/state.json.
 
 Whichever client you used last (the desktop app or the terminal app) records the project, conversation, model, context
-window and permission mode you were working with. `zeus --cli --continue` reads it to resume exactly that, and the desktop app
+window and permission mode you were working with. `suvai --cli --continue` reads it to resume exactly that, and the desktop app
 can do the same. The file is plain JSON so it can be read or edited by hand:
 
     {"version": "0.2.2", "updated": 1795500000.0, "client": "gui",
@@ -9,7 +9,7 @@ can do the same. The file is plain JSON so it can be read or edited by hand:
      "project": {"path": "/home/me/app", "name": "app"},
      "session": {"uid": "3f2c...", "id": 12, "title": "Add a login page"}}
 
-It is a pointer, not a copy: the conversation itself stays in the database (an index) and in its folder's `.zeus` (workspace/layout.py). It is treated as
+It is a pointer, not a copy: the conversation itself stays in the database (an index) and in its folder's `.suvai` (workspace/layout.py). It is treated as
 untrusted input when read back (types and sizes are checked, the project must still be an existing folder).
 """
 from __future__ import annotations
@@ -22,9 +22,9 @@ import time
 from pathlib import Path
 
 from ..core.config import VERSION
-from .zeusdir import _atomic_write, zeus_home
+from .suvaidir import _atomic_write, suvai_home
 
-log = logging.getLogger("zeus.state")
+log = logging.getLogger("suvai.state")
 MAX_BYTES = 100_000
 
 
@@ -69,7 +69,7 @@ class StateStore:
 
     @property
     def path(self) -> Path:
-        return (self._home or zeus_home()) / "state.json"
+        return (self._home or suvai_home()) / "state.json"
 
     def read(self) -> dict:
         f = self.path

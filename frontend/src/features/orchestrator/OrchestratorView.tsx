@@ -34,12 +34,12 @@ import { SkillCreator } from "../skills/SkillCreator";
 import { waiting } from "./board";
 
 const LEFT_MIN = 288, RIGHT_MIN = 320, CENTER_MIN = 560, SPLIT_MIN = 260, TALK_MIN = 300;                                       // the panes can be dragged wider, never so wide that the middle gets unusable
-const LAYOUT_KEY = "zeus.orch.layout";
+const LAYOUT_KEY = "suvai.orch.layout";
 const kept: { pid: number | null; pl: string; page: "pipeline" | "studio"; sel: number; tab: PaneTab } = { pid: null, pl: "main", page: "pipeline", sel: 1, tab: "document" };   // what was open, kept while the chat is shown
 
-/** Zeus-Agentic Orchestrator: a project's staged development pipeline, laid out like a chat session. The left column has the projects and the pipeline runs, the middle is
+/** Suvai-Agentic Orchestrator: a project's staged development pipeline, laid out like a chat session. The left column has the projects and the pipeline runs, the middle is
  *  the pipeline as a conversation (one card per stage, the prompt box under it), and the right pane has the stage's document, the run's timeline, the analyzer report, the
- *  live usage (GPU and VRAM) and the settings. State and logs live in <project>/.zeus/orchestrator/, the documents in <project>/docs/. */
+ *  live usage (GPU and VRAM) and the settings. State and logs live in <project>/.suvai/orchestrator/, the documents in <project>/docs/. */
 export function OrchestratorView() {
   const { models, toast, refreshModels } = useApp();
   const [creating, setCreating] = useState(false);
@@ -91,7 +91,7 @@ export function OrchestratorView() {
     return () => { stop = true; clearInterval(t); };
   }, []);
 
-  useEffect(() => { void setWindowTitle(ORCHESTRATOR_TITLE); return () => { void setWindowTitle("Zeus-Agent"); }; }, []);        // the window heading
+  useEffect(() => { void setWindowTitle(ORCHESTRATOR_TITLE); return () => { void setWindowTitle("Suvai Agent"); }; }, []);        // the window heading
   useEffect(() => { void refreshModels(); }, [refreshModels]);
   const loadListing = useCallback(async () => {
     try { const l = await api.orchListing(); setListing(l); setPid((cur) => (cur !== null && l.projects.some((p) => p.id === cur) ? cur : l.projects[0]?.id ?? null)); }
@@ -245,7 +245,7 @@ export function OrchestratorView() {
           onConfirm: async () => { try { await api.orchDeletePipeline(id, plid); await loadListing(); if (pl === plid) setPl("main"); } catch (e) { toast(String(e instanceof Error ? e.message : e), "error"); } } })}
         onDeleteProject={(id, name) => setConfirm({ title: `Delete the project "${name}"?`, confirmLabel: "Delete",
           description: "It is removed from the Orchestrator: its pipelines, conversations and run history here are forgotten, and a server it launched is stopped. The files in its folder stay where they are.",
-          option: { label: "Also delete the project folder from disk", hint: "Everything in the folder, including your code and the .zeus data. This cannot be undone. Never your home folder, a folder that holds another project, or a link." },
+          option: { label: "Also delete the project folder from disk", hint: "Everything in the folder, including your code and the .suvai data. This cannot be undone. Never your home folder, a folder that holds another project, or a link." },
           onConfirm: async (deleteFiles) => { try { const l = await api.orchDeleteProject(id, !!deleteFiles); setListing(l); if (pid === id) { setPid(null); setView2(null); setPl("main"); setRuns([]); setRunId(null); setDetail(null); } toast(l.warning ?? (deleteFiles ? `Deleted ${name} and its folder.` : `Deleted ${name} (its folder is untouched).`), l.warning ? "error" : "success"); } catch (e) { void loadListing(); toast(String(e instanceof Error ? e.message : e), "error"); } } })}
         onRelease={(id) => void apply(async () => { const l = await api.orchRelease(id); toast("Moved back to the normal projects.", "success"); return l; })} runs={runs} runId={runId}
         onRun={(id) => { setRunId(id); setTab("run"); setPage("pipeline"); }} /></div>

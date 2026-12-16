@@ -1,15 +1,15 @@
-"""Remove everything Zeus-Agent keeps for ONE user. Run by the package's removal script (as that user, never as root):  python -m app.maintenance.cleanup [--dry-run]
+"""Remove everything Suvai Agent keeps for ONE user. Run by the package's removal script (as that user, never as root):  python -m app.maintenance.cleanup [--dry-run]
 
-What `apt remove zeus` takes with it, for every user that used Zeus-Agent, are the SYSTEM locations in the user's home folder only:
-  * ~/.zeus, the tool's own folder, with everything in it (settings, last-session pointer, skills, agents, notes about you, conversations that have no folder) and ~/.local/share/zeus (the database,
+What `apt remove suvai` takes with it, for every user that used Suvai Agent, are the SYSTEM locations in the user's home folder only:
+  * ~/.suvai, the tool's own folder, with everything in it (settings, last-session pointer, skills, agents, notes about you, conversations that have no folder) and ~/.local/share/suvai (the database,
     which is only an index of the folders, logs, terminal history, python shim),
-  * the desktop window's own storage (~/.local/share, ~/.cache and ~/.config of `ai.zeus.desktop`: remembered window state, caches).
-Never touched: anything inside the user's projects (their files AND each project's own `.zeus` folder with its saved conversations and project memory: that is
-project data that travels with the project, and Zeus-Agent restores it when the project is opened again), Ollama and its models.
+  * the desktop window's own storage (~/.local/share, ~/.cache and ~/.config of `ai.suvai.desktop`: remembered window state, caches).
+Never touched: anything inside the user's projects (their files AND each project's own `.suvai` folder with its saved conversations and project memory: that is
+project data that travels with the project, and Suvai Agent restores it when the project is opened again), Ollama and its models.
 
 Safety (this runs while a package is being removed, so it is strict): the user's data is cleaned by the user, not by root, so permissions apply; only known files are
 deleted (the same rules as the Reset dialog, `persistence/reset.py`) and no path read from a data file is ever deleted; no symlink is ever followed (a link is removed, never its target); a user can opt out by creating
-`~/.zeus/keep-data`. It never fails the removal: problems are reported and the exit status is 0.
+`~/.suvai/keep-data`. It never fails the removal: problems are reported and the exit status is 0.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import reset
 
-WINDOW_ID = "ai.zeus.desktop"                                     # the desktop app's identifier: names the folders its web view keeps
+WINDOW_ID = "ai.suvai.desktop"                                     # the desktop app's identifier: names the folders its web view keeps
 KEEP_FILE = "keep-data"
 
 
@@ -38,22 +38,22 @@ def _tree_size(p: Path) -> int:
     return total
 
 
-def has_anything(home: Path, zeus_home: Path, data_dir: Path) -> bool:
-    return any(os.path.lexists(p) for p in (zeus_home, data_dir, *window_dirs(home)))
+def has_anything(home: Path, suvai_home: Path, data_dir: Path) -> bool:
+    return any(os.path.lexists(p) for p in (suvai_home, data_dir, *window_dirs(home)))
 
 
-def plan(home: Path, zeus_home: Path, data_dir: Path) -> dict:
+def plan(home: Path, suvai_home: Path, data_dir: Path) -> dict:
     """What would be removed: {"files": [...], "dirs": [...], "bytes": n}."""
     files: list[Path] = []
-    files += reset.db_files(str(data_dir / "zeus.db"))
+    files += reset.db_files(str(data_dir / "suvai.db"))
     files += reset.log_files(data_dir)
-    dirs = [d for d in [zeus_home, *window_dirs(home)] if os.path.lexists(d)]                  # (the whole of ~/.zeus: it holds the tool's configuration and nothing of the user's projects)
+    dirs = [d for d in [suvai_home, *window_dirs(home)] if os.path.lexists(d)]                  # (the whole of ~/.suvai: it holds the tool's configuration and nothing of the user's projects)
     size = sum(reset._lsize(f) for f in files) + sum(_tree_size(d) for d in dirs if d.is_dir() and not d.is_symlink())
     return {"files": files, "dirs": dirs, "bytes": size}
 
 
-def run(home: Path, zeus_home: Path, data_dir: Path) -> dict:
-    p = plan(home, zeus_home, data_dir)
+def run(home: Path, suvai_home: Path, data_dir: Path) -> dict:
+    p = plan(home, suvai_home, data_dir)
     errors: list[str] = []
     for f in p["files"]:
         reset._unlink(f, errors)
@@ -65,7 +65,7 @@ def run(home: Path, zeus_home: Path, data_dir: Path) -> dict:
                 shutil.rmtree(d)
         except OSError as e:
             errors.append(f"{d}: {e}")
-    reset._rmdirs([data_dir / "shims", data_dir, zeus_home])
+    reset._rmdirs([data_dir / "shims", data_dir, suvai_home])
     return {**p, "errors": errors}
 
 
@@ -75,33 +75,33 @@ def mb(n: int) -> str:
 
 def main(argv: list[str] | None = None, environ: dict | None = None) -> int:
     env = os.environ if environ is None else environ
-    ap = argparse.ArgumentParser(prog="python -m app.maintenance.cleanup", description="Remove the Zeus-Agent data of the current user.")
+    ap = argparse.ArgumentParser(prog="python -m app.maintenance.cleanup", description="Remove the Suvai Agent data of the current user.")
     ap.add_argument("--dry-run", action="store_true", help="show what would be removed, remove nothing")
     ap.add_argument("--home", help="the user's home folder (default: $HOME)")
     a = ap.parse_args(argv)
     try:
         home = Path(a.home or env.get("HOME") or Path.home())
-        zeus_home = Path(env["ZEUS_HOME"]) if env.get("ZEUS_HOME") else home / ".zeus"
-        data_dir = Path(env["ZEUS_DATA_DIR"]) if env.get("ZEUS_DATA_DIR") else home / ".local" / "share" / "zeus"
-        if not has_anything(home, zeus_home, data_dir):
+        suvai_home = Path(env["SUVAI_HOME"]) if env.get("SUVAI_HOME") else home / ".suvai"
+        data_dir = Path(env["SUVAI_DATA_DIR"]) if env.get("SUVAI_DATA_DIR") else home / ".local" / "share" / "suvai"
+        if not has_anything(home, suvai_home, data_dir):
             return 0
-        if (zeus_home / KEEP_FILE).exists() or env.get("ZEUS_KEEP_USER_DATA") == "1":
-            print(f"zeus: kept the Zeus-Agent data of {home} (opt-out file {zeus_home / KEEP_FILE}).")
+        if (suvai_home / KEEP_FILE).exists() or env.get("SUVAI_KEEP_USER_DATA") == "1":
+            print(f"suvai: kept the Suvai Agent data of {home} (opt-out file {suvai_home / KEEP_FILE}).")
             return 0
         if a.dry_run:
-            p = plan(home, zeus_home, data_dir)
+            p = plan(home, suvai_home, data_dir)
             for f in p["files"]:
                 print(f"would remove {f}")
             for d in p["dirs"]:
                 print(f"would remove {d}/")
-            print(f"zeus: would free {mb(p['bytes'])}")
+            print(f"suvai: would free {mb(p['bytes'])}")
             return 0
-        r = run(home, zeus_home, data_dir)
-        print(f"zeus: removed the Zeus-Agent settings, history and window data in {home} ({len(r['files'])} files, {mb(r['bytes'])}).")
+        r = run(home, suvai_home, data_dir)
+        print(f"suvai: removed the Suvai Agent settings, history and window data in {home} ({len(r['files'])} files, {mb(r['bytes'])}).")
         for e in r["errors"][:5]:
-            print(f"zeus: could not remove {e}", file=sys.stderr)
+            print(f"suvai: could not remove {e}", file=sys.stderr)
     except Exception as e:  # noqa: BLE001 - a package removal must never fail because of this
-        print(f"zeus: could not clean the Zeus-Agent data ({type(e).__name__}: {e})", file=sys.stderr)
+        print(f"suvai: could not clean the Suvai Agent data ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
 
 

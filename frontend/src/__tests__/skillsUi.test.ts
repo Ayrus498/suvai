@@ -33,8 +33,8 @@ describe("filterSkills", () => {
 describe("labels", () => {
   it("names where a skill comes from and is saved", () => {
     expect(SCOPE_LABEL).toEqual({ builtin: "Built in", user: "You", project: "This project" });
-    expect(skillPath("project", "/home/me/app")).toBe("/home/me/app/.zeus/skills/<name>/SKILL.md");
-    expect(skillPath("user", undefined)).toBe("~/.zeus/skills/<name>/SKILL.md");
-    expect(skillPath("project", undefined)).toBe("~/.zeus/skills/<name>/SKILL.md");
+    expect(skillPath("project", "/home/me/app")).toBe("/home/me/app/.suvai/skills/<name>/SKILL.md");
+    expect(skillPath("user", undefined)).toBe("~/.suvai/skills/<name>/SKILL.md");
+    expect(skillPath("project", undefined)).toBe("~/.suvai/skills/<name>/SKILL.md");
   });
 });

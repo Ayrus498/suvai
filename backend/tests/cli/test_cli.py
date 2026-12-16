@@ -1,4 +1,4 @@
-"""Terminal UI (`zeus --cli`): pure helpers, selection list, event rendering, slash completion, banner, and a pty smoke test."""
+"""Terminal UI (`suvai --cli`): pure helpers, selection list, event rendering, slash completion, banner, and a pty smoke test."""
 from ..paths import REPO
 import asyncio
 import io
@@ -124,7 +124,7 @@ def test_renderer_cards_for_answer_command_and_files():
         {"type": "tool_result", "name": "run_command", "ok": True, "output": "exit code: 0\n1 passed\nok"},
         {"type": "usage", "prompt_tokens": 10, "output_tokens": 5, "tokens_per_sec": 20.0, "context_used": 15},
         {"type": "run_end", "status": "done"}])
-    assert "⚡ Zeus-Agent" in out and "Hello world" in out and "• one" in out and "print(1)" in out and " python " in out
+    assert "♨ Suvai Agent" in out and "Hello world" in out and "• one" in out and "print(1)" in out and " python " in out
     assert "**" not in out                                    # markdown was parsed, not shown raw
     assert "read" in out and "a.py" in out and "3 lines" in out
     assert "created" in out and "b.py" in out and "Created b.py" not in out      # file ops are one row, no duplicate tool result
@@ -136,7 +136,7 @@ def test_renderer_cards_for_answer_command_and_files():
 def test_renderer_drops_tool_call_json_the_model_printed_as_text():
     r, out = render_events([{"type": "token", "text": '{"name": "run_command", "arguments": {}}'},
                             {"type": "assistant_end", "text": ""}, {"type": "run_end", "status": "done"}])
-    assert "run_command" not in out and "⚡ Zeus-Agent" not in out and r.answer == []
+    assert "run_command" not in out and "♨ Suvai Agent" not in out and r.answer == []
 
 
 def test_renderer_failed_command_and_mission_command_without_events():
@@ -155,13 +155,13 @@ def test_renderer_ui_mode_previews_while_streaming_then_commits_one_card():
         def __init__(self):
             self.live = []
 
-        def set_live(self, text, glyph="⚡ ", max_rows=6):
+        def set_live(self, text, glyph="♨ ", max_rows=6):
             self.live.append((text, glyph))
     ui = FakeUI()
     buf = io.StringIO()
     r = Renderer(Console(file=buf, width=60, force_terminal=True, color_system=None), ui)
     r.handle({"type": "token", "text": "Hello wor"})
-    assert buf.getvalue() == "" and ui.live[-1] == ("Hello wor", "⚡ ")      # nothing committed while streaming
+    assert buf.getvalue() == "" and ui.live[-1] == ("Hello wor", "♨ ")      # nothing committed while streaming
     r.handle({"type": "token", "text": "ld"})
     r.handle({"type": "assistant_end", "text": "Hello world"})
     assert "Hello world" in buf.getvalue() and ui.live[-1][0] == ""
@@ -218,14 +218,14 @@ def test_banner_wide_and_narrow():
 
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a pty")
 def test_launcher_survives_project_with_its_own_app_package(tmp_path):
-    """The user's project folder is the cwd: a project containing app/ must not shadow Zeus-Agent's own `app` package."""
+    """The user's project folder is the cwd: a project containing app/ must not shadow Suvai Agent's own `app` package."""
     import subprocess
     root = str(REPO)
     proj = tmp_path / "proj"
     (proj / "app").mkdir(parents=True)
     (proj / "app" / "__init__.py").write_text("raise RuntimeError('shadowed')")
-    r = subprocess.run([os.path.join(root, "packaging", "zeus-cli"), "--version"], cwd=proj, capture_output=True, text=True, timeout=60)
-    assert r.returncode == 0 and "Zeus-Agent" in r.stdout, r.stderr
+    r = subprocess.run([os.path.join(root, "packaging", "suvai-cli"), "--version"], cwd=proj, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and "Suvai Agent" in r.stdout, r.stderr
 
 
 def test_logo_pixels_are_the_app_icon():
@@ -237,7 +237,7 @@ def test_logo_pixels_are_the_app_icon():
     assert t.plain.count("\n") + 1 == rows == 13 and all(len(line) == cols for line in t.plain.splitlines())
     # the bolt colour of the icon (purple) and its dark background are both present
     flat = "".join(logo.ROWS)
-    assert "925fff" in flat.lower() or any(int(flat[i:i + 2], 16) > 120 and int(flat[i + 4:i + 6], 16) > 200 for i in range(0, len(flat), 6) if flat[i:i + 6] != "......")
+    assert "f5a524" in flat.lower()                                       # the saffron of the bowl
     assert logo.ROWS[0][:6] == "......"             # rounded corner is transparent
 
 
@@ -248,7 +248,7 @@ def test_logo_renders_truecolor_half_blocks_and_has_ascii_fallback():
     assert "38;2;" in b.getvalue() and "48;2;" in b.getvalue()
     n = io.StringIO()
     Console(file=n, width=120).print(bn.banner({"model": "x"}, None, 120, color=False))
-    assert "▟████▛" in n.getvalue()
+    assert "▜███████████▛" in n.getvalue()
 
 
 def make_ui():
@@ -291,9 +291,9 @@ def test_ui_scrolling_window_and_indicator():
 def test_ui_live_preview_shows_the_last_rows_only():
     ui = make_ui()
     ui.append_ansi(["done"])
-    ui.set_live("word " * 200, glyph="⚡ ", max_rows=4)
+    ui.set_live("word " * 200, glyph="♨ ", max_rows=4)
     rows = ["".join(t for _, t in r) for r in ui._live_rows()]
-    assert len(rows) == 4 and not rows[0].startswith("⚡")      # truncated: only the tail is shown, so no glyph on the first row
+    assert len(rows) == 4 and not rows[0].startswith("♨")      # truncated: only the tail is shown, so no glyph on the first row
     ui.set_live("$ ls\n  a\n  b", glyph="")
     rows = ["".join(t for _, t in r) for r in ui._live_rows()]
     assert rows == ["  $ ls", "    a", "    b"]

@@ -61,7 +61,7 @@ export function FolderPicker() {
             <div className="my-1 border-t border-border" />
             <button role="menuitem" type="button" className={item} onClick={() => void choose()} data-testid="folder-choose"><FolderOpen size={13} className="shrink-0 text-accent" />Choose a folder…</button>
             <button role="menuitem" type="button" className={cn(item)} onClick={pick({})} data-testid="folder-none"
-              title="Files are saved in a folder of this conversation's own, inside Zeus-Agent's data folder">
+              title="Files are saved in a folder of this conversation's own, inside Suvai Agent's data folder">
               <FolderX size={13} className="shrink-0 text-muted" /><span className="min-w-0 flex-1">No folder<span className="block text-[10px] text-muted">save files in a folder of its own</span></span>
               {workspace && !workspace.folder && <Check size={13} className="shrink-0 text-ok" />}
             </button>

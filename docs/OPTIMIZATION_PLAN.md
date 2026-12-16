@@ -1,11 +1,11 @@
 ---
-title: "Zeus-Agent: architecture, performance and build consolidation plan"
+title: "Suvai Agent: architecture, performance and build consolidation plan"
 aliases: ["OPTIMIZATION_PLAN"]
-tags: [zeus, zeus/history]
+tags: [suvai, suvai/history]
 updated: 2026-12-04
 ---
 
-# Zeus-Agent: architecture, performance and build consolidation plan
+# Suvai Agent: architecture, performance and build consolidation plan
 
 Status: proposal. Nothing here is implemented yet. Each phase is independent and ends green on the full test suite (`backend` pytest, `frontend` vitest + typecheck, `scripts/e2e`).
 
@@ -36,7 +36,7 @@ The package graph (`core` at the base, `toolchain`, `agents`, `api` above it, `c
 
 ### 2.2 Make the backend one process with lazy edges
 
-- **Lazy imports (low value, measured).** The backend import already loads none of the document stack (see `docs/BASELINE.md`), so only keep the rule for new code.  Original text: `rich.progress`, `difflib`, `rich.syntax` are already imported inside functions in `cli/app.py`; apply the same rule to `markitdown`, `documents/*` and the `mission` and `arena` modules, so `zeus --cli` and the first window paint do not import them.
+- **Lazy imports (low value, measured).** The backend import already loads none of the document stack (see `docs/BASELINE.md`), so only keep the rule for new code.  Original text: `rich.progress`, `difflib`, `rich.syntax` are already imported inside functions in `cli/app.py`; apply the same rule to `markitdown`, `documents/*` and the `mission` and `arena` modules, so `suvai --cli` and the first window paint do not import them.
 - **Defer the document stack.** Split requirements into `requirements.txt` (core) and `requirements-docs.txt` (`markitdown[...]`). The `.deb` installs core in the venv at install time and installs the docs extra on first use of Attach (or as a `Recommends`-style optional step). `documents/service.py` already reports `markitdown_version()`, so "not installed" is an existing, handled state to extend. This removes the largest share of the venv and of the postinst download time.
 - **Startup order.** Bring the HTTP server up first, then build `api/context.py` pieces that talk to Ollama (model lists, hardware probe, Arena snapshot) in a background task; routes return "warming up" instead of blocking the port from opening. Needs a measurement first (Phase 0) to confirm it matters.
 - **SQLite.** Confirm WAL mode and `synchronous=NORMAL` in `core/database.py`; add indexes only for queries a profile shows are slow. No ORM, no new database.
@@ -44,7 +44,7 @@ The package graph (`core` at the base, `toolchain`, `agents`, `api` above it, `c
 ### 2.3 Frontend: stop shipping Monaco up front
 
 - Load `@monaco-editor/react` with `React.lazy` / dynamic `import()` so the 3.5 MB chunk loads only when the diff or file viewer opens. The chat window then paints from a small shell bundle.
-- Restrict Monaco to the languages Zeus can plausibly show (a short allowlist via the Monaco Vite plugin or by importing `editor.api` plus chosen language contributions). The 84 per-language files are an easy cut; keep a plain-text fallback.
+- Restrict Monaco to the languages Suvai can plausibly show (a short allowlist via the Monaco Vite plugin or by importing `editor.api` plus chosen language contributions). The 84 per-language files are an easy cut; keep a plain-text fallback.
 - Keep the token-streaming path off React state per token: batch updates with `requestAnimationFrame` (check whether the chat store already does this before changing it).
 - Set `build.target` to the WebKitGTK version Tauri uses, so no unneeded transforms or polyfills ship.
 
@@ -75,7 +75,7 @@ Goal: one entry point, one place for each rule, reproducible, runnable in CI.
 
 | Phase | Work | Risk | Done when |
 |---|---|---|---|
-| 0 | Measure: cold start of `zeus --cli` and of the backend, backend RSS idle, `.deb` size, frontend first-paint bundle size. Record in `docs/BASELINE.md` | none | numbers committed |
+| 0 | Measure: cold start of `suvai --cli` and of the backend, backend RSS idle, `.deb` size, frontend first-paint bundle size. Record in `docs/BASELINE.md` | none | numbers committed |
 | 1 | Build: delete the alias script, add the Makefile, move the wheelhouse to `build/`, `.gitignore` update | low | `make deb` produces the same `.deb` as today (compare file list) |
 | 2 | Frontend: lazy Monaco, language allowlist, build target | low-medium (UI regression) | e2e suite green; first-paint JS under 500 KB (target to confirm in Phase 0) |
 | 3 | Backend lazy imports and `requirements-docs.txt` split, deferred docs install | medium (postinst, offline installs) | install on a clean VM works; Attach still converts after first-use install |

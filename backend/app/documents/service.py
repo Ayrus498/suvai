@@ -24,9 +24,9 @@ TIMEOUT_S = 90
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 # MarkItDown and its stack (pandas, numpy, onnxruntime: about 350 MB) are not in the package's venv. They are installed on first use, with the
 # user's consent, into this folder, which only the conversion subprocess puts on its import path. The backend itself never imports them.
-DOCS_DIR = Path(os.environ.get("ZEUS_DOCS_DIR", DATA_DIR / "docs-packages"))
+DOCS_DIR = Path(os.environ.get("SUVAI_DOCS_DIR", DATA_DIR / "docs-packages"))
 DOCS_REQUIREMENTS = BACKEND_DIR / "requirements-docs.txt"
-WHEELHOUSE = Path(os.environ.get("ZEUS_WHEELHOUSE", BACKEND_DIR.parent / "wheelhouse"))     # the installed package: /usr/lib/zeus/wheelhouse (every dependency as wheels)
+WHEELHOUSE = Path(os.environ.get("SUVAI_WHEELHOUSE", BACKEND_DIR.parent / "wheelhouse"))     # the installed package: /usr/lib/suvai/wheelhouse (every dependency as wheels)
 INSTALL_TIMEOUT_S = 900
 _install_lock = asyncio.Lock()
 
@@ -62,7 +62,7 @@ def markitdown_version() -> str | None:
     return None
 
 
-NOT_INSTALLED = ("MarkItDown (the document converter) is not installed. Zeus-Agent can download it once (about 350 MB), or run:  "
+NOT_INSTALLED = ("MarkItDown (the document converter) is not installed. Suvai Agent can download it once (about 350 MB), or run:  "
                  "pip install --target '{dir}' -r requirements-docs.txt")
 
 
@@ -119,7 +119,7 @@ def _truncate(md: str) -> tuple[str, int]:
     k = cut.rfind("\n\n")
     cut = cut[:k] if k > MAX_MD_BYTES * 0.6 else cut
     omitted = len(md) - len(cut)
-    return cut.rstrip() + f"\n\n> [Zeus-Agent: the converted document was cut at {MAX_MD_BYTES // 1000} KB; {omitted:,} characters were omitted]\n", omitted
+    return cut.rstrip() + f"\n\n> [Suvai Agent: the converted document was cut at {MAX_MD_BYTES // 1000} KB; {omitted:,} characters were omitted]\n", omitted
 
 
 def _run_worker(path: str, ext: str, timeout: int) -> dict:
@@ -160,7 +160,7 @@ async def convert_bytes(data: bytes, filename: str, timeout: int = TIMEOUT_S) ->
     else:
         if markitdown_version() is None:
             raise ConvertError(503, NOT_INSTALLED.format(dir=DOCS_DIR))
-        fd, tmp = tempfile.mkstemp(prefix="zeus-convert-", suffix="." + ext)
+        fd, tmp = tempfile.mkstemp(prefix="suvai-convert-", suffix="." + ext)
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(data)

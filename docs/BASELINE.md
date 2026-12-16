@@ -1,7 +1,7 @@
 ---
 title: "Baseline (measured 2026-11-28, version 0.2.1, Python 3.12, Linux x86_64)"
 aliases: ["BASELINE"]
-tags: [zeus, zeus/history]
+tags: [suvai, suvai/history]
 updated: 2026-12-04
 ---
 
@@ -18,7 +18,7 @@ Taken from a clean venv built offline from `build/wheelhouse` with `backend/requ
 | Clean venv size | 414 MB |
 | Largest packages in it | pandas 81 MB, onnxruntime 78 MB, numpy 43 MB (+23 MB libs), cryptography 16 MB, pillow libs 15 MB, lxml 13 MB, pdfminer 10 MB |
 | Wheelhouse | 105 MB |
-| `.deb` | 108 MB (`dist/zeus_0.2.1_amd64.deb`) |
+| `.deb` | 108 MB (`dist/suvai_0.2.1_amd64.deb`) |
 | Frontend main JS chunk | 3.6 MB (`frontend/dist/assets/index-*.js`), plus 84 files in `dist/assets` |
 
 Not measured: idle RSS of the running backend, first paint of the desktop window, Tauri binary size, install time.

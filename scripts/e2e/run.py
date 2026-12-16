@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Zeus-Agent end-to-end test agent: builds an isolated stack, drives the real GUI (Chromium) and the real terminal app (pty), reports.
+"""Suvai Agent end-to-end test agent: builds an isolated stack, drives the real GUI (Chromium) and the real terminal app (pty), reports.
 
     python scripts/e2e/run.py                 # everything
     python scripts/e2e/run.py --layer cli     # only the terminal app
     python scripts/e2e/run.py --keep          # keep the temp dir (logs, screenshots)
-Exit code: 0 all passed, 1 a case failed, 2 the suite could not run (missing Playwright/Chromium/frontend). ZEUS_E2E=skip exits 0 without running
+Exit code: 0 all passed, 1 a case failed, 2 the suite could not run (missing Playwright/Chromium/frontend). SUVAI_E2E=skip exits 0 without running
 (for machines that cannot run a browser); a skip is printed loudly and written to the report.
 Reports: <out>/report.json, report.md, junit.xml and, for failures, screenshots / terminal screens. Default <out>: <repo>/e2e-report.
 """
@@ -61,9 +61,9 @@ def main() -> int:
     ap.add_argument("--only", default="", help="run only the cases whose title contains this text (a case that needs an earlier one to have run will fail)")
     a = ap.parse_args()
     out = Path(a.out)
-    if os.environ.get("ZEUS_E2E") == "skip":
-        print("!! ZEUS_E2E=skip: end-to-end tests NOT run")
-        write_reports([], out, {"when": time.strftime("%F %T"), "note": "skipped by ZEUS_E2E=skip"})
+    if os.environ.get("SUVAI_E2E") == "skip":
+        print("!! SUVAI_E2E=skip: end-to-end tests NOT run")
+        write_reports([], out, {"when": time.strftime("%F %T"), "note": "skipped by SUVAI_E2E=skip"})
         return 0
     sel = [c for c in CASES if a.layer == "all" or a.layer == c.layer or (a.layer == "gui" and c.layer == "final")]
     if a.only:

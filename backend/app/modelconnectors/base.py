@@ -1,6 +1,6 @@
-"""The contract between Zeus-Agent and a model engine ("connector"): what the agent loop, the download manager and the API rely on.
+"""The contract between Suvai Agent and a model engine ("connector"): what the agent loop, the download manager and the API rely on.
 
-Today there is one connector, `ollama/` (Zeus-Agent is focused on Ollama). The agent loop and the API talk to this contract, not to Ollama directly, so another engine
+Today there is one connector, `ollama/` (Suvai Agent is focused on Ollama). The agent loop and the API talk to this contract, not to Ollama directly, so another engine
 would be a new subpackage `modelconnectors/<name>/` whose provider class offers the methods below.
 
 The rules of the contract

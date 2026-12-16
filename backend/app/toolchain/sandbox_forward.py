@@ -1,7 +1,7 @@
 """Runs INSIDE the sandbox (standard library only, started by the sandbox's own shell). The sandbox has no network at all; these two small relays are its only doors:
 
-  proxy        listen on 127.0.0.1:3128 and pass every connection to the host's registry proxy through the unix socket /run/zeus/proxy.sock (the host decides which hosts are allowed)
-  publish PORT listen on the unix socket /run/zeus/pub/pub.sock and, for each connection, connect to 127.0.0.1:PORT inside the sandbox, send b"+" and relay: this is how the owner's browser reaches a
+  proxy        listen on 127.0.0.1:3128 and pass every connection to the host's registry proxy through the unix socket /run/suvai/proxy.sock (the host decides which hosts are allowed)
+  publish PORT listen on the unix socket /run/suvai/pub/pub.sock and, for each connection, connect to 127.0.0.1:PORT inside the sandbox, send b"+" and relay: this is how the owner's browser reaches a
                server that runs in the sandbox (the host listens on the real port and relays to this socket)
 """
 import os
@@ -45,7 +45,7 @@ def proxy():
         c, _ = srv.accept()
         try:
             u = socket.socket(socket.AF_UNIX)
-            u.connect("/run/zeus/proxy.sock")
+            u.connect("/run/suvai/proxy.sock")
         except OSError:
             c.close()
             continue
@@ -53,7 +53,7 @@ def proxy():
 
 
 def publish(port):
-    path = "/run/zeus/pub/pub.sock"
+    path = "/run/suvai/pub/pub.sock"
     if os.path.exists(path):
         os.unlink(path)
     srv = socket.socket(socket.AF_UNIX)

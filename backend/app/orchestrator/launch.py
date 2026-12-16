@@ -9,7 +9,7 @@ from pathlib import Path
 from .testcmd import SKIP, _cd, _package, _walk
 
 SCRIPT = "run.sh"
-MARK = "# zeus-agent launcher"
+MARK = "# suvai-agent launcher"
 KINDS = ("web", "static", "terminal", "desktop", "unknown")
 WEB_NODE = {"express": 3000, "fastify": 3000, "koa": 3000, "hapi": 3000, "@hapi/hapi": 3000, "restify": 3000, "next": 3000, "nuxt": 3000, "@nestjs/core": 3000, "vite": 5173,
             "serve": 3000, "http-server": 8080, "live-server": 8080, "sirv-cli": 3000, "json-server": 3000, "webpack-dev-server": 8080, "parcel": 1234}
@@ -204,7 +204,7 @@ def _detect(root: Path) -> dict:
             return _plan("static", "", None, f"a web page ({rel}): opened in your browser", url=str(idx))
     if (root / SCRIPT).is_file():                                                      # a launcher script (made by an agent): that is how to start it
         return _plan("terminal", f"bash {SCRIPT}", None, f"the launcher script {SCRIPT}")
-    return _plan("unknown", "", None, "Zeus-Agent could not tell how to run this project. Set the launch command (the gear next to Launch).")
+    return _plan("unknown", "", None, "Suvai Agent could not tell how to run this project. Set the launch command (the gear next to Launch).")
 
 
 def missing_file(root: Path, command: str) -> str | None:
@@ -265,7 +265,7 @@ def build_script(root: Path, plan: dict) -> str:
     command = plan["command"].strip()
     m = _CD.match(command)
     where, rest = (m.group(1).strip("'\""), m.group(2)) if m else (".", command)
-    lines = [f"#!/usr/bin/env bash", f"{MARK} - prepares the environment, then starts the project. Safe to run again; Zeus-Agent rewrites it when it is regenerated.", "set -e",
+    lines = [f"#!/usr/bin/env bash", f"{MARK} - prepares the environment, then starts the project. Safe to run again; Suvai Agent rewrites it when it is regenerated.", "set -e",
              'ROOT="$(cd "$(dirname "$0")" && pwd)"', 'cd "$ROOT"']
     is_py = bool(_PY.match(rest)) or any((root / d / "requirements.txt").is_file() for d in (".", where))
     if is_py:

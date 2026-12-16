@@ -17,7 +17,7 @@ Two runs of the suite on the same commit agree when, per (spec, model), the pass
 ## Isolation (AC3)
 
 **These files in the owner's places changed during the suite (check whether the installed app was running):**
-- changed /home/veldora/.local/share/zeus/zeus.db
-- changed /home/veldora/.zeus/settings.json
-- removed /home/veldora/.zeus/memories/MEMORY.md
-- removed /home/veldora/.zeus/memories/USER.md
+- changed /home/veldora/.local/share/suvai/suvai.db
+- changed /home/veldora/.suvai/settings.json
+- removed /home/veldora/.suvai/memories/MEMORY.md
+- removed /home/veldora/.suvai/memories/USER.md

@@ -76,8 +76,8 @@ def test_sync_writes_every_file_and_keeps_everything_else(tree):
         assert all(b == a.replace(old_v, "0.9.4") for a, b in changed_lines)
     lock = json.loads((tree / "frontend/package-lock.json").read_text())
     assert lock["version"] == "0.9.4" and lock["packages"][""]["version"] == "0.9.4"
-    assert any(p["name"] == "zeus" and p["version"] == "0.9.4" for p in _cargo_packages(tree))
-    assert 'name = "zeus"' in (tree / "src-tauri/Cargo.lock").read_text()
+    assert any(p["name"] == "suvai" and p["version"] == "0.9.4" for p in _cargo_packages(tree))
+    assert 'name = "suvai"' in (tree / "src-tauri/Cargo.lock").read_text()
     assert json.loads((tree / "src-tauri/tauri.conf.json").read_text())["version"] == "0.9.4"
 
 
@@ -87,9 +87,9 @@ def _cargo_packages(tree):
 
 
 def test_sync_does_not_touch_dependency_versions(tree):
-    deps_before = [p for p in _cargo_packages(tree) if p["name"] != "zeus"]
+    deps_before = [p for p in _cargo_packages(tree) if p["name"] != "suvai"]
     ver.sync(tree, "7.7.7")
-    assert [p for p in _cargo_packages(tree) if p["name"] != "zeus"] == deps_before
+    assert [p for p in _cargo_packages(tree) if p["name"] != "suvai"] == deps_before
     pkg = json.loads((tree / "frontend/package-lock.json").read_text())
     assert pkg["packages"]["node_modules/react"]["version"] != "7.7.7"
 
@@ -103,7 +103,7 @@ def test_check_reports_a_file_that_drifted(tree):
 
 def test_sync_changes_nothing_when_a_pattern_no_longer_matches(tree):
     before = {r: (tree / r).read_text() for r in COPY}
-    (tree / "src-tauri/Cargo.toml").write_text("[package]\nname = 'zeus'\n")             # layout changed: no version line
+    (tree / "src-tauri/Cargo.toml").write_text("[package]\nname = 'suvai'\n")             # layout changed: no version line
     with pytest.raises(ver.VersionError):
         ver.sync(tree, "0.9.9")
     for rel in COPY:
@@ -112,7 +112,7 @@ def test_sync_changes_nothing_when_a_pattern_no_longer_matches(tree):
 
 
 def test_release_notes_get_a_section_to_fill_in_once(tree):
-    (tree / "RELEASE_NOTES.md").write_text("# Zeus-Agent release notes\n\n## 0.2.2: something (2026-01-01)\n\n### New\n- a\n\n## 0.2.1: older (2025-12-01)\n- b\n")
+    (tree / "RELEASE_NOTES.md").write_text("# Suvai Agent release notes\n\n## 0.2.2: something (2026-01-01)\n\n### New\n- a\n\n## 0.2.1: older (2025-12-01)\n- b\n")
     assert ver.notes_stub(tree, "0.2.3") is True
     text = (tree / "RELEASE_NOTES.md").read_text()
     assert text.index("## 0.2.3: UNRELEASED") < text.index("## 0.2.2")                    # newest first
@@ -184,32 +184,32 @@ def pub(tmp_path):
 
 def test_publish_keeps_only_the_stored_version_in_dist_and_archives_the_rest(pub):
     publish, root = pub
-    deb(root / "dist/zeus_0.2.1_amd64.deb", b"old one")
-    (root / "dist/zeus_0.2.1_amd64.deb.sha256").write_text("x  zeus_0.2.1_amd64.deb\n")
-    deb(root / "dist/zeus_0.2.3_amd64.deb", b"newer one")
-    built = deb(root / "bundle/zeus_0.2.2_amd64.deb", b"the build")
+    deb(root / "dist/suvai_0.2.1_amd64.deb", b"old one")
+    (root / "dist/suvai_0.2.1_amd64.deb.sha256").write_text("x  suvai_0.2.1_amd64.deb\n")
+    deb(root / "dist/suvai_0.2.3_amd64.deb", b"newer one")
+    built = deb(root / "bundle/suvai_0.2.2_amd64.deb", b"the build")
     r = publish.publish(root, "0.2.2", built)
-    assert sorted(p.name for p in (root / "dist").glob("zeus_*")) == ["zeus_0.2.2_amd64.deb", "zeus_0.2.2_amd64.deb.sha256"]
-    assert sorted(p.name for p in (root / "dist/archive").glob("*.deb")) == ["zeus_0.2.1_amd64.deb", "zeus_0.2.3_amd64.deb"]
-    assert (root / "dist/archive/zeus_0.2.1_amd64.deb.sha256").exists()                    # the checksum travels with its package
+    assert sorted(p.name for p in (root / "dist").glob("suvai_*")) == ["suvai_0.2.2_amd64.deb", "suvai_0.2.2_amd64.deb.sha256"]
+    assert sorted(p.name for p in (root / "dist/archive").glob("*.deb")) == ["suvai_0.2.1_amd64.deb", "suvai_0.2.3_amd64.deb"]
+    assert (root / "dist/archive/suvai_0.2.1_amd64.deb.sha256").exists()                    # the checksum travels with its package
     assert len(r["archived"]) == 2
 
 
 def test_publish_never_overwrites_an_earlier_build_of_the_same_version(pub):
     publish, root = pub
-    first = deb(root / "dist/zeus_0.2.2_amd64.deb", b"what I installed yesterday")
+    first = deb(root / "dist/suvai_0.2.2_amd64.deb", b"what I installed yesterday")
     keep = publish.sha256(first)
-    rebuilt = deb(root / "bundle/zeus_0.2.2_amd64.deb", b"a rebuild with different bytes")
+    rebuilt = deb(root / "bundle/suvai_0.2.2_amd64.deb", b"a rebuild with different bytes")
     r = publish.publish(root, "0.2.2", rebuilt)
-    archived = list((root / "dist/archive").glob("zeus_0.2.2_amd64.*.deb"))
-    assert len(archived) == 1 and archived[0].name == f"zeus_0.2.2_amd64.{keep[:12]}.deb" and archived[0].read_bytes() == b"what I installed yesterday"
-    assert (root / "dist/zeus_0.2.2_amd64.deb").read_bytes() == b"a rebuild with different bytes"
+    archived = list((root / "dist/archive").glob("suvai_0.2.2_amd64.*.deb"))
+    assert len(archived) == 1 and archived[0].name == f"suvai_0.2.2_amd64.{keep[:12]}.deb" and archived[0].read_bytes() == b"what I installed yesterday"
+    assert (root / "dist/suvai_0.2.2_amd64.deb").read_bytes() == b"a rebuild with different bytes"
     assert r["manifest"]["sha256"] == publish.sha256(rebuilt)
 
 
 def test_publishing_the_identical_package_again_archives_nothing(pub):
     publish, root = pub
-    built = deb(root / "bundle/zeus_0.2.2_amd64.deb", b"same bytes")
+    built = deb(root / "bundle/suvai_0.2.2_amd64.deb", b"same bytes")
     publish.publish(root, "0.2.2", built)
     r = publish.publish(root, "0.2.2", built)
     assert r["archived"] == []
@@ -218,26 +218,26 @@ def test_publishing_the_identical_package_again_archives_nothing(pub):
 
 def test_an_archived_name_is_never_replaced(pub):
     publish, root = pub
-    deb(root / "dist/archive/zeus_0.2.1_amd64.deb", b"already archived")
-    deb(root / "dist/zeus_0.2.1_amd64.deb", b"another copy")
-    built = deb(root / "bundle/zeus_0.2.2_amd64.deb", b"b")
+    deb(root / "dist/archive/suvai_0.2.1_amd64.deb", b"already archived")
+    deb(root / "dist/suvai_0.2.1_amd64.deb", b"another copy")
+    built = deb(root / "bundle/suvai_0.2.2_amd64.deb", b"b")
     publish.publish(root, "0.2.2", built)
-    assert (root / "dist/archive/zeus_0.2.1_amd64.deb").read_bytes() == b"already archived"
+    assert (root / "dist/archive/suvai_0.2.1_amd64.deb").read_bytes() == b"already archived"
     assert any(p.read_bytes() == b"another copy" for p in (root / "dist/archive").glob("*.deb"))
 
 
 def test_the_manifest_and_checksum_file_describe_the_published_package(pub):
     import json as _json
     publish, root = pub
-    built = deb(root / "bundle/zeus_0.3.0_amd64.deb", b"x" * 1000)
+    built = deb(root / "bundle/suvai_0.3.0_amd64.deb", b"x" * 1000)
     publish.publish(root, "0.3.0", built)
     m = _json.loads((root / "dist/RELEASE.json").read_text())
-    assert m["version"] == "0.3.0" and m["tag"] == "v03_00" and m["kind"] == "mainrelease" and m["deb"] == "zeus_0.3.0_amd64.deb" and m["sha256"] == publish.sha256(built)
-    side = (root / "dist/zeus_0.3.0_amd64.deb.sha256").read_text().split()
-    assert side == [publish.sha256(built), "zeus_0.3.0_amd64.deb"]
+    assert m["version"] == "0.3.0" and m["tag"] == "v03_00" and m["kind"] == "mainrelease" and m["deb"] == "suvai_0.3.0_amd64.deb" and m["sha256"] == publish.sha256(built)
+    side = (root / "dist/suvai_0.3.0_amd64.deb.sha256").read_text().split()
+    assert side == [publish.sha256(built), "suvai_0.3.0_amd64.deb"]
 
 
 def test_the_built_package_must_match_the_version(pub):
     publish, root = pub
     with pytest.raises(SystemExit):
-        publish.publish(root, "0.2.2", deb(root / "bundle/zeus_0.2.1_amd64.deb", b"b"))
+        publish.publish(root, "0.2.2", deb(root / "bundle/suvai_0.2.1_amd64.deb", b"b"))

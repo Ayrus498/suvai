@@ -1,17 +1,17 @@
-"""Agents and skills the user defines. Each is a small Markdown file in a `.zeus` folder:
+"""Agents and skills the user defines. Each is a small Markdown file in a `.suvai` folder:
 
-    <project>/.zeus/agents/<slug>.md            an agent for this project
-    <project>/.zeus/skills/<slug>/SKILL.md      a skill for this project
-    ~/.zeus/agents/<slug>.md                    an agent for every project
-    ~/.zeus/skills/<slug>/SKILL.md              a skill for every project
-    <this package>/builtin_skills/<slug>/SKILL.md   the skills that come with Zeus-Agent (read only; a skill with the same name elsewhere replaces one)
+    <project>/.suvai/agents/<slug>.md            an agent for this project
+    <project>/.suvai/skills/<slug>/SKILL.md      a skill for this project
+    ~/.suvai/agents/<slug>.md                    an agent for every project
+    ~/.suvai/skills/<slug>/SKILL.md              a skill for every project
+    <this package>/builtin_skills/<slug>/SKILL.md   the skills that come with Suvai Agent (read only; a skill with the same name elsewhere replaces one)
 
 A project's entry replaces a user-wide one with the same slug. Files are plain text with a few `key: value` lines, then the instructions:
 
     ---
     name: Reviewer
     description: Reviews a diff for bugs
-    triggers: review, code review, audit      (skills only, optional: words in a request that make Zeus-Agent use it)
+    triggers: review, code review, audit      (skills only, optional: words in a request that make Suvai Agent use it)
     tags: review, quality                     (skills only, optional)
     applies_to: python, node                  (skills only, optional: only for these kinds of project)
     model: qwen3-coder:30b          (agents only, optional)
@@ -29,7 +29,7 @@ import shutil
 from pathlib import Path
 
 from ..toolchain.engine import SCHEMA_BY_NAME
-from .zeusdir import zeus_home
+from .suvaidir import suvai_home
 
 BUILTIN_DIR = Path(__file__).parent / "builtin_skills"
 MAX_BODY = 20_000
@@ -49,11 +49,11 @@ def slugify(name: str) -> str:
 
 def root(scope: str, project_path: str | None) -> Path:
     if scope == "user":
-        return zeus_home()
+        return suvai_home()
     if scope == "project":
         if not project_path:
             raise KitError("a project folder is needed to save here: choose All projects, or open a folder first")
-        return Path(project_path) / ".zeus"
+        return Path(project_path) / ".suvai"
     raise KitError("scope must be 'project' or 'user'")
 
 
@@ -131,7 +131,7 @@ def _scan(kind: str, scope: str, project_path: str | None) -> list[dict]:
 
 
 def _merged(kind: str, project_path: str | None) -> list[dict]:
-    items = {e["slug"]: e for e in _scan(kind, "builtin", None)}                       # what comes with Zeus-Agent, then yours, then the project's
+    items = {e["slug"]: e for e in _scan(kind, "builtin", None)}                       # what comes with Suvai Agent, then yours, then the project's
     items.update({e["slug"]: e for e in _scan(kind, "user", None)})
     items.update({e["slug"]: e for e in _scan(kind, "project", project_path)})      # the project's own entry wins
     return sorted(items.values(), key=lambda e: e["name"].lower())
@@ -189,7 +189,7 @@ def delete(kind: str, scope: str, project_path: str | None, slug: str) -> None:
     if not SLUG.match(slug or ""):
         raise KitError("unknown name")
     if scope == "builtin":
-        raise KitError("the skills that come with Zeus-Agent cannot be deleted: save a skill with the same name to replace one")
+        raise KitError("the skills that come with Suvai Agent cannot be deleted: save a skill with the same name to replace one")
     base = root(scope, project_path) / ("agents" if kind == "agent" else "skills")
     target = base / f"{slug}.md" if kind == "agent" else base / slug
     if not (target.exists() or target.is_symlink()) or target.parent != base:
@@ -214,7 +214,7 @@ def persona(agent: dict | None) -> str:
 
 
 def patch_skill(project_path: str | None, name: str, old: str, new: str) -> dict:
-    """Improve a skill in place: replace one exact, unique piece of its instructions. A skill that comes with Zeus-Agent is copied into the project (or the user's skills) with the change, so
+    """Improve a skill in place: replace one exact, unique piece of its instructions. A skill that comes with Suvai Agent is copied into the project (or the user's skills) with the change, so
     the original stays and the improved one takes its place."""
     want = slugify(name)
     sk = next((s for s in list_skills(project_path) if s["slug"] == want or s["name"].lower() == name.strip().lower()), None)

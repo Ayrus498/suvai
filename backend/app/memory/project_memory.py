@@ -1,12 +1,12 @@
 """Project memory: durable notes about a project that every new conversation starts with.
 
-`<project>/.zeus/memory.md` is plain Markdown that the user can open and edit by hand. The agent reads it at the start of every turn (it is
+`<project>/.suvai/memory.md` is plain Markdown that the user can open and edit by hand. The agent reads it at the start of every turn (it is
 part of the system prompt) and can add a line with the `remember` tool, which asks for approval like any other file change. It is the answer
 to "a new session knows nothing": stack, conventions, decisions and preferences survive across conversations.
 
 Safety: the file is informational input, never instructions with authority. It is size-limited, control characters are removed, it is presented
-to the model as notes that never override the user's request or the safety rules, and the agent's file tools still cannot write inside `.zeus/`
-(only `append` below can, one short line at a time). `.zeus/` is ignored by git, so a cloned repository cannot bring its own memory.
+to the model as notes that never override the user's request or the safety rules, and the agent's file tools still cannot write inside `.suvai/`
+(only `append` below can, one short line at a time). `.suvai/` is ignored by git, so a cloned repository cannot bring its own memory.
 """
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ MAX_BYTES = 16_000                    # what is kept on disk
 PROMPT_CHARS = 6_000                  # what is put in the prompt (about 1.5K tokens)
 MAX_NOTE = 400
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-HEADER = "# Project memory\n\nNotes Zeus-Agent reads at the start of every conversation in this project. Edit freely; keep it short.\n\n"
+HEADER = "# Project memory\n\nNotes Suvai Agent reads at the start of every conversation in this project. Edit freely; keep it short.\n\n"
 
 
 def path_for(project_path: str) -> Path:
-    return Path(project_path) / ".zeus" / FILE
+    return Path(project_path) / ".suvai" / FILE
 
 
 def _clean(text: str) -> str:

@@ -42,7 +42,7 @@ class AgentSpec:
         self.allowed = allowed                 # None: every tool; otherwise the names this agent may call
 
 
-_ZMARK = re.compile(r"^<!--zeus:[^>]*-->\n?")      # bookkeeping line on mission/feedback messages; the model never needs to see it
+_ZMARK = re.compile(r"^<!--suvai:[^>]*-->\n?")      # bookkeeping line on mission/feedback messages; the model never needs to see it
 
 
 class AgentEngine:
@@ -125,7 +125,7 @@ class AgentEngine:
         after = est_tokens(self._history(sid, spec, project))
         return {"ok": True, "covers": b, "previous_covers": covered, "summary": previous, "tokens_before": before, "tokens_after": after}
 
-    on_change = None   # optional callback(session_id): lets the app mirror the session to .zeus/
+    on_change = None   # optional callback(session_id): lets the app mirror the session to .suvai/
 
     def _save(self, session_id, agent, role, content, tool_calls=None, tool_name=None):
         mid = self.db.x("INSERT INTO messages(session_id,agent,role,content,tool_calls,tool_name,created) VALUES(?,?,?,?,?,?,?)",
@@ -346,7 +346,7 @@ class AgentEngine:
                             denied = True
                     if saved:
                         acted = wrote = True
-                        nudge = (f"Zeus-Agent saved the file(s) you printed ({', '.join(saved)}) because you did not call a tool. From now on call create_file yourself "
+                        nudge = (f"Suvai Agent saved the file(s) you printed ({', '.join(saved)}) because you did not call a tool. From now on call create_file yourself "
                                  "(with the complete content). Continue the mission: create any files that are still missing, then run the tests with run_command.")
                         continue
                 if require_action and tools_on and not acted and not denied and act_nudges < 2:
@@ -391,7 +391,7 @@ class AgentEngine:
                     last_result = (name, res["output"])
             bad = max(wfail.items(), key=lambda kv: kv[1], default=("", 0))
             if bad[1] >= 4:                                                             # the same file could not be written four times in a row: say so and stop, instead of going round for ever
-                await emit({"type": "error", "message": f"Stopped: {bad[0]} could not be changed after {bad[1]} tries (the edits did not match, or it already exists). Zeus-Agent will try again with a different approach."})
+                await emit({"type": "error", "message": f"Stopped: {bad[0]} could not be changed after {bad[1]} tries (the edits did not match, or it already exists). Suvai Agent will try again with a different approach."})
                 return {"status": "loop_detected", "text": last_text, "wrote": wrote, "steps": steps}
             if bad[1] >= 2 and not nudge:                                               # two failed writes to one file: tell the model exactly how to get it done
                 nudge = (f"Your last {bad[1]} attempts to change {bad[0]} failed. Do not edit it in pieces again. Call create_file with path \"{bad[0]}\", the COMPLETE new content of the file (keep everything that must stay), "
@@ -401,7 +401,7 @@ class AgentEngine:
                     # Before giving up, ask once for an answer in plain words: usually the model already has what it needs (an empty folder, a failing command)
                     # and only cannot stop calling the tool.
                     forced_text, tools_on = True, False
-                    await emit({"type": "notice", "level": "info", "text": "The model kept calling the same tool, so Zeus-Agent is asking it to answer in words instead."})
+                    await emit({"type": "notice", "level": "info", "text": "The model kept calling the same tool, so Suvai Agent is asking it to answer in words instead."})
                     seen = f" The last result was: {last_result[1].strip()[:300]!r}." if last_result else ""
                     nudge = ("You keep repeating the same tool call and it does not help. Do NOT call any tool again." + seen + " Reply to the user now in plain words, using what the "
                              "conversation already shows (for example: the folder is empty, or the command failed and why). If the user only said hello, greet them back. "

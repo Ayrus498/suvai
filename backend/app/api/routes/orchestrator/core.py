@@ -32,12 +32,12 @@ def build(ctx) -> SimpleNamespace:
     pipeline_ = pipeline
 
     def sandbox_for(path: str) -> sbx.Sandbox | None:
-        """The sandbox the Orchestrator's commands run in (tests, builds, Launch, scripts), or None when the owner switched it off (Settings, or ZEUS_SANDBOX=off): then the gated runner is used, as in a chat."""
+        """The sandbox the Orchestrator's commands run in (tests, builds, Launch, scripts), or None when the owner switched it off (Settings, or SUVAI_SANDBOX=off): then the gated runner is used, as in a chat."""
         backend = sbx.backend_from(db.get_setting("sandbox"))
         if backend != "bwrap":
             return None
         try:
-            mem = int(os.environ.get("ZEUS_SANDBOX_MEMORY_MB", "6144"))                        # (a limit on the address space of one command; Node and Java may need more)
+            mem = int(os.environ.get("SUVAI_SANDBOX_MEMORY_MB", "6144"))                        # (a limit on the address space of one command; Node and Java may need more)
         except ValueError:
             mem = 6144
         return sbx.Sandbox(path, backend="bwrap", memory_mb=max(512, mem))
@@ -77,25 +77,25 @@ def build(ctx) -> SimpleNamespace:
         return names
 
     def recommended_for(role: str, have: set[str]) -> tuple[str | None, str]:
-        """(model, why) Zeus-Agent chooses for the phase: the best installed one for its job; if that could not be worked out, the coder it knows, else the default model of Settings."""
+        """(model, why) Suvai Agent chooses for the phase: the best installed one for its job; if that could not be worked out, the coder it knows, else the default model of Settings."""
         r = best["map"].get(role)
         if r and (not have or r["model"] in have):
             return r["model"], r["why"]
         if role in ("coding", "review") and DEFAULT_CODER in have:
-            return DEFAULT_CODER, "the coding model Zeus-Agent knows best"
+            return DEFAULT_CODER, "the coding model Suvai Agent knows best"
         return db.get_setting("default_model") or None, "the default model of Settings"
 
     def chosen_for(state: dict, role: str, have: set[str]) -> str | None:
-        """The model you switched the phase to, while it is installed (review follows your coding choice: it repairs code); None when Zeus-Agent chooses."""
+        """The model you switched the phase to, while it is installed (review follows your coding choice: it repairs code); None when Suvai Agent chooses."""
         chosen = state["models"].get(role) or (state["models"].get("coding") if role == "review" else None)
         return chosen if chosen and (not have or chosen in have) else None
 
     def model_for(state: dict, role: str, have: set[str]) -> str | None:
-        """The model of a phase: the one you switched it to, else the one Zeus-Agent recommends."""
+        """The model of a phase: the one you switched it to, else the one Suvai Agent recommends."""
         return chosen_for(state, role, have) or recommended_for(role, have)[0]
 
     def sid_of(state: dict) -> int | None:
-        """The database id of a pipeline's conversation. The pipeline remembers the conversation by its own id (`session_uid`, the same in every Zeus-Agent), the counting number only on
+        """The database id of a pipeline's conversation. The pipeline remembers the conversation by its own id (`session_uid`, the same in every Suvai Agent), the counting number only on
         this computer: a folder that was copied from another one still finds its conversation."""
         uid = state.get("session_uid")
         if uid:
@@ -107,7 +107,7 @@ def build(ctx) -> SimpleNamespace:
         s = sessions.get(state["session_id"]) if state.get("session_id") else None
         if s and s["project_id"] != proj["id"]:
             s = None
-        if not s and state.get("session_uid"):                                                    # this folder came from another Zeus-Agent: its conversation is found by its own id
+        if not s and state.get("session_uid"):                                                    # this folder came from another Suvai Agent: its conversation is found by its own id
             s = sessions.by_uid(state["session_uid"])
             if s and s["project_id"] != proj["id"]:
                 s = None

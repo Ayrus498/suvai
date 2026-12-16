@@ -6,7 +6,7 @@ import { useBrowser } from "./browserStore";
 
 const iconBtn = "grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
 
-/** A small browser in the right pane: open a web page or a web service (a dev server the agent started, an API, documentation) without leaving Zeus-Agent. */
+/** A small browser in the right pane: open a web page or a web service (a dev server the agent started, an API, documentation) without leaving Suvai Agent. */
 export function BrowserTool() {
   const { history, index, phase, info, error, forced, nonce, open, back, forward, reload, showAnyway, auto, setAuto } = useBrowser();
   const toast = useApp((s) => s.toast);

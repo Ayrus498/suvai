@@ -29,7 +29,7 @@ def test_a_stage_stops_with_the_install_instructions_when_the_sandbox_cannot_sta
     monkeypatch.setattr(sbx.Sandbox, "ready", lambda self: (False, msg))
     v = verify(orch)
     s = v["stages"][6]
-    assert s["status"] == "failed" and s["reason"].startswith("The sandbox cannot start") and "sudo apt install bubblewrap" in s["reason"] and "ZEUS_SANDBOX=off" in s["reason"]
+    assert s["status"] == "failed" and s["reason"].startswith("The sandbox cannot start") and "sudo apt install bubblewrap" in s["reason"] and "SUVAI_SANDBOX=off" in s["reason"]
     assert "07-test-results" not in (s["reason"] or "") and not (orch.p / "docs" / "07-test-results.md").exists()      # the tests were not run: no fallback, no result document
     assert not orch.app.state.db.q("SELECT id FROM executions WHERE command LIKE '%pytest%'")                         # nothing was executed
 
@@ -58,7 +58,7 @@ def test_the_run_log_says_which_sandbox_and_network_the_tests_ran_in(orch):
 
 
 def test_the_pipeline_view_tells_the_owner_about_the_sandbox(orch, monkeypatch):
-    monkeypatch.delenv("ZEUS_SANDBOX", raising=False)
+    monkeypatch.delenv("SUVAI_SANDBOX", raising=False)
     v = orch.get(f"/api/orchestrator/{orch.pid}").json()["sandbox"]
     assert v["mode"] == "bwrap" and isinstance(v["ready"], bool)
     msg = "The sandbox cannot start: bubblewrap (bwrap) is not installed. " + sbx.INSTALL_HINT

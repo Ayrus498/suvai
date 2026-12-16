@@ -1,10 +1,10 @@
 """Path locks: two pipelines of one project never write the same file at the same time. Pure code, no model.
 
-Each project keeps `<project>/.zeus/orchestrator/locks.json`: the write sets that are held ("active", keyed by pipeline id, with the backend process that holds them) and the ones that wait
+Each project keeps `<project>/.suvai/orchestrator/locks.json`: the write sets that are held ("active", keyed by pipeline id, with the backend process that holds them) and the ones that wait
 ("waiting", with the pipeline they wait for). A write set is a list of paths or globs relative to the project. Overlap is decided on normalised paths by directory prefix: a lock on `src/api/`
 conflicts with `src/api/routes.py`, and `src/api` with both, but not with `src/api2.py`. A glob counts as its literal prefix up to the first segment with a wildcard (`src/**/*.py` locks `src/`).
 
-The file is untrusted input (.zeus may be edited or copied from elsewhere): it is read defensively, sizes are capped, and a lock is only believed while the process that holds it is this one or is alive.
+The file is untrusted input (.suvai may be edited or copied from elsewhere): it is read defensively, sizes are capped, and a lock is only believed while the process that holds it is this one or is alive.
 A lock whose holder is gone (a crash, a kill) is stale and is released by `sweep`."""
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ class LockManager:
     """The lock table of one project."""
 
     def __init__(self, project_path: str | Path):
-        self.file = Path(project_path) / ".zeus" / "orchestrator" / "locks.json"
+        self.file = Path(project_path) / ".suvai" / "orchestrator" / "locks.json"
 
     # ---- the file, read defensively
     def _read(self) -> dict:

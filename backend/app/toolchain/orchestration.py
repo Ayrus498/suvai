@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-# ---- limits (the numbers Hermes documents where it does; the rest are Zeus-Agent's own)
+# ---- limits (the numbers Hermes documents where it does; the rest are Suvai Agent's own)
 TODO_MAX = 40
 TODO_STATUSES = ("pending", "in_progress", "completed", "cancelled")
 CLARIFY_MAX_QUESTIONS = 5
@@ -140,7 +140,7 @@ class Result(str):
     """What a tool returns: the text, and .ok (False when the tool refused or failed)."""
     ok = True
 
-_w, _r = [int(x) for x in _os.environ["ZEUS_RPC"].split(",")]
+_w, _r = [int(x) for x in _os.environ["SUVAI_RPC"].split(",")]
 _wf, _rf = _os.fdopen(_w, "w", buffering=1), _os.fdopen(_r, "r")
 
 def _call(name, **args):
@@ -174,6 +174,6 @@ def python_for(root: Path) -> str:
 
 
 def script_env() -> dict:
-    keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "TERM", "USER", "SHELL")}   # no tokens or keys from Zeus-Agent's own environment
+    keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "TERM", "USER", "SHELL")}   # no tokens or keys from Suvai Agent's own environment
     keep["PYTHONUNBUFFERED"] = "1"
     return keep

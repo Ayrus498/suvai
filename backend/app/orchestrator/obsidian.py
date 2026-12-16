@@ -35,7 +35,7 @@ def split(text: str) -> tuple[dict[str, str], list[str], str]:
 def properties(store, stage_n: int, project: str, extra_tags: list[str] | None = None) -> dict[str, str]:
     st = BY_N.get(stage_n) or {8: DEPLOY, 9: DEBUG}.get(stage_n)
     name, key = (st.name, st.key) if st else ("Note", "note")
-    tags = ["zeus", f"zeus/{key}", *(extra_tags or [])]
+    tags = ["suvai", f"suvai/{key}", *(extra_tags or [])]
     return {"title": f"{name} - {project}", "aliases": f"[{name}]", "tags": "[" + ", ".join(dict.fromkeys(tags)) + "]", "stage": str(stage_n), "project": project,
             "pipeline": store.pipeline, "updated": time.strftime("%Y-%m-%d")}
 
@@ -68,12 +68,12 @@ def normalize(text: str, store, stage_n: int, project: str) -> str:
 
 
 def frontmatter_for(store, stage_n: int, project: str, title: str, tags: list[str]) -> str:           # (stage_n 0: a note that belongs to no phase)
-    """The properties block for a document Zeus-Agent writes itself (the changelog, the debug log, the test results, the run report)."""
+    """The properties block for a document Suvai Agent writes itself (the changelog, the debug log, the test results, the run report)."""
     p = properties(store, stage_n, project, tags)
     p["title"] = title
     if stage_n == 0:                                                         # belongs to no phase
         p.pop("stage"), p.pop("aliases")
-        p["tags"] = "[" + ", ".join(t for t in ["zeus", *tags]) + "]"
+        p["tags"] = "[" + ", ".join(t for t in ["suvai", *tags]) + "]"
     return "---\n" + "\n".join(f"{k}: {v}" for k, v in p.items()) + "\n---\n\n"
 
 
@@ -92,13 +92,13 @@ def index_text(store, state: dict, project: str) -> str:
               ("08-run-report.md", "Run report")]
     extra = [f"- {link(store, n)}: {why}" for n, why in others if (docs / n).is_file()]
     req = " ".join((state.get("request") or "").split())[:700]
-    props = {"title": f"{project} - index", "tags": "[zeus, zeus/index]", "project": project, "pipeline": store.pipeline, "updated": time.strftime("%Y-%m-%d %H:%M")}
+    props = {"title": f"{project} - index", "tags": "[suvai, suvai/index]", "project": project, "pipeline": store.pipeline, "updated": time.strftime("%Y-%m-%d %H:%M")}
     return ("---\n" + "\n".join(f"{k}: {v}" for k, v in props.items()) + "\n---\n\n"
             f"# {project}\n\n> [!abstract] Request\n> {req or 'No request yet.'}\n\n## Phases\n\n| # | Phase | Document | Status |\n|---|---|---|---|\n" + "\n".join(rows) + "\n\n"
             "## Map\n\n```mermaid\nflowchart LR\n" + "\n".join(nodes + edges) + "\n"
             "  classDef approved fill:#1f6f43,color:#fff\n  classDef review fill:#8a6d00,color:#fff\n  classDef running fill:#1b4f8a,color:#fff\n  classDef failed fill:#8a1f1f,color:#fff\n"
             "  classDef stale fill:#8a4b00,color:#fff\n  classDef pending fill:#444,color:#ddd\n```\n" + ("\n## Notes\n\n" + "\n".join(extra) + "\n" if extra else "")
-            + "\n> [!info] Zeus-Agent keeps this note up to date. Open the `docs` folder as a vault in Obsidian to follow the links and the graph.\n")
+            + "\n> [!info] Suvai Agent keeps this note up to date. Open the `docs` folder as a vault in Obsidian to follow the links and the graph.\n")
 
 
 VAULT_CONFIG = '{\n  "useMarkdownLinks": false,\n  "newLinkFormat": "absolute",\n  "alwaysUpdateLinks": true\n}\n'

@@ -43,7 +43,7 @@ export function LaunchButton({ pid, pipeline, toast, big = false, onError }: { o
           <Button size="sm" variant="outline" onClick={() => void stop()} data-testid="orch-launch-stop"><Square size={12} />Stop</Button></>}
         <button className="cursor-pointer rounded p-1 text-muted hover:text-accent" aria-label="Change how it is launched" title="Change the launch kind, command or port" data-testid="orch-launch-edit" onClick={openEdit}><Settings2 size={14} /></button>
       </div>
-      <Dialog open={edit} onOpenChange={setEdit} title="How to launch this project" description={`Zeus-Agent found: ${v.describe}`}>
+      <Dialog open={edit} onOpenChange={setEdit} title="How to launch this project" description={`Suvai Agent found: ${v.describe}`}>
         <div className="space-y-3 text-sm" data-testid="orch-launch-dialog">
           <label className="block text-xs text-muted">Kind
             <Select aria-label="Launch kind" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as LaunchKind })} data-testid="orch-launch-kind-select">
@@ -55,7 +55,7 @@ export function LaunchButton({ pid, pipeline, toast, big = false, onError }: { o
           {(v.plan.alternatives?.length ?? 0) > 0 && <div className="space-y-1 rounded-md border border-border p-2 text-xs" data-testid="orch-launch-alts"><div className="text-muted">Other ways to launch it</div>
             {v.plan.alternatives!.map((a, i) => <button key={i} type="button" className="block w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-surface-2" data-testid="orch-launch-alt"
               onClick={() => setF({ kind: a.kind, command: a.command, port: a.port ? String(a.port) : "" })}><span className="font-medium">{KIND_LABEL[a.kind]}</span> <span className="text-muted">{a.why}</span></button>)}</div>}
-          <div className="flex justify-between gap-2"><Button variant="ghost" onClick={() => void save(true)} data-testid="orch-launch-reset">Use what Zeus-Agent finds</Button>
+          <div className="flex justify-between gap-2"><Button variant="ghost" onClick={() => void save(true)} data-testid="orch-launch-reset">Use what Suvai Agent finds</Button>
             <Button onClick={() => void save()} data-testid="orch-launch-save">Save</Button></div>
         </div>
       </Dialog>

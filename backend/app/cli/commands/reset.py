@@ -9,7 +9,7 @@ from ..ui.theme import DIM, ERR, OK, PURPLE, WARN
 
 
 def plan_view(plan: dict) -> Group:
-    parts: list = [Text.assemble(("  Reset Zeus-Agent  ", f"bold {PURPLE}"), ("this cannot be undone", f"bold {ERR}"))]
+    parts: list = [Text.assemble(("  Reset Suvai Agent  ", f"bold {PURPLE}"), ("this cannot be undone", f"bold {ERR}"))]
     for it in plan["items"]:
         mark = ("✓", OK) if it["default"] else ("·", DIM)
         parts.append(Text.assemble(("  ", ""), (mark[0] + " ", mark[1]), (it["label"], "bold"), (f"  {it['summary']}" + (f" · {fmt_bytes(it['bytes'])}" if it["bytes"] else ""), DIM)))
@@ -28,4 +28,4 @@ def parse_answer(answer: str, plan: dict) -> list[str] | None:
 def report_view(report: dict) -> Group:
     rows = [Text.assemble(("  ✓ " if r["ok"] else "  ✗ ", OK if r["ok"] else ERR), (r["id"], "bold"), (f"  {r['files']} files · {fmt_bytes(r['bytes'])}", DIM)) for r in report["items"]]
     rows += [Text(f"    {e}", style=ERR) for r in report["items"] for e in r["errors"]]
-    return Group(*rows, Text(f"  Zeus-Agent was reset. Freed {fmt_bytes(report['removed_bytes'])}.", style=f"bold {OK}"))
+    return Group(*rows, Text(f"  Suvai Agent was reset. Freed {fmt_bytes(report['removed_bytes'])}.", style=f"bold {OK}"))

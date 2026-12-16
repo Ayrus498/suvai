@@ -26,11 +26,11 @@ async def timed(cmd: str, cwd: str, sb: Sandbox | None) -> float:
 
 
 async def main() -> int:
-    work = Path(tempfile.mkdtemp(prefix="zeus-overhead-", dir=Path.home() / ".cache"))
+    work = Path(tempfile.mkdtemp(prefix="suvai-overhead-", dir=Path.home() / ".cache"))
     (work / "t.py").write_text("def test_a():\n    assert 1\n\n\ndef test_b():\n    assert 2 > 1\n\n\ndef test_c():\n    assert 'a' in 'abc'\n")
     import os
     import sys as _s
-    os.environ["ZEUS_SANDBOX_RO"] = os.pathsep.join({_s.prefix, str(Path(_s.executable).resolve().parent.parent), _s.base_prefix})
+    os.environ["SUVAI_SANDBOX_RO"] = os.pathsep.join({_s.prefix, str(Path(_s.executable).resolve().parent.parent), _s.base_prefix})
     sb = Sandbox(str(work))
     ok, why = sb.ready()
     if not ok:

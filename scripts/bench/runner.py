@@ -1,4 +1,4 @@
-"""One benchmark run: a fresh project from the spec's template, a fresh ZEUS_HOME / ZEUS_DATA_DIR / HOME and a backend of its own, the pipeline driven through the same API the UI uses with
+"""One benchmark run: a fresh project from the spec's template, a fresh SUVAI_HOME / SUVAI_DATA_DIR / HOME and a backend of its own, the pipeline driven through the same API the UI uses with
 auto-proceed on and nobody to answer (the logged auto-approver does), until it reaches a terminal state or a hard cap; then the independent scoring. Everything lives in one temporary folder."""
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def free_port() -> int:
 
 
 def backend_python() -> str:
-    for c in (os.environ.get("ZEUS_BENCH_BACKEND_PYTHON", ""), str(BACKEND / ".venv" / "bin" / "python"), sys.executable):
+    for c in (os.environ.get("SUVAI_BENCH_BACKEND_PYTHON", ""), str(BACKEND / ".venv" / "bin" / "python"), sys.executable):
         if c and Path(c).exists():
             return c
     raise RuntimeError("no Python for the backend: create backend/.venv")
@@ -85,14 +85,14 @@ def stages_reached(view: dict) -> int:
 def run_once(spec: Spec, model: str, index: int, caps: Caps, ollama_url: str, keep: bool = False, pip_args: tuple[str, ...] = (), log=print) -> dict:
     """Run the spec once on the model. Returns the raw record (see docs/benchmark/README.md)."""
     run_id = f"{spec.id}-{model.replace(':', '_').replace('/', '_')}-{index}-{uuid.uuid4().hex[:6]}"
-    tmp = Path(tempfile.mkdtemp(prefix="zeus-bench-"))
+    tmp = Path(tempfile.mkdtemp(prefix="suvai-bench-"))
     home, data, user_home, ws = tmp / "home", tmp / "data", tmp / "userhome", tmp / "workspace"
     for d in (home, data, user_home, ws):
         d.mkdir()
     project = ws / spec.id
     shutil.copytree(spec.template, project)
     port = free_port()
-    env = dict(os.environ, HOME=str(user_home), ZEUS_HOME=str(home), ZEUS_DATA_DIR=str(data), ZEUS_PORT=str(port), ZEUS_OLLAMA_URL=ollama_url, PYTHONUNBUFFERED="1")
+    env = dict(os.environ, HOME=str(user_home), SUVAI_HOME=str(home), SUVAI_DATA_DIR=str(data), SUVAI_PORT=str(port), SUVAI_OLLAMA_URL=ollama_url, PYTHONUNBUFFERED="1")
     for k in ("VIRTUAL_ENV", "TERMINAL"):
         env.pop(k, None)
     rec: dict = {"run_id": run_id, "spec": spec.id, "model": model, "index": index, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "outcome": "error", "terminal": "error", "error": ""}

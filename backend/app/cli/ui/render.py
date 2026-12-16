@@ -56,7 +56,7 @@ class Renderer:
             self.status.stop()
             self.status = None
 
-    def _live(self, text: str, glyph: str = "⚡ "):
+    def _live(self, text: str, glyph: str = "♨ "):
         if self.ui is not None:
             self.ui.set_live(text, glyph)
 
@@ -184,7 +184,7 @@ class Renderer:
         self._row(("  Σ ", PURPLE), ("summarised", "bold"), (f"  the first {ev.get('covers')} messages (about {ev.get('tokens_before', 0):,} → {ev.get('tokens_after', 0):,} tokens); /summary shows it", DIM))
 
     def on_memory_saved(self, ev):
-        where = {"user": "your profile", "notes": "Zeus-Agent's notes"}.get(ev.get("target"), "project memory")
+        where = {"user": "your profile", "notes": "Suvai Agent's notes"}.get(ev.get("target"), "project memory")
         what = {"patch": "updated ", "remove": "removed from "}.get(ev.get("action"), "" if ev.get("added") else "already in ")
         if ev.get("learned"):
             return

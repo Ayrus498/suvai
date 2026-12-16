@@ -1,3 +1,0 @@
-#!/bin/sh
-# Old name of `zeus-cli`, kept so existing scripts keep working.
-exec "$(dirname "$0")/zeus-cli" "$@"

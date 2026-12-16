@@ -21,4 +21,4 @@ export const blankDraft = (): SkillDraft => ({ name: "", description: "", trigge
 export const draftFields = (d: SkillDraft) => ({ name: d.name, description: d.description, triggers: fromList(d.triggers), tags: fromList(d.tags), applies: fromList(d.applies_to), instructions: d.instructions });
 
 /** Where a skill is saved, written out for the user. */
-export const skillPath = (scope: "project" | "user", projectPath: string | undefined) => `${scope === "project" && projectPath ? projectPath : "~"}/.zeus/skills/<name>/SKILL.md`;
+export const skillPath = (scope: "project" | "user", projectPath: string | undefined) => `${scope === "project" && projectPath ? projectPath : "~"}/.suvai/skills/<name>/SKILL.md`;

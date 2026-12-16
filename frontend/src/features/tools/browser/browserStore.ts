@@ -26,7 +26,7 @@ interface BrowserState {
   newRun(): void;
 }
 
-const AUTO_KEY = "zeus.browser.auto";
+const AUTO_KEY = "suvai.browser.auto";
 const storedAuto = () => { try { return localStorage.getItem(AUTO_KEY) !== "0"; } catch { return true; } };
 const seenServices = new Set<string>();
 let seq = 0;                                   // the newest request wins
@@ -36,7 +36,7 @@ export const useBrowser = create<BrowserState>((set, get) => {
   async function load(url: string) {
     const mine = ++seq;
     set({ phase: "checking", info: null, error: null, forced: false, nonce: get().nonce + 1 });
-    if (isOwnOrigin(url, ownOrigin())) { set({ phase: "error", error: "That is Zeus-Agent itself: it cannot be shown inside its own window." }); return; }
+    if (isOwnOrigin(url, ownOrigin())) { set({ phase: "error", error: "That is Suvai Agent itself: it cannot be shown inside its own window." }); return; }
     try {
       const p = await api.browserProbe(url);
       if (mine !== seq) return;

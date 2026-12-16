@@ -1,14 +1,14 @@
 ---
 title: "1. The problem, the idea and the use cases"
 aliases: ["The problem, the idea and the use cases", "01-problem-and-use-cases"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 
 # 1. The problem, the idea and the use cases
 
 > [!abstract] In short
-> Cloud coding assistants send your code away, cost per token, and trust a model blindly. Zeus-Agent is a local, Ollama-powered agent with one permission engine, engineering guards for weak models, and a staged process (the Orchestrator) that leaves documents in your project.
+> Cloud coding assistants send your code away, cost per token, and trust a model blindly. Suvai Agent is a local, Ollama-powered agent with one permission engine, engineering guards for weak models, and a staged process (the Orchestrator) that leaves documents in your project.
 
 ## The problem
 
@@ -25,17 +25,17 @@ Coding assistants that work well today are mostly cloud services. For many peopl
 
 ## The idea
 
-Zeus-Agent is a **local coding agent for the desktop, powered by Ollama**. It reads, creates, edits and runs code in a folder you choose, with models that run on your own machine. Three ideas carry the whole design:
+Suvai Agent is a **local coding agent for the desktop, powered by Ollama**. It reads, creates, edits and runs code in a folder you choose, with models that run on your own machine. Three ideas carry the whole design:
 
 1. **The backend is the only authority.** Every file write and every command goes through one permission engine that you control (read-only, ask, trusted, custom). The window only shows requests and sends your answer. A request that is rejected or never answered does not run.
 2. **Wrap the weak model in strong engineering.** Argument repair, loop guards, write guards (valid code cannot become a plan), token-budget trimming, automatic fix loops, escalation to a stronger installed model, checkpoints that undo bad attempts, and mechanical checks that do not depend on the model's honesty.
 3. **Process before code.** The Orchestrator turns a request into seven gated phases (requirements, system design, architecture, detailed design, implementation, tests, verification). The plan carries IDs and is checked by code before anything is built, and every phase leaves a document in your project.
 
-## What Zeus-Agent is, and is not
+## What Suvai Agent is, and is not
 
 | It is | It is not |
 |---|---|
-| A desktop app (Tauri window) plus a terminal app (`zeus --cli`) on one backend | A cloud service, or a thin chat window |
+| A desktop app (Tauri window) plus a terminal app (`suvai --cli`) on one backend | A cloud service, or a thin chat window |
 | Ollama-only: every model runs locally | A multi-provider gateway (other engines would be a new connector) |
 | Folder-first: a project's chats, plans and logs live inside the project folder | A database-first tool: SQLite is only an index and can be lost |
 | Strict about permissions and honest about what was checked | A tool that trusts what the model says about itself |
@@ -54,7 +54,7 @@ Zeus-Agent is a **local coding agent for the desktop, powered by Ollama**. It re
 Open a folder, pick a model, ask "why does login fail?" or "rename this function everywhere". The agent reads and searches files, proposes a diff, you approve once or for the session, it writes and may run the tests. Fits: daily coding help.
 
 ### U2. Build a whole application with a process (Orchestrator)
-Describe the application. Zeus produces the requirements, system specification, high-level and detailed design (with a test case plan), the code, the tests and a real test run, one approved phase at a time, or all at once with Auto proceed. Then **Launch** starts the result in a sandbox and **Prepare deployment** writes a Dockerfile and a deploy command. Fits: a new tool, service or website from an idea.
+Describe the application. Suvai produces the requirements, system specification, high-level and detailed design (with a test case plan), the code, the tests and a real test run, one approved phase at a time, or all at once with Auto proceed. Then **Launch** starts the result in a sandbox and **Prepare deployment** writes a Dockerfile and a deploy command. Fits: a new tool, service or website from an idea.
 
 ### U3. Change an existing result (change request)
 "Make the website purple with a Bootstrap header." The change request restarts from the phase it touches, updates documents, must change the code (checked by comparing files, not by trusting the model), is reviewed once by a second model call, and the project is tested again. Fits: iterating on what was built.
@@ -69,7 +69,7 @@ Attach a Markdown (or a PDF, Word, Excel ... converted by MarkItDown) as the tas
 The Models window lists the whole Ollama library, ranks models by Arena scores for a job, and judges what fits your GPU and RAM. **Auto** picks a coding or a reasoning model per prompt. Usage windows show GPU, VRAM, CPU and token speed live.
 
 ### U7. Work in the terminal
-`zeus --cli` is a Claude-Code-style terminal app on the same backend: slash commands, the same permission cards, resume of the desktop conversation.
+`suvai --cli` is a Claude-Code-style terminal app on the same backend: slash commands, the same permission cards, resume of the desktop conversation.
 
 ### U8. Audit and undo
 Every conversation has an event log; every file write is a checkpoint you can go back to; permission decisions are recorded.
@@ -82,6 +82,6 @@ Every conversation has an event log; every file write is a checkpoint you can go
 2. System design traces every FR/NFR to a component; architecture lists modules and the folder layout; detailed design lists files, signatures and a test case plan (TC-1 ...).
 3. Implementation writes `src/`, a Makefile, a packaging script; the design-fidelity check fails the phase if the design planned GTK and no source uses it.
 4. Testing writes the test plan from the planned cases and real tests; Verification runs them, and repair rounds fix failures (a repair that makes more tests fail is undone).
-5. Launch runs the program in a sandbox; the project folder holds docs, code, tests and `.zeus/` records.
+5. Launch runs the program in a sandbox; the project folder holds docs, code, tests and `.suvai/` records.
 
 Next: [02. Technology stack](02-technology-stack.md).

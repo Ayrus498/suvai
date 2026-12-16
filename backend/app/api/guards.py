@@ -14,4 +14,4 @@ def require_local_caller(request: Request) -> None:
     from the app itself (its own origins), a local script, or the terminal app (no Origin header), addressed to this machine (Host check against DNS rebinding)."""
     origin, host = request.headers.get("origin"), request.headers.get("host", "")
     if (origin is not None and not LOCAL_ORIGIN.match(origin)) or not LOCAL_HOST.match(host):
-        raise HTTPException(403, "this action is only available from the Zeus-Agent app on this computer")
+        raise HTTPException(403, "this action is only available from the Suvai Agent app on this computer")

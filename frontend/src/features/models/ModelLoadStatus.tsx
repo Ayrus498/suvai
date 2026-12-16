@@ -45,7 +45,7 @@ export function ModelLoadStatus() {
     <div className={row} role="status" aria-live="polite" data-testid="model-load-status" data-phase={m.phase}>
       <Loader2 size={12} className="shrink-0 animate-spin text-accent" />
       <span className="text-muted">{loadText(m)}</span>
-      <span className="relative h-1 w-28 shrink-0 overflow-hidden rounded bg-surface-2" aria-hidden><span className="zeus-indeterminate absolute inset-y-0 w-1/3 rounded bg-accent" /></span>
+      <span className="relative h-1 w-28 shrink-0 overflow-hidden rounded bg-surface-2" aria-hidden><span className="suvai-indeterminate absolute inset-y-0 w-1/3 rounded bg-accent" /></span>
     </div>);
   if (m?.phase === "error") return (
     <div className={row} role="status" data-testid="model-load-status" data-phase="error">

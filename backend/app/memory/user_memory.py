@@ -1,4 +1,4 @@
-"""Persistent memory that follows you across every project: two small curated files in `~/.zeus/memories/`.
+"""Persistent memory that follows you across every project: two small curated files in `~/.suvai/memories/`.
 
     USER.md      who you are: preferences, communication style, how you like things done      (1,375 characters)
     MEMORY.md    notes the agent keeps for itself: environment facts, conventions, lessons     (2,200 characters)
@@ -17,7 +17,7 @@ from pathlib import Path
 
 TARGETS = {
     "user": {"file": "USER.md", "limit": 1375, "title": "USER PROFILE (who the user is)", "label": "About you"},
-    "notes": {"file": "MEMORY.md", "limit": 2200, "title": "MEMORY (your own notes across projects)", "label": "Zeus-Agent's notes"},
+    "notes": {"file": "MEMORY.md", "limit": 2200, "title": "MEMORY (your own notes across projects)", "label": "Suvai Agent's notes"},
 }
 SEP = "\n§\n"
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -33,7 +33,7 @@ class MemoryError_(ValueError):
 
 
 def home() -> Path:
-    return Path(os.environ.get("ZEUS_HOME") or (Path.home() / ".zeus")) / "memories"
+    return Path(os.environ.get("SUVAI_HOME") or (Path.home() / ".suvai")) / "memories"
 
 
 def _spec(target: str) -> dict:

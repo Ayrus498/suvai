@@ -55,7 +55,7 @@ def test_export_one_conversation_or_all_as_a_downloadable_json_document(client, 
     r = c.get(f"/api/usage/export?session={s['id']}")
     assert r.status_code == 200 and "attachment" in r.headers["content-disposition"] and f"session-{s['id']}.json" in r.headers["content-disposition"]
     doc = r.json()
-    assert doc["format"] == "zeus-usage" and doc["version"] == 1 and doc["scope"] == "session" and len(doc["sessions"]) == 1
+    assert doc["format"] == "suvai-usage" and doc["version"] == 1 and doc["scope"] == "session" and len(doc["sessions"]) == 1
     sess = doc["sessions"][0]
     assert sess["id"] == s["id"] and sess["project"] == "proj" and sess["has_folder"] is True and "project_path" not in sess and str(tmp_path) not in r.text
     assert sess["turns"] == [{"created": sess["turns"][0]["created"], "model": "m", "ctx": 4096, "prompt_tokens": 50, "completion_tokens": 5, "first_token_ms": 300, "total_ms": 1100,

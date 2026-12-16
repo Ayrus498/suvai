@@ -181,20 +181,20 @@ function SandboxSection({ sandbox, onChanged }: { sandbox: OrchView["sandbox"]; 
 function SettingsTab({ view, models, onSetup }: { view: OrchView; models: ModelInfo[]; onSetup(b: { models?: Record<string, string>; test_command?: string }): void }) {
   const names = models.filter((m) => !m.embedding).map((m) => m.name);
   const ROLE: Record<string, string> = { planning: "Planning (requirements, design)", coding: "Coding (implementation, tests, repairs)", review: "Review (verification)" };
-  const set = (r: string, model: string) => {                                               // choosing the recommended model hands the phase back to Zeus-Agent: nothing is stored for it
+  const set = (r: string, model: string) => {                                               // choosing the recommended model hands the phase back to Suvai Agent: nothing is stored for it
     const next = { ...view.models };
     if (!model || model === view.recommended[r]?.model) delete next[r]; else next[r] = model;
     onSetup({ models: next });
   };
   return (
     <div className="space-y-3 p-3 text-xs" data-testid="orch-settings">
-      <p className="text-[11px] text-muted" data-testid="orch-models-note">Zeus-Agent chooses the best installed model for each phase, and keeps choosing as you install or remove models. Switch a phase only if you want a different one.</p>
+      <p className="text-[11px] text-muted" data-testid="orch-models-note">Suvai Agent chooses the best installed model for each phase, and keeps choosing as you install or remove models. Switch a phase only if you want a different one.</p>
       {view.roles.map((r) => {
         const rec = view.recommended[r];
         const mine = view.models[r] && names.includes(view.models[r]) ? view.models[r] : null;
         const current = mine ?? rec?.model ?? "";
         return (
-          <div key={r} className="flex flex-col gap-0.5" data-testid={`orch-role-${r}`} data-chosen={mine ? "you" : "zeus"}>
+          <div key={r} className="flex flex-col gap-0.5" data-testid={`orch-role-${r}`} data-chosen={mine ? "you" : "suvai"}>
             <span className="text-muted">{ROLE[r] ?? r}</span>
             <select value={current} onChange={(e) => set(r, e.target.value)} disabled={!names.length} data-testid={`orch-model-${r}`} aria-label={ROLE[r] ?? r} className="h-8 cursor-pointer rounded-md border border-border bg-surface px-1.5">
               {!names.length && <option value="">No model is installed</option>}

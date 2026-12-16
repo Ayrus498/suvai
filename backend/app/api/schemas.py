@@ -85,7 +85,7 @@ class KitItemIn(BaseModel):
     model: str | None = None            # agents only
     tools: list[str] = []               # agents only
     overwrite: bool = False
-    triggers: list[str] = []            # skills only: words in a request that make Zeus-Agent use the skill
+    triggers: list[str] = []            # skills only: words in a request that make Suvai Agent use the skill
     tags: list[str] = []                # skills only
     applies_to: list[str] = []          # skills only: kinds of project (python, node, web...)
 

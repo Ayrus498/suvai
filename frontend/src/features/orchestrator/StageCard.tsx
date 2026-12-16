@@ -43,7 +43,7 @@ export function StageCard({ pid, pipeline, stage, selected, busy, running, next,
             <span className="flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5"><Bot size={11} />{stage.agent.replace(/-/g, " ")}</span>
             <span className="flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5"><Cpu size={11} />{stage.n === 7 ? "real tests" : stage.model ?? "no model"}</span>
             <span className="flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5 font-mono"><FileText size={11} />docs/{stage.doc}</span>
-            {(stage.skills?.length ?? 0) > 0 && <span className="flex items-center gap-1 rounded-md bg-accent/10 px-1.5 py-0.5 text-accent" title="The skills Zeus-Agent chose for this phase" data-testid={`orch-skills-${stage.n}`}><Sparkles size={11} />{stage.skills!.join(", ")}</span>}
+            {(stage.skills?.length ?? 0) > 0 && <span className="flex items-center gap-1 rounded-md bg-accent/10 px-1.5 py-0.5 text-accent" title="The skills Suvai Agent chose for this phase" data-testid={`orch-skills-${stage.n}`}><Sparkles size={11} />{stage.skills!.join(", ")}</span>}
           </div>
           {stage.status === "review" && <p className="flex items-center gap-2 rounded-lg bg-warn/15 px-3 py-2 text-xs font-medium text-warn"><Clock size={14} />The document is written. Read it, then approve it to start the next phase.</p>}
           {stage.reason && <p className={cn("rounded-lg px-3 py-2 text-xs", stage.status === "failed" ? "bg-danger/15 text-danger" : "bg-warn/10 text-warn")} role="alert" data-testid={`orch-reason-${stage.n}`}>{stage.reason}</p>}

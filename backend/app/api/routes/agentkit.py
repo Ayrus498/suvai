@@ -1,4 +1,4 @@
-"""Agents and skills: list, save and delete (stored as Markdown files in <project>/.zeus or ~/.zeus, see workspace/agentkit.py)."""
+"""Agents and skills: list, save and delete (stored as Markdown files in <project>/.suvai or ~/.suvai, see workspace/agentkit.py)."""
 from __future__ import annotations
 
 import json
@@ -74,7 +74,7 @@ def router(ctx) -> APIRouter:
 
     @r.get("/api/skills/preview")
     async def preview(prompt: str, project_id: int | None = None):
-        """Which skills Zeus-Agent would use for this request in this project, and why (what the Skills page's "try a prompt" box and /skills try show)."""
+        """Which skills Suvai Agent would use for this request in this project, and why (what the Skills page's "try a prompt" box and /skills try show)."""
         path = project_path(project_id)
         skills = agentkit.list_skills(path)
         picked = skillselect.select(skills, prompt, path)

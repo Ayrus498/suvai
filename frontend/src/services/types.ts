@@ -7,7 +7,7 @@ export interface ModelMeta { name: string; context_length: number | null; size: 
   context_check?: { warning: string | null; kv_bytes: number | null; needed_bytes?: number; estimate: boolean } }
 export interface TreeNode { name: string; path: string; is_dir: boolean; symlink: boolean }
 export interface OllamaStatus { connected: boolean; version?: string; endpoint: string; error?: string; loaded?: string[] }
-/** An agent (persona for a chat) or a skill (instructions the agent can load), saved as a Markdown file in <project>/.zeus or ~/.zeus. */
+/** An agent (persona for a chat) or a skill (instructions the agent can load), saved as a Markdown file in <project>/.suvai or ~/.suvai. */
 export interface KitItem { kind: "agent" | "skill"; slug: string; name: string; description: string; scope: "project" | "user" | "builtin"; model: string | null; tools: string[]; instructions: string; path: string;
   triggers?: string[]; tags?: string[]; applies_to?: string[]; readonly?: boolean }
 export interface Kit { agents: KitItem[]; skills: KitItem[]; project: boolean; auto_skills?: boolean; learning?: boolean; learning_last?: { at: number; what: string } | null }
@@ -227,7 +227,7 @@ export type Unchanged = { version: string; unchanged: true };
 export interface DebugEntry { id: string; text: string; status: "running" | "done" | "failed"; summary: string; files: string[]; tests: string; launch?: string; skills: string[]; at: number; updated: number }
 export interface DebugView { entries: DebugEntry[]; running: boolean; busy: boolean; steps: { tool: string; args: string; ok: boolean; t: number }[]; model: string | null; context: { launch_log: boolean; test_results: boolean; request: boolean } }
 
-/** A line of a pipeline's console (GET /api/orchestrator/{id}/console): kept in the project's .zeus folder, so it can be scrolled back through later. */
+/** A line of a pipeline's console (GET /api/orchestrator/{id}/console): kept in the project's .suvai folder, so it can be scrolled back through later. */
 export interface ConsoleLine { n: number; t: number; stage: number | null; kind: "tool" | "text" | "notice" | "error" | "end" | "out" | "result" | "ask"; text: string }
 export interface ConsolePage { lines: ConsoleLine[]; first: number; last: number; more: boolean }
 

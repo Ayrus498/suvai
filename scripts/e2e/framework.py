@@ -46,7 +46,7 @@ def write_reports(cases: list[Case], out: Path, meta: dict) -> None:
     skipped = sum(c.status == "skipped" for c in cases)
     (out / "report.json").write_text(json.dumps({"meta": meta, "passed": passed, "failed": failed, "skipped": skipped,
                                                  "cases": [{k: getattr(c, k) for k in ("id", "layer", "title", "status", "seconds", "error", "evidence")} for c in cases]}, indent=1))
-    lines = [f"# Zeus-Agent end-to-end report", "", f"{meta.get('when', '')} · version {meta.get('version', '?')} · **{passed} passed, {failed} failed, {skipped} skipped**", "",
+    lines = [f"# Suvai Agent end-to-end report", "", f"{meta.get('when', '')} · version {meta.get('version', '?')} · **{passed} passed, {failed} failed, {skipped} skipped**", "",
              "| Layer | Case | Result | Seconds |", "|---|---|---|---|"]
     for c in cases:
         lines.append(f"| {c.layer} | {c.title} | {c.status} | {c.seconds:.1f} |")
@@ -54,7 +54,7 @@ def write_reports(cases: list[Case], out: Path, meta: dict) -> None:
         if c.status == "failed":
             lines += ["", f"## FAILED: {c.title}", "```", c.error.strip(), "```"] + [f"- evidence: `{e}`" for e in c.evidence]
     (out / "report.md").write_text("\n".join(lines) + "\n")
-    xml = [f'<testsuite name="zeus-e2e" tests="{len(cases)}" failures="{failed}" skipped="{skipped}">']
+    xml = [f'<testsuite name="suvai-e2e" tests="{len(cases)}" failures="{failed}" skipped="{skipped}">']
     for c in cases:
         xml.append(f'<testcase classname="{c.layer}" name="{escape(c.title)}" time="{c.seconds:.2f}">')
         if c.status == "failed":

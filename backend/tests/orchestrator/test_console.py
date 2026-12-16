@@ -1,4 +1,4 @@
-"""The pipeline's console: lines kept in <project>/.zeus/orchestrator/console.jsonl, read back by phase, forwards and backwards."""
+"""The pipeline's console: lines kept in <project>/.suvai/orchestrator/console.jsonl, read back by phase, forwards and backwards."""
 import asyncio
 import json
 
@@ -99,7 +99,7 @@ def test_the_wrapped_emit_sees_every_event_and_survives_a_console_that_breaks(tm
 # ------------------------------------------------------------------ in a run
 def test_a_stage_leaves_its_console_in_the_project_folder_and_the_api_reads_it(orch):
     run(orch, 1)
-    f = orch.p / ".zeus" / "orchestrator" / "console.jsonl"
+    f = orch.p / ".suvai" / "orchestrator" / "console.jsonl"
     assert f.is_file() and all(json.loads(l)["stage"] == 1 for l in f.read_text().splitlines())
     r = orch.get(f"/api/orchestrator/{orch.pid}/console").json()
     texts = [l["text"] for l in r["lines"]]

@@ -68,7 +68,7 @@ def test_acquire_queue_and_release(tmp_path):
 
 
 def test_the_lock_file_is_untrusted_and_a_stale_lock_is_swept(tmp_path):
-    f = tmp_path / ".zeus" / "orchestrator" / "locks.json"
+    f = tmp_path / ".suvai" / "orchestrator" / "locks.json"
     f.parent.mkdir(parents=True)
     f.write_text("not json")
     assert locks.LockManager(tmp_path).active() == {}
@@ -267,8 +267,8 @@ def test_disjoint_children_run_in_parallel_in_their_own_worktrees_and_the_write_
     assert set(by) == {"api-part", "ui-part"} and all(k["status"] == "done" for k in by.values()), by
     api_, ui = by["api-part"], by["ui-part"]
     assert api_["in_main"] is True and ui["in_main"] is False                      # the first one may use the project folder, the second has its own worktree
-    assert ui["worktree"].startswith(str(family.root / ".zeus" / "worktrees")) and Path(ui["worktree"]).is_dir()
-    assert api_["branch"] != ui["branch"] and ui["branch"] == "zeus/main/ui-part" and api_["branch"] == "zeus/main/api-part"
+    assert ui["worktree"].startswith(str(family.root / ".suvai" / "worktrees")) and Path(ui["worktree"]).is_dir()
+    assert api_["branch"] != ui["branch"] and ui["branch"] == "suvai/main/ui-part" and api_["branch"] == "suvai/main/api-part"
     ev = events(family)
     times = {(e["kind"], e.get("child")): e["t"] for e in ev if e["kind"] in ("lock_acquired", "child_returned")}
     assert times[("lock_acquired", "ui-part")] < times[("child_returned", "api-part")] and times[("lock_acquired", "api-part")] < times[("child_returned", "ui-part")]     # they overlapped
@@ -326,15 +326,15 @@ def test_the_merge_waits_for_the_owner_never_touches_the_owners_branch_and_merge
     assert c["merge"]["status"] == "ready" and c["merge"]["order"] == ["zeta", "alpha"]          # the order the parent's plan lists
     head, branch = family.git("rev-parse", "HEAD"), family.git("rev-parse", "--abbrev-ref", "HEAD")
     assert family.post(f"/api/orchestrator/{family.pid}/merge/approve", headers={"origin": "https://evil.example"}).status_code == 403
-    assert family.git("branch", "--list", "zeus/main/merged") == ""                                # nothing merged before the owner approves
+    assert family.git("branch", "--list", "suvai/main/merged") == ""                                # nothing merged before the owner approves
     r = family.post(f"/api/orchestrator/{family.pid}/merge/approve")
-    assert r.status_code == 200 and r.json()["merge"]["status"] == "done" and r.json()["merge"]["merged"] == ["zeus/main/zeta", "zeus/main/alpha"]
+    assert r.status_code == 200 and r.json()["merge"]["status"] == "done" and r.json()["merge"]["merged"] == ["suvai/main/zeta", "suvai/main/alpha"]
     assert family.git("rev-parse", "HEAD") == head and family.git("rev-parse", "--abbrev-ref", "HEAD") == branch          # AC9: the owner's branch was not committed to
     merged = r.json()["merge"]["branch"]
     files = family.git("ls-tree", "-r", "--name-only", merged).splitlines()
     assert "src/zeta/mod.py" in files and "src/alpha/mod.py" in files and "README.md" in files
     order = [l for l in family.git("log", "--merges", "--format=%s", merged).splitlines()]
-    assert order == ["Zeus-Agent: merge zeus/main/alpha", "Zeus-Agent: merge zeus/main/zeta"]      # newest first: zeta was merged first
+    assert order == ["Suvai Agent: merge suvai/main/alpha", "Suvai Agent: merge suvai/main/zeta"]      # newest first: zeta was merged first
     assert {"merge_started", "merge_done"} <= {e["kind"] for e in events(family)}
     assert family.post(f"/api/orchestrator/{family.pid}/merge/approve").status_code == 409         # it is done
 
@@ -375,16 +375,16 @@ def child_rec(cid, branch, passed=True, status="done"):
 @needs_git
 def test_a_conflict_stops_the_merge_lists_the_files_and_merges_nothing_past_it(tmp_path):
     root, g = repo(tmp_path)
-    branch_with(g, root, "zeus/main/one", {"one.py": "1\n"})
-    branch_with(g, root, "zeus/main/two", {"shared.py": "a = 1\nb = 'two'\nc = 3\n"})
-    branch_with(g, root, "zeus/main/three", {"shared.py": "a = 1\nb = 'three'\nc = 3\n"})
-    branch_with(g, root, "zeus/main/four", {"four.py": "4\n"})
-    parent = parent_with(root, [child_rec("one", "zeus/main/one"), child_rec("two", "zeus/main/two"), child_rec("three", "zeus/main/three"), child_rec("four", "zeus/main/four")])
+    branch_with(g, root, "suvai/main/one", {"one.py": "1\n"})
+    branch_with(g, root, "suvai/main/two", {"shared.py": "a = 1\nb = 'two'\nc = 3\n"})
+    branch_with(g, root, "suvai/main/three", {"shared.py": "a = 1\nb = 'three'\nc = 3\n"})
+    branch_with(g, root, "suvai/main/four", {"four.py": "4\n"})
+    parent = parent_with(root, [child_rec("one", "suvai/main/one"), child_rec("two", "suvai/main/two"), child_rec("three", "suvai/main/three"), child_rec("four", "suvai/main/four")])
     assert kids.refresh_merge(parent)["status"] == "ready"
     head = g("rev-parse", "HEAD")
     m = kids.run_merge(str(root), parent)
-    assert m["status"] == "conflict" and m["conflicts"] == ["shared.py"] and m["merged"] == ["zeus/main/one", "zeus/main/two"]
-    files = g("ls-tree", "-r", "--name-only", "zeus/main/merged").splitlines()
+    assert m["status"] == "conflict" and m["conflicts"] == ["shared.py"] and m["merged"] == ["suvai/main/one", "suvai/main/two"]
+    files = g("ls-tree", "-r", "--name-only", "suvai/main/merged").splitlines()
     assert "one.py" in files and "four.py" not in files                            # nothing after the conflicting child was merged
     assert g("rev-parse", "HEAD") == head and g("rev-parse", "--abbrev-ref", "HEAD") == "main"
     msg = [t for t in parent.load()["thread"] if "conflict" in t["text"]][0]["text"]
@@ -396,22 +396,22 @@ def test_a_conflict_stops_the_merge_lists_the_files_and_merges_nothing_past_it(t
 @needs_git
 def test_a_child_whose_tests_failed_is_never_merged(tmp_path):
     root, g = repo(tmp_path)
-    branch_with(g, root, "zeus/main/good", {"good.py": "1\n"})
-    branch_with(g, root, "zeus/main/bad", {"bad.py": "1\n"})
-    branch_with(g, root, "zeus/main/failed", {"failed.py": "1\n"})
-    parent = parent_with(root, [child_rec("good", "zeus/main/good"), child_rec("bad", "zeus/main/bad", passed=False), child_rec("failed", "zeus/main/failed", status="failed", passed=None)])
+    branch_with(g, root, "suvai/main/good", {"good.py": "1\n"})
+    branch_with(g, root, "suvai/main/bad", {"bad.py": "1\n"})
+    branch_with(g, root, "suvai/main/failed", {"failed.py": "1\n"})
+    parent = parent_with(root, [child_rec("good", "suvai/main/good"), child_rec("bad", "suvai/main/bad", passed=False), child_rec("failed", "suvai/main/failed", status="failed", passed=None)])
     m = kids.refresh_merge(parent)
     assert m["order"] == ["good"] and {s["id"] for s in m["skipped"]} == {"bad", "failed"}
     res = kids.run_merge(str(root), parent)
-    assert res["status"] == "done" and res["merged"] == ["zeus/main/good"]
-    files = g("ls-tree", "-r", "--name-only", "zeus/main/merged").splitlines()
+    assert res["status"] == "done" and res["merged"] == ["suvai/main/good"]
+    files = g("ls-tree", "-r", "--name-only", "suvai/main/merged").splitlines()
     assert "good.py" in files and "bad.py" not in files and "failed.py" not in files
 
 
 @needs_git
 def test_the_merge_waits_while_a_child_is_still_working(tmp_path):
     root, g = repo(tmp_path)
-    parent = parent_with(root, [child_rec("a", "zeus/main/a"), {**child_rec("b", None), "status": "running", "result": None}])
+    parent = parent_with(root, [child_rec("a", "suvai/main/a"), {**child_rec("b", None), "status": "running", "result": None}])
     assert kids.refresh_merge(parent)["status"] == "waiting"
     assert kids.refresh_merge(parent_with(root, []))["status"] == "none"
 
@@ -431,7 +431,7 @@ def test_a_killed_backend_leaves_no_lock_and_its_child_is_marked_failed_with_a_r
     parent.save(st)
     dead = subprocess.Popen([sys.executable, "-c", "pass"])
     dead.wait()
-    lf = tmp_path / ".zeus" / "orchestrator" / "locks.json"
+    lf = tmp_path / ".suvai" / "orchestrator" / "locks.json"
     lf.write_text(json.dumps({"active": {entry["id"]: {"write_set": ["src/"], "owner": {"pid": dead.pid, "boot": "the-killed-backend"}, "since": 1}}}))
     sp = Spawner(None, lambda *_: False)
     assert sp.recover(str(tmp_path)) == [entry["id"]]
@@ -456,7 +456,7 @@ def test_the_api_start_runs_the_recovery(tmp_path):
     parent.save(st)
     dead = subprocess.Popen([sys.executable, "-c", "pass"])
     dead.wait()
-    lf = proj / ".zeus" / "orchestrator" / "locks.json"
+    lf = proj / ".suvai" / "orchestrator" / "locks.json"
     lf.parent.mkdir(parents=True, exist_ok=True)
     lf.write_text(json.dumps({"active": {"kid": {"write_set": ["src/"], "owner": {"pid": dead.pid, "boot": "old"}}}}))
     client2, app2 = make(tmp_path)                                                   # the restart
@@ -479,4 +479,4 @@ def test_without_git_children_run_one_at_a_time_with_the_reason_logged_and_nothi
     assert any(e["kind"] == "children_sequential" and "not a git repository" in e["reason"] for e in ev)
     r = family.post(f"/api/orchestrator/{family.pid}/merge/approve").json()
     assert r["merge"]["status"] == "done" and "Nothing to merge" in r["merge"]["message"]
-    assert not (family.root / ".zeus" / "worktrees").exists() or not list((family.root / ".zeus" / "worktrees").iterdir())
+    assert not (family.root / ".suvai" / "worktrees").exists() or not list((family.root / ".suvai" / "worktrees").iterdir())

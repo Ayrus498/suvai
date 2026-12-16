@@ -255,7 +255,7 @@ def mount(r, o) -> None:
 
     @r.get("/api/orchestrator/{pid}/console")
     async def get_console(pid: int, pipeline: str = "main", stage: int | None = None, after: int = 0, before: int = 0, limit: int = 200):
-        """The pipeline's console, kept in <project>/.zeus: the newest `limit` lines (default), the ones after line `after` (to follow a run) or the ones before line `before` (to scroll back),
+        """The pipeline's console, kept in <project>/.suvai: the newest `limit` lines (default), the ones after line `after` (to follow a run) or the ones before line `before` (to scroll back),
         for one phase (`stage`; 8 is the deployment, 9 the debugger) or all of them. {lines: [{n, t, stage, kind, text}], first, last, more}."""
         _, store = store_of(pid, pipeline)
         if stage is not None and not (1 <= stage <= 9):

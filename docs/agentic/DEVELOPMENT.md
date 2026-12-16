@@ -1,7 +1,7 @@
 ---
 title: "Development"
 aliases: ["DEVELOPMENT"]
-tags: [zeus, zeus/process]
+tags: [suvai, suvai/process]
 updated: 2026-12-04
 ---
 
@@ -16,7 +16,7 @@ Owners: **A3 to A6** (engineers by area), **A10** (docs and release). Read [Agen
 |---|---|---|---|
 | A3 Backend Engineer | backend | `backend/app/**` except `cli/` | API, agent loop and prompts, tools, permissions, providers, persistence, conversion |
 | A4 Frontend Engineer | desktop UI | `frontend/src/**` | features, stores, services, hooks, styling |
-| A5 CLI Engineer | terminal app | `backend/app/cli/**`, `packaging/zeus-cli`, `packaging/zeus-code` | layout, commands, cards, shell runner |
+| A5 CLI Engineer | terminal app | `backend/app/cli/**`, `packaging/suvai-cli`, `packaging/suvai-code` | layout, commands, cards, shell runner |
 | A6 Desktop and Packaging Engineer | shell and package | `src-tauri/**`, `packaging/**` | window, backend lifecycle, launcher dispatch, detaching, `.deb`, desktop entry |
 | A10 Docs and Release Engineer | docs and releases | `README.md`, `docs/**`, `RELEASE_NOTES.md`, `DEVELOPMENT_STATUS.md`, screenshots, version files | documentation, screenshots, release |
 
@@ -33,7 +33,7 @@ An engineer asks the orchestrator, not the other engineer, when a change needs a
 | zenity | any | native folder picker |
 | Extras for checks | Xvfb, Chromium or Playwright | launcher and browser checks (see [Testing](TESTING.md)) |
 
-Isolate your runs: set `ZEUS_HOME` and `ZEUS_DATA_DIR` to throw-away folders so nothing touches the owner's `~/.zeus` or database.
+Isolate your runs: set `SUVAI_HOME` and `SUVAI_DATA_DIR` to throw-away folders so nothing touches the owner's `~/.suvai` or database.
 
 ## 3. Everyday commands
 
@@ -41,7 +41,7 @@ Isolate your runs: set `ZEUS_HOME` and `ZEUS_DATA_DIR` to throw-away folders so 
 |---|---|
 | Run the backend | `scripts/run-backend.sh` (127.0.0.1:8765) |
 | Run the UI in a browser | `cd frontend && npm install && npm run dev` (http://localhost:1420) |
-| Run the terminal app from source | `packaging/zeus-cli` |
+| Run the terminal app from source | `packaging/suvai-cli` |
 | Run the desktop shell in development | `cd src-tauri && cargo tauri dev` (needs the Tauri CLI; debug builds stay attached to the terminal) |
 | Backend tests | `cd backend && .venv/bin/python -m pytest -q` |
 | Frontend type check, tests, build | `cd frontend && npx tsc --noEmit && npx vitest run && npx vite build` |
@@ -54,11 +54,11 @@ Isolate your runs: set `ZEUS_HOME` and `ZEUS_DATA_DIR` to throw-away folders so 
 * Small, reviewable changes; one purpose per change. Do not reformat code you are not changing.
 * No placeholders or half-implemented paths. If something cannot be finished, say so in the change summary.
 * A new behaviour ships with a test that fails without it. A defect fix ships with a test that reproduces it.
-* Keep names and messages in the product voice: the product is **Zeus-Agent**; the command is `zeus`; paths and variables keep the lower-case or `ZEUS_` forms.
+* Keep names and messages in the product voice: the product is **Suvai Agent**; the command is `suvai`; paths and variables keep the lower-case or `SUVAI_` forms.
 
 **Backend**
 * `api/main.py` only composes; each feature's routes are in `api/routes/<feature>.py` and its logic in the owning package (layering: [Project structure](../STRUCTURE.md)). Mutating tools always call `PermissionManager.authorize` first.
-* Anything that touches paths goes through the workspace resolver. Anything that comes from a model, a file under `.zeus/` or the network is untrusted input.
+* Anything that touches paths goes through the workspace resolver. Anything that comes from a model, a file under `.suvai/` or the network is untrusted input.
 * Prompts are behaviour: change them only with a failing real-model case or a clear defect, and record the before and after.
 
 **Frontend**
@@ -110,13 +110,13 @@ Isolate your runs: set `ZEUS_HOME` and `ZEUS_DATA_DIR` to throw-away folders so 
 
 Owner: **A10**, with the owner's approval for every outward step.
 
-1. Choose the version. Update it in one change: `backend/app/core/config.py` (`VERSION`), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, the `zeus` entry in `src-tauri/Cargo.lock`, `frontend/package.json` and the top of `frontend/package-lock.json`.
+1. Choose the version. Update it in one change: `backend/app/core/config.py` (`VERSION`), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, the `suvai` entry in `src-tauri/Cargo.lock`, `frontend/package.json` and the top of `frontend/package-lock.json`.
 2. Write the release notes (`RELEASE_NOTES.md`): what is new, improved, fixed, how to upgrade, known limits.
 3. Run every gate (G3 to G5) on the exact tree that will be released.
 4. Build the package with `packaging/build-deb.sh`. The script copies every `.deb` it finds in the Tauri bundle folder, so delete older versions from `src-tauri/target/release/bundle/deb/` first.
-5. Inspect the artifact, not the source: `dpkg-deb -f` (version), `dpkg-deb -c` (`/usr/bin/zeus`, `/usr/bin/zeus-cli`, the desktop entry) and extract it to confirm the new code is inside. Record its SHA-256 in the release notes.
+5. Inspect the artifact, not the source: `dpkg-deb -f` (version), `dpkg-deb -c` (`/usr/bin/suvai`, `/usr/bin/suvai-cli`, the desktop entry) and extract it to confirm the new code is inside. Record its SHA-256 in the release notes.
 6. **Owner approval**, then commit, push and tag (`v02_00` style tags have been used).
-7. The owner uploads the `.deb` to the release page (the command-line release tool is not installed on the development machine) and updates public links. The installing user runs `sudo apt install --reinstall ./zeus_<version>_amd64.deb`.
+7. The owner uploads the `.deb` to the release page (the command-line release tool is not installed on the development machine) and updates public links. The installing user runs `sudo apt install --reinstall ./suvai_<version>_amd64.deb`.
 
 ## 9. Known gaps
 

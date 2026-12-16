@@ -44,7 +44,7 @@ def render(ov: dict, activity: str, limit: int = 12, only_fit: bool = True) -> G
     b = a.get("best_here")
     if b:
         pull = f"  ·  ollama pull {b['ollama']['tag']}" if b.get("ollama") and b["ollama"].get("local") else ""
-        parts.append(Text.assemble(("\n  ⚡ Best for you: ", f"bold {PURPLE}"), (b["name"], "bold"), (f"  score {b['score']}, rank #{b['rank']} of {a['total']}", DIM), (pull, "bold")))
+        parts.append(Text.assemble(("\n  ♨ Best for you: ", f"bold {PURPLE}"), (b["name"], "bold"), (f"  score {b['score']}, rank #{b['rank']} of {a['total']}", DIM), (pull, "bold")))
         q = a.get("best_quality")
         if q:
             parts.append(Text.assemble(("  Highest quality that runs at all: ", DIM), (q["name"], "bold"), (f"  score {q['score']}, rank #{q['rank']}", DIM), ("  (slow: ", DIM), (f"~{q['fit']['tps']:g} tok/s" if q["fit"].get("tps") else "speed unknown", WARN), (")", DIM)))

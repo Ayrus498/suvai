@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, CircleAlert, Sparkles, Trash2, FolderOpen, FolderPlus, GitBranch, LayoutDashboard, MessageSquare, Workflow, X, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, Sparkles, Trash2, FolderOpen, FolderPlus, GitBranch, LayoutDashboard, MessageSquare, Workflow, X } from "lucide-react";
+import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 import { useApp } from "../../stores/app";
@@ -25,8 +26,8 @@ export function OrchSidebar({ skills, projects, candidates, pid, pl, page, onStu
   const badge = (n: number, label: string) => n > 0 && <span className="shrink-0 text-warn" data-testid="orch-pending-badge" role="img" aria-label={label} title={label}><CircleAlert size={16} strokeWidth={2.4} /></span>;
   return (
     <aside className="flex h-full w-full flex-col overflow-hidden border-r border-border bg-surface" data-testid="orch-sidebar">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-3"><Zap className="text-accent" size={20} fill="currentColor" />
-        <div><button className="cursor-pointer text-sm font-semibold tracking-wide hover:text-accent" title="Start page" data-testid="orch-back" onClick={() => setView("welcome")}>Zeus-Agent</button>
+      <div className="flex items-center gap-2 px-4 pb-2 pt-3"><Logo size={24} />
+        <div><button className="cursor-pointer text-sm font-semibold tracking-wide hover:text-accent" title="Start page" data-testid="orch-back" onClick={() => setView("welcome")}>Suvai Agent</button>
           <div className="flex items-center gap-1 text-[11px] text-muted"><span className={cn("h-1.5 w-1.5 rounded-full", ollama?.connected ? "bg-ok" : "bg-danger")} />{ollama?.connected ? "Ollama connected" : "Ollama offline"}</div></div></div>
       <div className="flex min-h-0 flex-1 flex-col overflow-auto border-t border-border pt-2">
       <div className="space-y-1 px-3 pb-2">

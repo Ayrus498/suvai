@@ -1,11 +1,11 @@
 """The sandbox for the commands the Orchestrator runs (tests, builds, Launch, `execute_code` scripts): bubblewrap (`bwrap`) on Linux.
 
-Inside: the project folder (read-write, its `.git` read-only, its `.zeus` hidden), the system and the toolchains it uses (read-only), a fresh /tmp and a HOME inside it. Not inside: the owner's home folder,
-`~/.zeus`, other projects, secrets in the environment (only an allow-list of variables is passed). No network: `--unshare-net`. The two ways through are made on purpose and are narrow:
+Inside: the project folder (read-write, its `.git` read-only, its `.suvai` hidden), the system and the toolchains it uses (read-only), a fresh /tmp and a HOME inside it. Not inside: the owner's home folder,
+`~/.suvai`, other projects, secrets in the environment (only an allow-list of variables is passed). No network: `--unshare-net`. The two ways through are made on purpose and are narrow:
 a dependency install (`pip install`, `npm install`, ...) may reach the package registries only, through an allow-listing proxy on a unix socket; Launch publishes the one port of a web server
 back to the owner's browser. It fails closed: when the sandbox cannot start, the command does not run and the reason says how to fix it. The permission engine is unchanged and comes first.
 
-The owner can set the sandbox to `off` (Settings: `sandbox`, or ZEUS_SANDBOX=off): then the old gated runner is used. Nothing else turns it off. Linux only; Windows and macOS need other backends."""
+The owner can set the sandbox to `off` (Settings: `sandbox`, or SUVAI_SANDBOX=off): then the old gated runner is used. Nothing else turns it off. Linux only; Windows and macOS need other backends."""
 from __future__ import annotations
 
 import os
@@ -25,10 +25,10 @@ SYSTEM_DIRS = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "
 SANDBOX_HOME = "/tmp/home"
 PROXY = "http://127.0.0.1:3128"
 INSTALL_HINT = ("Install bubblewrap (Debian/Ubuntu: `sudo apt install bubblewrap`), then run the stage again. If you really want to run commands without a sandbox, set Sandbox to off in Settings "
-                "(or start Zeus-Agent with ZEUS_SANDBOX=off): that is your decision, and nothing falls back to it by itself.")
+                "(or start Suvai Agent with SUVAI_SANDBOX=off): that is your decision, and nothing falls back to it by itself.")
 USERNS_HINT = ("bubblewrap is installed but cannot make a sandbox on this computer. The usual cause is that unprivileged user namespaces are switched off (Ubuntu 24.04 and later restrict them with AppArmor: "
                "`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, or install an AppArmor profile for /usr/bin/bwrap; other systems: `sudo sysctl -w kernel.unprivileged_userns_clone=1`). "
-               "That is a change to your system that needs your approval and root, so Zeus-Agent does not make it.")
+               "That is a change to your system that needs your approval and root, so Suvai Agent does not make it.")
 DENIED = re.compile(r"Read-only file system|Network is unreachable|Temporary failure in name resolution|Name or service not known|Could not resolve host|Connection refused|Connection reset|"
                     r"Operation not permitted|Permission denied|403 Forbidden|Proxy Authentication|ProxyError|(?:No such file or directory|not found)[^\n]{0,40}(?:/home/|\.ssh|\.aws|\.config|\.gnupg)|"
                     r"(?:/home/|~/)[^\s'\"]*(?:\.ssh|\.aws|\.gnupg|\.config|\.netrc)", re.I)
@@ -53,8 +53,8 @@ def system_mounts() -> list[str]:
 
 
 def backend_from(setting: str | None) -> str:
-    """"bwrap" (the default) or "off": ZEUS_SANDBOX wins over the stored setting; anything unknown means bwrap."""
-    v = (os.environ.get("ZEUS_SANDBOX") or setting or "bwrap").strip().lower()
+    """"bwrap" (the default) or "off": SUVAI_SANDBOX wins over the stored setting; anything unknown means bwrap."""
+    v = (os.environ.get("SUVAI_SANDBOX") or setting or "bwrap").strip().lower()
     return "off" if v in ("off", "none", "0", "false", "no") else "bwrap"
 
 
@@ -130,7 +130,7 @@ class Sandbox:
             add(proj / venv / "bin" / "python")
         for tool in ("python3", "node", "npm", "go", "cargo", "rustc", "java", "ruby", "php", "dotnet"):
             add(shutil.which(tool))
-        for extra in (*[p for p in os.environ.get("ZEUS_SANDBOX_RO", "").split(os.pathsep) if p],                  # folders the owner chose to show read-only (a toolchain in an unusual place)
+        for extra in (*[p for p in os.environ.get("SUVAI_SANDBOX_RO", "").split(os.pathsep) if p],                  # folders the owner chose to show read-only (a toolchain in an unusual place)
                       os.environ.get("RUSTUP_HOME"), Path.home() / ".rustup", os.environ.get("GOROOT")):
             if extra and Path(extra).is_dir() and not str(Path(extra).resolve()).startswith(SYSTEM_DIRS):
                 found[str(extra)] = Path(extra)
@@ -153,7 +153,7 @@ class Sandbox:
             raise SandboxError(why)
         proj = str(Path(self.project).resolve())
         roots = self.toolchain_roots()
-        sockdir = Path(tempfile.mkdtemp(prefix="zeus-sbx-")) if network in ("registries", "publish") else None
+        sockdir = Path(tempfile.mkdtemp(prefix="suvai-sbx-")) if network in ("registries", "publish") else None
         if sockdir:
             (sockdir / "pub").mkdir()
             os.chmod(sockdir, 0o700)
@@ -168,13 +168,14 @@ class Sandbox:
         a += ["--bind", proj, proj]
         if (Path(proj) / ".git").is_dir():
             a += ["--ro-bind", f"{proj}/.git", f"{proj}/.git"]                         # the history is not for a test run to rewrite
-        if (Path(proj) / ".zeus").is_dir():
-            a += ["--tmpfs", f"{proj}/.zeus"]                                          # Zeus-Agent's own data (state, logs, locks, worktrees) is not visible
+        for own in (".suvai", ".zeus"):                                                  # (the old name too, until a folder is moved)
+            if (Path(proj) / own).is_dir():
+                a += ["--tmpfs", f"{proj}/{own}"]                                          # Suvai Agent's own data (state, logs, locks, worktrees) is not visible
         shim = shutil.which("python") is None and shutil.which("python3")
         if shim:
             a += ["--dir", "/tmp/shims", "--symlink", str(Path(shim).resolve()), "/tmp/shims/python"]
         env = {"PATH": self._path(roots, "/tmp/shims" if shim else None), "HOME": SANDBOX_HOME, "TMPDIR": "/tmp", "LANG": os.environ.get("LANG", "C.UTF-8"), "TERM": os.environ.get("TERM", "dumb") if tty else "dumb",
-               "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "ZEUS_SANDBOX": "1"}
+               "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "SUVAI_SANDBOX": "1"}
         if (Path(proj) / ".venv").is_dir():
             env["VIRTUAL_ENV"] = f"{proj}/.venv"
         if x11 and os.environ.get("DISPLAY"):                                        # a window program needs the owner's display
@@ -195,13 +196,13 @@ class Sandbox:
         hosts: tuple[str, ...] = ()
         if network == "registries":
             hosts = (*REGISTRIES, *self.extra_hosts)
-            a += ["--bind", str(sockdir), "/run/zeus", "--ro-bind", str(FORWARDER), "/run/zeus-fwd.py"]
+            a += ["--bind", str(sockdir), "/run/suvai", "--ro-bind", str(FORWARDER), "/run/suvai-fwd.py"]
             env.update({k: PROXY for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY")})
             env["NO_PROXY"] = env["no_proxy"] = "localhost,127.0.0.1"
-            prelude += ["/usr/bin/python3 /run/zeus-fwd.py proxy &", 'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do (exec 3<>/dev/tcp/127.0.0.1/3128) 2>/dev/null && break; sleep 0.1; done']
+            prelude += ["/usr/bin/python3 /run/suvai-fwd.py proxy &", 'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do (exec 3<>/dev/tcp/127.0.0.1/3128) 2>/dev/null && break; sleep 0.1; done']
         elif network == "publish" and publish_port:
-            a += ["--bind", str(sockdir), "/run/zeus", "--ro-bind", str(FORWARDER), "/run/zeus-fwd.py"]
-            prelude += [f"/usr/bin/python3 /run/zeus-fwd.py publish {int(publish_port)} &"]
+            a += ["--bind", str(sockdir), "/run/suvai", "--ro-bind", str(FORWARDER), "/run/suvai-fwd.py"]
+            prelude += [f"/usr/bin/python3 /run/suvai-fwd.py publish {int(publish_port)} &"]
             env["PORT"] = str(publish_port)
         env.update({k: str(v) for k, v in {**self.extra_env, **(extra_env or {})}.items() if re.fullmatch(r"[A-Z][A-Z0-9_]{0,40}", k) and k not in ("PATH", "HOME")})
         for k, v in env.items():
@@ -209,7 +210,7 @@ class Sandbox:
         a += ["--remount-ro", "/", "--chdir", proj]                               # (the root is read-only: a write to ../x fails; /tmp, the project and the sockets are their own mounts)
         inner = ["bash", "-lc" if login else "-c", command] if command is not None else list(argv or [])
         script = "\n".join(prelude) + '\nexec "$@"'
-        full = ["bwrap", "--clearenv", *a[1:], "--", "bash", "-c", script, "zeus-sandbox", *inner]
+        full = ["bwrap", "--clearenv", *a[1:], "--", "bash", "-c", script, "suvai-sandbox", *inner]
         info = {"backend": "bwrap", "network": network, "command": (command if command is not None else " ".join(argv or []))[:300], "memory_mb": self.memory_mb}
         return Plan(argv=full, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")}, network=network, info=info, dir=sockdir, registries=hosts, ports=(443, 80, *self.extra_ports), publish_port=publish_port, pass_fds=pass_fds)
 

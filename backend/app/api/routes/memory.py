@@ -76,7 +76,7 @@ def router(ctx) -> APIRouter:
         """Summarise the older part of the conversation now (the same thing that happens automatically at 75% of the window)."""
         s, p = session_and_project(sid)
         if runtime(sid).task and not runtime(sid).task.done():
-            raise HTTPException(409, "Zeus-Agent is working on this conversation; wait for it to finish or stop it first.")
+            raise HTTPException(409, "Suvai Agent is working on this conversation; wait for it to finish or stop it first.")
         model = s["model"] if s["model"] and s["model"] != "auto" else s.get("last_model")
         if not model:
             raise HTTPException(400, "Choose a model first: the summary is written by the conversation's model.")

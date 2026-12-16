@@ -64,13 +64,13 @@ export function timelineFromMessages(msgs: Awaited<ReturnType<typeof api.message
   const open: Array<Extract<TimelineItem, { kind: "tool" }>> = [];
   for (const m of msgs) {
     if (m.role === "user") {
-      const mk = /^<!--zeus:mission id=(\d+) name=(.*?)-->\n/.exec(m.content);
+      const mk = /^<!--suvai:mission id=(\d+) name=(.*?)-->\n/.exec(m.content);
       if (mk) {
         const doc = /```+markdown\n([\s\S]*?)\n```+\s*$/.exec(m.content)?.[1] ?? "";
         out.push({ kind: "mission", mid: Number(mk[1]), name: mk[2], title: mk[2], objective: "", criteria: [], status: "stopped", round: 0, maxRounds: 0, plan: {}, feedback: "", summary: "", doc });
-      } else if (/^<!--zeus:feedback round=(\d+)-->/.test(m.content)) {
-        const r = /^<!--zeus:feedback round=(\d+)-->/.exec(m.content)![1];
-        out.push({ kind: "notice", level: "info", text: `Zeus-Agent review (round ${r}): not accepted yet. The unmet criteria were sent back to the agent.` });
+      } else if (/^<!--suvai:feedback round=(\d+)-->/.test(m.content)) {
+        const r = /^<!--suvai:feedback round=(\d+)-->/.exec(m.content)![1];
+        out.push({ kind: "notice", level: "info", text: `Suvai Agent review (round ${r}): not accepted yet. The unmet criteria were sent back to the agent.` });
       } else out.push({ kind: "user", text: m.content });
     }
     else if (m.role === "assistant") {
@@ -406,7 +406,7 @@ export const useApp = create<State>((set, get) => {
     async setSessionFolder(target) {
       const sess = get().session;
       if (!sess) return;
-      if (get().running) { get().notify("Zeus-Agent is working: wait for the answer, or stop it, before changing the folder.", "error"); return; }
+      if (get().running) { get().notify("Suvai Agent is working: wait for the answer, or stop it, before changing the folder.", "error"); return; }
       try {
         const r = await api.moveSession(sess.id, target);
         await get().openConversation(r.session);                                         // its project first (permissions, files), then the conversation

@@ -40,7 +40,7 @@ def router(ctx) -> APIRouter:
         data = await off_loop(usage.export, session)
         if data is None:
             raise HTTPException(404, "unknown conversation")
-        name = f"zeus-usage-{'session-' + str(session) if session is not None else 'all'}.json"
+        name = f"suvai-usage-{'session-' + str(session) if session is not None else 'all'}.json"
         return JSONResponse(data, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     return r

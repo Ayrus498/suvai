@@ -37,7 +37,7 @@ def mount(r, o) -> None:
 
     def unsafe_to_delete(path: Path, pid: int) -> str:
         """Why a project's folder must not be deleted with the project ("" when it may be): you asked for it by ticking the box, so any Orchestrator project folder may go, but never a link, the
-        home folder or a folder above it, Zeus-Agent's own data, a folder that holds another project, or a folder that is not an Orchestrator project folder at all."""
+        home folder or a folder above it, Suvai Agent's own data, a folder that holds another project, or a folder that is not an Orchestrator project folder at all."""
         if path.is_symlink():
             return "it is a link"
         p = path.resolve()
@@ -46,9 +46,9 @@ def mount(r, o) -> None:
             return "it is your home folder, or above it, or too close to the root"
         data = config.DATA_DIR.resolve()
         if p == data or data in p.parents or p in data.parents:
-            return "it holds Zeus-Agent's own data"
-        if not ((p / ".zeus").is_dir() or str(p) in created()):
-            return "it has no .zeus folder and was not made here, so it does not look like an Orchestrator project"
+            return "it holds Suvai Agent's own data"
+        if not ((p / ".suvai").is_dir() or str(p) in created()):
+            return "it has no .suvai folder and was not made here, so it does not look like an Orchestrator project"
         for other in projects.list():
             q = Path(other["path"]).resolve()
             if other["id"] != pid and (q == p or p in q.parents):

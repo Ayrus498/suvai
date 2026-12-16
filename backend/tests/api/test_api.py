@@ -19,9 +19,9 @@ def test_add_invalid(client, tmp_path):
 
 
 def test_create_project(client, tmp_path):
-    p = client.post("/api/projects/create", json={"parent": str(tmp_path), "name": "zeus-notes"}).json()
-    assert os.path.isdir(tmp_path / "zeus-notes") and p["path"].endswith("zeus-notes")
-    assert client.post("/api/projects/create", json={"parent": str(tmp_path), "name": "zeus-notes"}).status_code == 400
+    p = client.post("/api/projects/create", json={"parent": str(tmp_path), "name": "suvai-notes"}).json()
+    assert os.path.isdir(tmp_path / "suvai-notes") and p["path"].endswith("suvai-notes")
+    assert client.post("/api/projects/create", json={"parent": str(tmp_path), "name": "suvai-notes"}).status_code == 400
     assert client.post("/api/projects/create", json={"parent": str(tmp_path), "name": "../x"}).status_code == 400
 
 
@@ -100,9 +100,9 @@ def test_database_recreated_if_data_dir_deleted(tmp_path):
     from fastapi.testclient import TestClient
     from app.api.main import create_app
     d = tmp_path / "data"
-    c = TestClient(create_app(str(d / "zeus.db")))
+    c = TestClient(create_app(str(d / "suvai.db")))
     assert c.get("/api/projects").status_code == 200
-    shutil.rmtree(d)                       # e.g. user wipes ~/.local/share/zeus while Zeus-Agent is running
+    shutil.rmtree(d)                       # e.g. user wipes ~/.local/share/suvai while Suvai Agent is running
     assert c.get("/api/projects").json() == []
     parent = tmp_path / "ws"; parent.mkdir()
     r = c.post("/api/projects/create", json={"parent": str(parent), "name": "demo"})
@@ -131,7 +131,7 @@ def test_save_file_is_confined_and_respects_read_only(client, tmp_path):
     ws.mkdir()
     pid = client.post("/api/projects", json={"path": str(ws)}).json()["id"]
     url = f"/api/projects/{pid}/files"
-    for bad in ["../evil.txt", "/etc/cron.d/x", ".zeus/sessions/x.json", "a/../../b.txt", ""]:
+    for bad in ["../evil.txt", "/etc/cron.d/x", ".suvai/sessions/x.json", "a/../../b.txt", ""]:
         assert client.post(url, json={"path": bad, "content": "x"}).status_code == 400, bad
     assert not (tmp_path / "evil.txt").exists()
     (tmp_path / "outside").mkdir()
@@ -178,7 +178,7 @@ def test_mission_needs_a_model(client, tmp_path):
     assert "No model selected" in _first_event(client, sid, {"type": "mission", "name": "a.md", "content": "# x"})["message"]
 
 
-def test_missions_endpoint_and_zeus_folder_round_trip(client, tmp_path):
+def test_missions_endpoint_and_suvai_folder_round_trip(client, tmp_path):
     import json as _j
     pid, sid = _mission_session(client, tmp_path)
     from app.core.database import Database
@@ -192,8 +192,8 @@ def test_missions_endpoint_and_zeus_folder_round_trip(client, tmp_path):
     path = client.get("/api/projects").json()[0]["path"]
     from fastapi.testclient import TestClient
     from app.api.main import create_app
-    c2 = TestClient(create_app(str(tmp_path / "fresh.db")))                      # lost database: opening the folder again brings everything back from its .zeus
-    assert c2.get("/api/projects").json() == []                                  # (~/.zeus does not list projects: the folders know their own history)
+    c2 = TestClient(create_app(str(tmp_path / "fresh.db")))                      # lost database: opening the folder again brings everything back from its .suvai
+    assert c2.get("/api/projects").json() == []                                  # (~/.suvai does not list projects: the folders know their own history)
     p2 = c2.post("/api/projects", json={"path": path}).json()["id"]
     s2 = c2.get(f"/api/sessions?project_id={p2}").json()[0]["id"]
     m2 = c2.get(f"/api/sessions/{s2}/missions").json()

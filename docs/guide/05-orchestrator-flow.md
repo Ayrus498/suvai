@@ -1,7 +1,7 @@
 ---
 title: "5. The Orchestrator flow (plan, build, verify, change)"
 aliases: ["The Orchestrator flow (plan, build, verify, change)", "05-orchestrator-flow"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
 | Detailed design (LLD) | planning | files, signatures, algorithms, work packages, **test case plan `TC-n`** | plan check |
 | Implementation | coding | real code in `src/`, runs it, coding notes | code exists, compiles, design-fidelity check |
 | Testing | coding | test plan from the planned cases, automated tests in `tests/` | plan check, tests runnable by one command |
-| Verification | review | no model: Zeus runs the project's real test runner | the tests themselves, repair rounds |
+| Verification | review | no model: Suvai runs the project's real test runner | the tests themselves, repair rounds |
 
 Deployment and Debug are not gated phases: Deployment is an optional step after the last one; Debug is a prompt you can use at any time once there is code.
 
@@ -79,7 +79,7 @@ flowchart TB
 
 ## Verification and repair
 
-Verification needs no model: Zeus runs the project's own test runner (detected, or the command you set) in the sandbox and writes `07-test-results.md`. If tests fail, the coder gets the failing tests and the relevant code and repairs, up to **12 rounds**, stopping early when two rounds in a row change nothing about what fails. Before the tests run, the project must start (a web app must answer at `/`), and a service of the project's own still holding its port from an earlier run is stopped first.
+Verification needs no model: Suvai runs the project's own test runner (detected, or the command you set) in the sandbox and writes `07-test-results.md`. If tests fail, the coder gets the failing tests and the relevant code and repairs, up to **12 rounds**, stopping early when two rounds in a row change nothing about what fails. Before the tests run, the project must start (a web app must answer at `/`), and a service of the project's own still holding its port from an earlier run is stopped first.
 
 ## Change requests
 
@@ -97,7 +97,7 @@ The detailed design can list work packages (`WP-n: name | paths it owns | depend
 
 ## Models per phase
 
-Zeus picks the best installed model for each role (planning, coding, review) from what is installed, Arena scores and the hardware, and keeps choosing as models come and go. You can pin a phase in Settings; the pinned choice is never overridden by escalation.
+Suvai picks the best installed model for each role (planning, coding, review) from what is installed, Arena scores and the hardware, and keeps choosing as models come and go. You can pin a phase in Settings; the pinned choice is never overridden by escalation.
 
 ## What you see in the window
 

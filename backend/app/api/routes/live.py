@@ -45,7 +45,7 @@ def router(ctx) -> APIRouter:
         ctx.workspace = use_workspace
 
         def save_skill(scope: str, name: str, description: str, instructions: str, triggers: str = "", tags: str = "", applies_to: str = "") -> dict:
-            """The save_skill tool: the agent keeps a skill it wrote (in the project's .zeus, or for every project)."""
+            """The save_skill tool: the agent keeps a skill it wrote (in the project's .suvai, or for every project)."""
             try:
                 return agentkit.save("skill", scope, None if ctx.project.get("scratch") else ctx.project["path"], name, description, instructions,
                                      triggers=agentkit.as_list(triggers), tags=agentkit.as_list(tags), applies_to=agentkit.as_list(applies_to))

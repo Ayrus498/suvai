@@ -7,7 +7,7 @@ import type { ConsoleLine } from "../../services/types";
 import { appendLines, asText, clock, KIND_CLASS, KIND_MARK, nearBottom, prependLines } from "./consoleUi";
 
 /** The console of one phase: lines are added at the bottom as the agent works and the view follows them while you are at the bottom; scroll up to read earlier lines (older ones load from the
- *  project's .zeus folder when you reach the top). Nothing is lost when the page is reloaded: the lines are read back from disk. */
+ *  project's .suvai folder when you reach the top). Nothing is lost when the page is reloaded: the lines are read back from disk. */
 export function OrchConsole({ pid, pipeline, stage, running, notify }: { pid: number; pipeline: string; stage: number; running: boolean; notify?(text: string): void }) {
   const [lines, setLines] = useState<ConsoleLine[]>([]);
   const [more, setMore] = useState(false);

@@ -54,7 +54,7 @@ def test_the_skills_are_in_the_run_log(orch, seen):
     settle(orch)
     run(orch, 6)
     rid = orch.get(f"/api/orchestrator/{orch.pid}").json()["current_run"]
-    events = [json.loads(l) for l in (orch.p / ".zeus" / "orchestrator" / "runs" / f"{rid}.jsonl").read_text().splitlines()]
+    events = [json.loads(l) for l in (orch.p / ".suvai" / "orchestrator" / "runs" / f"{rid}.jsonl").read_text().splitlines()]
     starts = [e for e in events if e["kind"] == "stage_start" and e["stage"] == 6]
     assert starts and "Writing tests" in starts[-1]["skills"]
 

@@ -1,4 +1,4 @@
-"""One JSON Lines log per run: `<project>/.zeus/orchestrator/runs/<run-id>.jsonl`. A run starts with the first stage of a pass through the pipeline (or a change request) and
+"""One JSON Lines log per run: `<project>/.suvai/orchestrator/runs/<run-id>.jsonl`. A run starts with the first stage of a pass through the pipeline (or a change request) and
 records what happened step by step, so the page can draw a timeline and the analyzer can summarise it without asking anyone. Written by this code only."""
 from __future__ import annotations
 

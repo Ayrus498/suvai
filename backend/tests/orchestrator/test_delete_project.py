@@ -37,7 +37,7 @@ def test_a_project_is_forgotten_and_its_folder_is_left_alone(ws):
 
 def test_a_forgotten_project_stays_forgotten_until_it_is_opened_on_purpose(ws):
     p = make(ws, "old")
-    (ws.workspace / "old" / ".zeus").mkdir(exist_ok=True)
+    (ws.workspace / "old" / ".suvai").mkdir(exist_ok=True)
     assert ws.delete(f"/api/orchestrator/projects/{p['id']}").status_code == 200
     assert names(ws) == [] and names(ws) == []                                                    # nothing brings it back by itself
     again = ws.post("/api/orchestrator/projects", json={"path": str(ws.workspace / "old")})
@@ -54,13 +54,13 @@ def test_the_folder_goes_too_when_asked_if_the_orchestrator_made_it(ws):
 
 
 def test_an_opened_folder_goes_too_when_you_ask_but_never_a_dangerous_one(ws, tmp_path):
-    (ws.workspace / "mine" / ".zeus").mkdir(parents=True)
+    (ws.workspace / "mine" / ".suvai").mkdir(parents=True)
     (ws.workspace / "mine" / "app.py").write_text("x = 1\n")
     pid = ws.post("/api/orchestrator/projects", json={"path": str(ws.workspace / "mine")}).json()["project"]["id"]
     r = ws.delete(f"/api/orchestrator/projects/{pid}", params={"delete_files": "true"})
     assert r.status_code == 200 and not (ws.workspace / "mine").exists() and names(ws) == [] and "warning" not in r.json()          # opened from anywhere: it was asked for, it goes
-    (ws.workspace / "outer" / "inner" / ".zeus").mkdir(parents=True)
-    (ws.workspace / "outer" / ".zeus").mkdir()
+    (ws.workspace / "outer" / "inner" / ".suvai").mkdir(parents=True)
+    (ws.workspace / "outer" / ".suvai").mkdir()
     inner = ws.post("/api/orchestrator/projects", json={"path": str(ws.workspace / "outer" / "inner")}).json()["project"]["id"]
     outer = ws.post("/api/orchestrator/projects", json={"path": str(ws.workspace / "outer")}).json()["project"]["id"]
     r = ws.delete(f"/api/orchestrator/projects/{outer}", params={"delete_files": "true"})
@@ -68,9 +68,9 @@ def test_an_opened_folder_goes_too_when_you_ask_but_never_a_dangerous_one(ws, tm
     assert ws.delete(f"/api/orchestrator/projects/{outer}").status_code == 200 and (ws.workspace / "outer").is_dir() and inner     # but it can be forgotten
     (ws.workspace / "plain").mkdir()
     plain = ws.post("/api/orchestrator/projects", json={"path": str(ws.workspace / "plain")}).json()["project"]["id"]
-    assert not (ws.workspace / "plain" / ".zeus").exists()
+    assert not (ws.workspace / "plain" / ".suvai").exists()
     r = ws.delete(f"/api/orchestrator/projects/{plain}", params={"delete_files": "true"})
-    assert r.status_code == 409 and "no .zeus folder" in r.json()["detail"] and (ws.workspace / "plain").is_dir()                  # a folder that never was an Orchestrator folder is not removed on a tick
+    assert r.status_code == 409 and "no .suvai folder" in r.json()["detail"] and (ws.workspace / "plain").is_dir()                  # a folder that never was an Orchestrator folder is not removed on a tick
 
 
 def test_a_folder_that_cannot_be_removed_completely_still_removes_the_project_and_says_so(ws, monkeypatch):

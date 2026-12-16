@@ -44,9 +44,9 @@ async def test_overwrite_is_refused_without_the_flag_and_for_data_folders(harnes
     (ws_dir / "d.md").write_text("keep")
     h = harness("trusted")
     assert not (await h.call("create_file", path="d.md", content="x"))["ok"] and (ws_dir / "d.md").read_text() == "keep"
-    (ws_dir / ".zeus").mkdir()
-    (ws_dir / ".zeus" / "s.json").write_text("{}")
-    assert not (await h.call("create_file", path=".zeus/s.json", content="x", overwrite=True))["ok"]
+    (ws_dir / ".suvai").mkdir()
+    (ws_dir / ".suvai" / "s.json").write_text("{}")
+    assert not (await h.call("create_file", path=".suvai/s.json", content="x", overwrite=True))["ok"]
 
 
 def test_overwrite_is_a_known_argument_and_strings_become_booleans():

@@ -4,11 +4,11 @@ import { cn } from "../../lib/utils";
 /** A pane width that is persisted per-viewer, never below `min`, and re-clamped when the window shrinks. */
 export function usePaneWidth(key: string, min: number, initial: number = min) {
   const [w, setW] = useState<number>(() => {
-    try { const v = Number(localStorage.getItem(`zeus.pane.${key}`)); return Number.isFinite(v) && v >= min ? v : initial; } catch { return initial; }
+    try { const v = Number(localStorage.getItem(`suvai.pane.${key}`)); return Number.isFinite(v) && v >= min ? v : initial; } catch { return initial; }
   });
   const set = useCallback((v: number) => {
     setW(v);
-    try { localStorage.setItem(`zeus.pane.${key}`, String(Math.round(v))); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(`suvai.pane.${key}`, String(Math.round(v))); } catch { /* storage unavailable */ }
   }, [key]);
   return [w, set] as const;
 }

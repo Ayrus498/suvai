@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install everything needed to build Zeus-Agent from source on Ubuntu/Debian (and derivatives).
+# Install everything needed to build Suvai Agent from source on Ubuntu/Debian (and derivatives).
 #
 #   ./setup.sh                  install what is missing (asks once before using sudo)
 #   ./setup.sh --yes            same, without asking
@@ -90,7 +90,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 # ---- system checks ----------------------------------------------------------------------------------------------------------
 CURRENT_STEP="checking the system"
 [ "$(uname -s)" = "Linux" ] || die "this script is for Linux (found $(uname -s))" 2
-have apt-get && have dpkg || die "apt-get/dpkg not found. Zeus-Agent builds a .deb, so this script supports Debian, Ubuntu and derivatives only.
+have apt-get && have dpkg || die "apt-get/dpkg not found. Suvai Agent builds a .deb, so this script supports Debian, Ubuntu and derivatives only.
 Install the equivalents by hand: see the package list at the top of $0." 2
 case "$(uname -m)" in x86_64|amd64) NODE_ARCH="x64" ;; aarch64|arm64) NODE_ARCH="arm64" ;; *) NODE_ARCH="" ;; esac
 if [ "$(id -u)" -eq 0 ]; then
@@ -140,7 +140,7 @@ report() { # prints the table and returns 1 when something is missing
 }
 
 if [ "$CHECK" = 1 ]; then
-  if report; then info "Everything needed to build Zeus-Agent is installed."; exit 0; fi
+  if report; then info "Everything needed to build Suvai Agent is installed."; exit 0; fi
   err "something is missing: run ./setup.sh to install it"; exit 1
 fi
 
@@ -272,7 +272,7 @@ Fix it once with:  sudo chown -R $(id -un):$(id -gn) \"${d}\"
 or remove it:      sudo rm -rf \"${d}\"   and run ./setup.sh again."
   done
   info "Setting up the project in $ROOT"
-  [ -f "$ROOT/backend/requirements.txt" ] && [ -f "$ROOT/frontend/package.json" ] || die "$ROOT does not look like the Zeus repository (backend/requirements.txt or frontend/package.json missing)"
+  [ -f "$ROOT/backend/requirements.txt" ] && [ -f "$ROOT/frontend/package.json" ] || die "$ROOT does not look like the Suvai repository (backend/requirements.txt or frontend/package.json missing)"
   CURRENT_STEP="backend virtualenv"
   if [ ! -x "$ROOT/backend/.venv/bin/python" ]; then
     [ -e "$ROOT/backend/.venv" ] && { warn "backend/.venv exists but is broken: recreating it"; run rm -rf "$ROOT/backend/.venv"; }
@@ -294,7 +294,7 @@ or remove it:      sudo rm -rf \"${d}\"   and run ./setup.sh again."
 # Building, testing and packaging never need Ollama (the tests use a fake one). It is what the installed app talks to, and the app
 # detects it itself and shows an install guide. This only tells you; it never changes the exit code.
 runtime_note() {
-  have ollama || warn "Ollama not found (optional, only to RUN models): install from https://ollama.com/download, then 'ollama serve'. Zeus-Agent also shows this guide itself."
+  have ollama || warn "Ollama not found (optional, only to RUN models): install from https://ollama.com/download, then 'ollama serve'. Suvai Agent also shows this guide itself."
   return 0
 }
 

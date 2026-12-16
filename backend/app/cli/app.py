@@ -1,4 +1,4 @@
-"""The interactive `zeus --cli` application: prompt loop, slash commands, approvals."""
+"""The interactive `suvai --cli` application: prompt loop, slash commands, approvals."""
 from __future__ import annotations
 
 import argparse
@@ -37,7 +37,7 @@ from .ui.screen import FullUI
 from .ui.theme import DIM, ERR, OK, PURPLE, WARN
 
 PERM_OPTIONS = [
-    ("read_only", "Read only", "Zeus-Agent can read files but cannot change anything or run commands"),
+    ("read_only", "Read only", "Suvai Agent can read files but cannot change anything or run commands"),
     ("approval", "Approval mode", "ask before every file change or command (recommended)"),
     ("trusted", "Trusted workspace", "allow edits and commands in this folder; still asks to delete, install or git push"),
 ]
@@ -53,17 +53,17 @@ COMMANDS: dict[str, tuple[tuple[str, ...], str]] = {
     "summary": ((), "Show the rolling summary of this conversation (/summary reset forgets it)"),
     "memory": (("mem",), "Memory: notes every new conversation starts with (/memory add <note>; /memory user and /memory notes for what follows you across projects)"),
     "remember": ((), "Save one note to project memory:  /remember Tests run with pytest -q"),
-    "skills": (("skill",), "List the skills Zeus-Agent can use; /skills try <request>, /skills new <what it is for> (a local model writes it), /skills learn, /skills auto on|off"),
-    "reset": ((), "Return Zeus-Agent to a fresh installation (shows what is removed, asks you to type RESET)"),
+    "skills": (("skill",), "List the skills Suvai Agent can use; /skills try <request>, /skills new <what it is for> (a local model writes it), /skills learn, /skills auto on|off"),
+    "reset": ((), "Return Suvai Agent to a fresh installation (shows what is removed, asks you to type RESET)"),
     "best": (("benchmarks",), "Which model is best for coding, chat, vision or agents (Arena scores) and whether it runs on this computer"),
     "ollama-ctx": (("ollama-ctxt", "ctx"), "Set the context window size"),
-    "permissions": (("perm",), "Choose what Zeus-Agent is allowed to do"),
-    "project": (("cd",), "Change the project folder (default: where you started zeus)"),
+    "permissions": (("perm",), "Choose what Suvai Agent is allowed to do"),
+    "project": (("cd",), "Change the project folder (default: where you started suvai)"),
     "shell": (("sh",), "Run a shell command in the project folder and show its output  (e.g. /shell ls -la)"),
     "mission": ((), "Run a Markdown/Word/PDF document as a goal-driven mission"),
     "new": ((), "Start a new conversation"),
     "resume": (("sessions",), "Continue an earlier conversation in this project"),
-    "changes": (("diff",), "List files Zeus-Agent changed (use /changes <file> for the diff)"),
+    "changes": (("diff",), "List files Suvai Agent changed (use /changes <file> for the diff)"),
     "usage": ((), "Token usage for this conversation"),
     "status": ((), "Show the welcome screen with current settings"),
     "doctor": ((), "Check Ollama, the backend and the selected model"),
@@ -72,7 +72,7 @@ COMMANDS: dict[str, tuple[tuple[str, ...], str]] = {
     "fold": (("collapse",), "Fold all earlier prompts to one line each (click a ▾ row to fold or unfold one)"),
     "unfold": (("expand",), "Unfold every prompt and its output"),
     "clear": ((), "Clear the screen"),
-    "exit": (("quit", "q"), "Leave Zeus-Agent"),
+    "exit": (("quit", "q"), "Leave Suvai Agent"),
 }
 ALIAS = {a: n for n, (al, _) in COMMANDS.items() for a in (n, *al)}
 
@@ -210,7 +210,7 @@ class Cli:
         return "auto" if any(not m["name"].lower().startswith(("nomic", "mxbai", "bge", "all-minilm")) for m in self.installed) else None
 
     async def resume(self):
-        """--continue: pick up the conversation remembered in ~/.zeus/state.json (whichever client you used last), and fall back to
+        """--continue: pick up the conversation remembered in ~/.suvai/state.json (whichever client you used last), and fall back to
         the latest conversation of this folder. With an explicit folder argument only that folder's latest conversation is considered."""
         if not self.explicit_path:
             try:
@@ -297,12 +297,12 @@ class Cli:
         ok = self.engine_ok
         label = next((l for k, l, _ in PERM_OPTIONS if k == self.perm), self.perm)
         name = "Ollama"
-        frags = [("fg:ansibrightblack", "  "), ("fg:#a78bfa bold", "⚡ "), ("fg:ansibrightblack", f"{name} · "), ("", f"{m}"),
+        frags = [("fg:ansibrightblack", "  "), ("fg:#a78bfa bold", "♨ "), ("fg:ansibrightblack", f"{name} · "), ("", f"{m}"),
                  ("fg:ansibrightblack", f" · ctx {fmt_ctx(self.ctx)} · "), ("", label), ("fg:ansibrightblack", f" · {short_path(self.project['path'] if self.project else self.cwd, 40)} · "),
                  ("fg:ansigreen" if ok else "fg:ansired", f"● {name}" if ok else f"● {name} offline")]
         if self.working:
             frame = SPINNER[int(time.time() * 10) % len(SPINNER)]
-            frags = [("fg:#a78bfa bold", f"  {frame} Thunderstorm is approaching…"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
+            frags = [("fg:#a78bfa bold", f"  {frame} Cooking something up…"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
         return FormattedText(frags)
 
     # ------------------------------------------------------------------ commands
@@ -368,7 +368,7 @@ class Cli:
         t = Table.grid(padding=(0, 3))
         t.add_column(style=DIM)
         t.add_column()
-        for k, v in [("Zeus-Agent", f"v{about['version']} · {about['tagline']}"), ("Founder", about["founder"]), ("GitHub", about["github"]),
+        for k, v in [("Suvai Agent", f"v{about['version']} · {about['tagline']}"), ("Founder", about["founder"]), ("GitHub", about["github"]),
                      ("Website", about["website"]), ("License", about["license"]), ("", ""), *bn.device_rows(about),
                      ("Kernel", f"{about['platform']['kernel']}"), ("Ollama", about["platform"].get("ollama") or "not connected"),
                      ("Swap", f"{fmt_bytes(about['memory'].get('swap_total'))}")]:
@@ -403,7 +403,7 @@ class Cli:
         try:
             plan = await self.api.get("/api/reset")
         except Exception as e:  # noqa: BLE001
-            self.c.print(mem.error(f"Could not read what Zeus-Agent has saved: {e}"))
+            self.c.print(mem.error(f"Could not read what Suvai Agent has saved: {e}"))
             return
         self.c.print(rs.plan_view(plan))
         answer = await self._ask(f"Type {plan['confirm']} to remove the items marked ✓; Enter cancels", default="")
@@ -417,7 +417,7 @@ class Cli:
             self.c.print(mem.error(f"Reset failed: {e}"))
             return
         self.c.print(rs.report_view(report))
-        self.c.print(Text("  Restart zeus --cli to begin again.", style=DIM))
+        self.c.print(Text("  Restart suvai --cli to begin again.", style=DIM))
         await self.cmd_exit("")
 
     async def cmd_context(self, arg):
@@ -625,7 +625,7 @@ class Cli:
                 return
             await self.set_perm(hit)
             return
-        v = await self._choose("Permissions  (what Zeus-Agent may do in this project)", [Option(l, m, h) for m, l, h in PERM_OPTIONS], current=self.perm)
+        v = await self._choose("Permissions  (what Suvai Agent may do in this project)", [Option(l, m, h) for m, l, h in PERM_OPTIONS], current=self.perm)
         if v:
             await self.set_perm(v)
 
@@ -670,9 +670,9 @@ class Cli:
         await self.api.post(f"/api/sessions/{v}/open")
         msgs = await self.api.get(f"/api/sessions/{v}/messages")
         for m in msgs[-6:]:
-            who = "you" if m.get("role") == "user" else "zeus" if m.get("role") == "assistant" else None
+            who = "you" if m.get("role") == "user" else "suvai" if m.get("role") == "assistant" else None
             if who and m.get("content"):
-                self.c.print(Text.assemble((f"  {who}: ", f"bold {PURPLE}" if who == "zeus" else "bold"), (clip(m["content"], 160), DIM)))
+                self.c.print(Text.assemble((f"  {who}: ", f"bold {PURPLE}" if who == "suvai" else "bold"), (clip(m["content"], 160), DIM)))
         self.c.print(Text(f"  ✓ resumed '{clip(self.session['title'], 50)}'", style=OK))
 
     async def cmd_changes(self, arg):
@@ -729,7 +729,7 @@ class Cli:
                 Option("Installed models", "installed", f"{len(self.installed)} models"),
                 Option("Context window", "ctx", f"{self.ctx:,} tokens"),
                 Option("Permissions", "perm", next((l for k, l, _ in PERM_OPTIONS if k == self.perm), self.perm)),
-                Option("About Zeus-Agent", "about", f"v{config.VERSION} · device & memory"),
+                Option("About Suvai Agent", "about", f"v{config.VERSION} · device & memory"),
             ]
             v = await self._choose("Settings", opts)
             if not v:
@@ -779,7 +779,7 @@ class Cli:
 
     async def set_models(self):
         while True:
-            v = await self._choose("Models", [Option("Use an installed model", "use", "same as /ollama-model"), Option("Download a model", "dl", "browse the Zeus-Agent guide by family"),
+            v = await self._choose("Models", [Option("Use an installed model", "use", "same as /ollama-model"), Option("Download a model", "dl", "browse the Suvai Agent guide by family"),
                                          Option("Manage installed models", "manage", "use · unload · uninstall"), Option("Auto mode", "auto", "what Auto would pick right now")])
             if not v:
                 return
@@ -995,7 +995,7 @@ class Cli:
             return await self.clarify(ev)
         self.c.print(permission_panel(ev))
         v = await self._choose("Allow this?", [Option("Yes", "once", "just this once"), Option("Yes, for this session", "session", "don't ask again for this kind of action"),
-                                          Option("No", "reject", "tell Zeus-Agent it was denied")], current="once", hint="↑/↓ · Enter · Esc = No")
+                                          Option("No", "reject", "tell Suvai Agent it was denied")], current="once", hint="↑/↓ · Enter · Esc = No")
         await self.api.respond(ev["id"], v or "reject")
         self.c.print(Text("  ✓ allowed" if v in ("once", "session") else "  ✗ denied", style=OK if v in ("once", "session") else ERR))
 
@@ -1067,7 +1067,7 @@ class Cli:
     # ------------------------------------------------------------------ input handling (pinned box)
     def submit(self, text: str):
         if self.working and self.queue is not None:
-            self.c.print(Text(f"  ⏳ queued until Zeus-Agent is done: {clip(text, 70)}", style=DIM))
+            self.c.print(Text(f"  ⏳ queued until Suvai Agent is done: {clip(text, 70)}", style=DIM))
         self.queue.put_nowait(text)
 
     def interrupt(self):
@@ -1118,11 +1118,11 @@ class Cli:
 
     # ------------------------------------------------------------------ main loop
     async def loop(self):
-        hist = Path(os.environ.get("ZEUS_DATA_DIR", Path.home() / ".local" / "share" / "zeus"))
+        hist = Path(os.environ.get("SUVAI_DATA_DIR", Path.home() / ".local" / "share" / "suvai"))
         hist.mkdir(parents=True, exist_ok=True)
         self.queue = asyncio.Queue()
         self.ui = FullUI(hist / "cli_history", SlashCompleter(), self.toolbar, on_submit=self.submit, on_ctrl_c=self.on_ctrl_c, on_eof=self.on_eof,
-                         placeholder="Ask Zeus-Agent to build, fix or explain code…  (type / for commands)")
+                         placeholder="Ask Suvai Agent to build, fix or explain code…  (type / for commands)")
         real_console, self.c = self.c, self.ui.make_console()      # from here on everything is printed into the message window
         self.show_banner()
         if self.resumed:
@@ -1132,9 +1132,9 @@ class Cli:
             if self.session:
                 try:
                     for m in (await self.api.get(f"/api/sessions/{self.session['id']}/messages"))[-4:]:
-                        who = "you" if m.get("role") == "user" else "zeus" if m.get("role") == "assistant" else None
+                        who = "you" if m.get("role") == "user" else "suvai" if m.get("role") == "assistant" else None
                         if who and m.get("content"):
-                            self.c.print(Text.assemble((f"    {who}: ", f"bold {PURPLE}" if who == "zeus" else "bold"), (clip(m["content"], 150), DIM)))
+                            self.c.print(Text.assemble((f"    {who}: ", f"bold {PURPLE}" if who == "suvai" else "bold"), (clip(m["content"], 150), DIM)))
                 except ApiError:
                     pass
         if not self.engine_ok:
@@ -1151,7 +1151,7 @@ class Cli:
                 t.cancel()
         await asyncio.gather(work_task, app_task, return_exceptions=True)
         self.ui, self.c = None, real_console
-        self.c.print(Text("  ⚡ goodbye", style=f"bold {PURPLE}"))
+        self.c.print(Text("  ♨ goodbye", style=f"bold {PURPLE}"))
 
     def echo(self, text: str):
         """What the user sent, as a shaded bubble in the message window."""
@@ -1162,15 +1162,15 @@ class Cli:
 
 # ---------------------------------------------------------------------- entry point
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="zeus --cli", description="Zeus-Agent in the terminal: a local coding agent powered by Ollama.")
+    p = argparse.ArgumentParser(prog="suvai --cli", description="Suvai Agent in the terminal: a local coding agent powered by Ollama.")
     p.add_argument("path", nargs="?", help="project folder (default: the current directory)")
     p.add_argument("-m", "--model", help="model name, e.g. 'qwen3:8b' or 'auto'")
     p.add_argument("--ctx", type=parse_ctx_arg, help="context window, e.g. 32768 or 32k")
-    p.add_argument("--permission-mode", choices=["read_only", "approval", "trusted"], help="what Zeus-Agent may do")
+    p.add_argument("--permission-mode", choices=["read_only", "approval", "trusted"], help="what Suvai Agent may do")
     p.add_argument("-c", "--continue", dest="resume", action="store_true", help="resume the conversation you had last, in the desktop app or here (project, model and context included); with a folder: its latest conversation")
     p.add_argument("-p", "--print", dest="print_prompt", metavar="PROMPT", help="run one prompt non-interactively, print the answer and exit")
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help=argparse.SUPPRESS)
-    p.add_argument("-V", "--version", action="version", version=f"Zeus-Agent {config.VERSION}")
+    p.add_argument("-V", "--version", action="version", version=f"Suvai Agent {config.VERSION}")
     return p
 
 

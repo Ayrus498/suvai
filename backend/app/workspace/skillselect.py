@@ -1,4 +1,4 @@
-"""Choosing skills for a request. A small local model rarely calls a "use_skill" tool at the right moment, so Zeus-Agent picks the skills itself: it looks at what kind of project
+"""Choosing skills for a request. A small local model rarely calls a "use_skill" tool at the right moment, so Suvai Agent picks the skills itself: it looks at what kind of project
 this is (files in its folder) and what kind of request this is (words in the prompt), scores every skill against both, and puts the instructions of the best few into the
 prompt for that turn. The skill's own `triggers`, `tags` and `applies_to` lines steer the score; a skill with none still matches by its name and description.
 Pure functions: no model call, no network."""

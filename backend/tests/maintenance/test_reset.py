@@ -13,11 +13,11 @@ from app.maintenance import reset
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    """A Zeus-Agent installation in a temp dir: home, data dir, one project with history, memory and its own files."""
+    """A Suvai Agent installation in a temp dir: home, data dir, one project with history, memory and its own files."""
     home, data, proj = tmp_path / "home", tmp_path / "data", tmp_path / "myproject"
     for d in (home, data, proj / "src"):
         d.mkdir(parents=True)
-    monkeypatch.setenv("ZEUS_HOME", str(home))
+    monkeypatch.setenv("SUVAI_HOME", str(home))
     monkeypatch.setattr("app.core.config.DATA_DIR", data)
     (proj / "src" / "main.py").write_text("print('mine')\n")
     (proj / "README.md").write_text("# my own readme\n")
@@ -25,23 +25,23 @@ def env(tmp_path, monkeypatch):
 
 
 def populate(env):
-    z = env["proj"] / ".zeus"
+    z = env["proj"] / ".suvai"
     (z / "sessions").mkdir(parents=True)
     (z / "sessions" / "abc.json").write_text("{}")
-    (z / "README.md").write_text("# .zeus")
+    (z / "README.md").write_text("# .suvai")
     (z / "project.json").write_text("{}")
     (z / ".gitignore").write_text("*\n")
     memory.append(str(env["proj"]), "Tests run with pytest -q")
     (env["home"] / "settings.json").write_text(json.dumps({"projects": [{"path": str(env["proj"]), "name": "myproject"}]}))
     (env["home"] / "state.json").write_text("{}")
-    for n in ("zeus.log", "cli-backend.log", "cli_history"):
+    for n in ("suvai.log", "cli-backend.log", "cli_history"):
         (env["data"] / n).write_text("log\n")
     (env["data"] / "shims").mkdir()
     (env["data"] / "shims" / "python").symlink_to("/usr/bin/python3")
 
 
 def make_client(env):
-    c = TestClient(create_app(env["data"] / "zeus.db"), base_url="http://127.0.0.1:8765")
+    c = TestClient(create_app(env["data"] / "suvai.db"), base_url="http://127.0.0.1:8765")
     c.__enter__()
     return c
 
@@ -68,37 +68,37 @@ def test_plan_describes_every_item_with_counts_sizes_and_defaults(env):
     assert all(i["label"] and i["detail"] for i in plan.values())
 
 
-def test_run_removes_only_zeus_files_and_keeps_everything_of_the_user(env):
+def test_run_removes_only_suvai_files_and_keeps_everything_of_the_user(env):
     populate(env)
     db = Database(":memory:")
     r = reset.run(db, ":memory:", ["project_data", "home", "logs"], env["home"], env["data"], [str(env["proj"])])
     assert all(i["ok"] for i in r["items"]) and r["removed_bytes"] > 0
-    assert not (env["proj"] / ".zeus").exists()                                              # emptied, then removed
+    assert not (env["proj"] / ".suvai").exists()                                              # emptied, then removed
     assert (env["proj"] / "src" / "main.py").read_text() == "print('mine')\n" and (env["proj"] / "README.md").read_text() == "# my own readme\n"
-    assert not (env["home"] / "settings.json").exists() and not (env["data"] / "zeus.log").exists() and not (env["data"] / "shims").exists()
+    assert not (env["home"] / "settings.json").exists() and not (env["data"] / "suvai.log").exists() and not (env["data"] / "shims").exists()
     assert Path("/usr/bin/python3").exists()                                                  # the shim link went, not its target
 
 
 def test_unselected_items_are_left_alone(env):
     populate(env)
     reset.run(Database(":memory:"), ":memory:", ["logs"], env["home"], env["data"], [str(env["proj"])])
-    assert (env["proj"] / ".zeus" / "sessions" / "abc.json").exists() and (env["home"] / "state.json").exists()
+    assert (env["proj"] / ".suvai" / "sessions" / "abc.json").exists() and (env["home"] / "state.json").exists()
 
 
-def test_unknown_files_in_dot_zeus_are_never_removed(env):
+def test_unknown_files_in_dot_suvai_are_never_removed(env):
     populate(env)
-    (env["proj"] / ".zeus" / "my-notes.txt").write_text("not zeus")
-    (env["proj"] / ".zeus" / "sessions" / "keep.txt").write_text("not zeus")
+    (env["proj"] / ".suvai" / "my-notes.txt").write_text("not suvai")
+    (env["proj"] / ".suvai" / "sessions" / "keep.txt").write_text("not suvai")
     reset.run(Database(":memory:"), ":memory:", ["project_data"], env["home"], env["data"], [str(env["proj"])])
-    assert (env["proj"] / ".zeus" / "my-notes.txt").exists() and (env["proj"] / ".zeus" / "sessions" / "keep.txt").exists()
-    assert not (env["proj"] / ".zeus" / "memory.md").exists() and not (env["proj"] / ".zeus" / "sessions" / "abc.json").exists()
+    assert (env["proj"] / ".suvai" / "my-notes.txt").exists() and (env["proj"] / ".suvai" / "sessions" / "keep.txt").exists()
+    assert not (env["proj"] / ".suvai" / "memory.md").exists() and not (env["proj"] / ".suvai" / "sessions" / "abc.json").exists()
 
 
 def test_a_gitignore_that_is_not_ours_is_kept(env):
     populate(env)
-    (env["proj"] / ".zeus" / ".gitignore").write_text("*\nsomething-else\n")
+    (env["proj"] / ".suvai" / ".gitignore").write_text("*\nsomething-else\n")
     reset.run(Database(":memory:"), ":memory:", ["project_data"], env["home"], env["data"], [str(env["proj"])])
-    assert (env["proj"] / ".zeus" / ".gitignore").exists()
+    assert (env["proj"] / ".suvai" / ".gitignore").exists()
 
 
 def test_symlinks_are_never_followed(env):
@@ -107,12 +107,12 @@ def test_symlinks_are_never_followed(env):
     (outside / "memory.md").write_text("precious")
     (outside / "sessions").mkdir()
     (outside / "sessions" / "x.json").write_text("precious")
-    (env["proj"] / ".zeus").symlink_to(outside)                                               # .zeus itself is a link to somewhere else
+    (env["proj"] / ".suvai").symlink_to(outside)                                               # .suvai itself is a link to somewhere else
     assert reset.project_files(str(env["proj"])) == []
     reset.run(Database(":memory:"), ":memory:", ["project_data"], env["home"], env["data"], [str(env["proj"])])
     assert (outside / "memory.md").read_text() == "precious" and (outside / "sessions" / "x.json").exists()
-    (env["proj"] / ".zeus").unlink()
-    z = env["proj"] / ".zeus"
+    (env["proj"] / ".suvai").unlink()
+    z = env["proj"] / ".suvai"
     z.mkdir()
     (z / "sessions").mkdir()
     (z / "sessions" / "link.json").symlink_to(outside / "memory.md")                          # a session file that is a link
@@ -163,19 +163,19 @@ def test_reset_needs_the_typed_word_and_known_items_and_a_local_origin(env):
     assert c.post("/api/reset", json={"confirm": "RESET", "items": []}).status_code == 400
     assert c.post("/api/reset", json={"confirm": "RESET", "items": ["everything"]}).status_code == 400
     assert c.post("/api/reset", json={"confirm": "RESET", "items": ["conversations"]}, headers={"Origin": "https://evil.example"}).status_code == 403
-    assert len(c.get("/api/projects").json()) == 1 and (env["proj"] / ".zeus").exists()       # every refusal left everything in place
+    assert len(c.get("/api/projects").json()) == 1 and (env["proj"] / ".suvai").exists()       # every refusal left everything in place
 
 
 def test_reset_everything_returns_a_fresh_installation_that_still_works(env):
     populate(env)
     c = make_client(env)
     p, s = add_project_with_session(c, env)
-    assert (env["proj"] / ".zeus" / "sessions").exists()
+    assert (env["proj"] / ".suvai" / "sessions").exists()
     r = c.post("/api/reset", json={"confirm": "RESET", "items": ["conversations", "project_data", "home", "logs"]})
     assert r.status_code == 200 and r.json()["reload"] and all(i["ok"] for i in r.json()["items"])
     assert c.get("/api/projects").json() == []
     assert c.get("/api/settings").json()["default_model"] in (None, "")
-    assert not (env["proj"] / ".zeus").exists() and not (env["home"] / "settings.json").exists()
+    assert not (env["proj"] / ".suvai").exists() and not (env["home"] / "settings.json").exists()
     assert (env["proj"] / "src" / "main.py").exists()
     # the running app is usable again, as after a first start
     p2 = c.post("/api/projects", json={"path": str(env["proj"])}).json()

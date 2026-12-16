@@ -4,7 +4,7 @@ import { useApp } from "../stores/app";
 import { filesNote, folderLabel } from "../features/chat/FolderPicker";
 import type { Project, Session, SessionWorkspace } from "../services/types";
 
-const chat = (over: Partial<SessionWorkspace> = {}): SessionWorkspace => ({ folder: false, name: null, path: "/home/me/.local/share/zeus/workspace/chat-3/src", exists: false, project_id: null, ...over });
+const chat = (over: Partial<SessionWorkspace> = {}): SessionWorkspace => ({ folder: false, name: null, path: "/home/me/.local/share/suvai/workspace/chat-3/src", exists: false, project_id: null, ...over });
 const inFolder: SessionWorkspace = { folder: true, name: "myapp", path: "/home/me/myapp", exists: true, project_id: 7 };
 
 describe("folderLabel (the name on the folder button)", () => {
@@ -16,8 +16,8 @@ describe("folderLabel (the name on the folder button)", () => {
 describe("filesNote (where the files of a chat are)", () => {
   it("says a folder is made when files are needed, until it exists", () => expect(filesNote(chat())).toMatch(/made when files are needed/));
   it("names the folder once it exists, shortened under the home folder", () => {
-    expect(filesNote(chat({ exists: true }), "/home/me")).toBe("files are in ~/.local/share/zeus/workspace/chat-3/src");
-    expect(filesNote(chat({ exists: true }))).toBe("files are in /home/me/.local/share/zeus/workspace/chat-3/src");
+    expect(filesNote(chat({ exists: true }), "/home/me")).toBe("files are in ~/.local/share/suvai/workspace/chat-3/src");
+    expect(filesNote(chat({ exists: true }))).toBe("files are in /home/me/.local/share/suvai/workspace/chat-3/src");
   });
   it("says nothing for a conversation in a folder, or before it is known", () => {
     expect(filesNote(inFolder)).toBeNull();

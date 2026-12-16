@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "zeus",
+  "productName": "suvai",
   "version": "0.2.1",
-  "identifier": "ai.zeus.desktop",
+  "identifier": "ai.suvai.desktop",
   "build": {
     "devUrl": "http://localhost:1420",
     "frontendDist": "../frontend/dist"
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Zeus-Agent",
+        "title": "Suvai Agent",
         "width": 1440,
         "height": 900,
         "minWidth": 1000,
@@ -29,7 +29,7 @@
     ],
     "category": "DeveloperTool",
     "shortDescription": "Local AI coding agent powered by Ollama",
-    "longDescription": "Zeus-Agent is a desktop coding agent. Pick a project folder, choose a local Ollama model and let the agent read, edit and run code in your project, with every file change and command gated by a permission engine you control.",
+    "longDescription": "Suvai Agent is a desktop coding agent. Pick a project folder, choose a local Ollama model and let the agent read, edit and run code in your project, with every file change and command gated by a permission engine you control.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -57,10 +57,10 @@
           "ollama"
         ],
         "section": "devel",
-        "desktopTemplate": "../packaging/zeus.desktop",
+        "desktopTemplate": "../packaging/suvai.desktop",
         "files": {
-          "/usr/bin/zeus-cli": "../packaging/zeus-cli",
-          "/usr/bin/zeus-code": "../packaging/zeus-code"
+          "/usr/bin/suvai-cli": "../packaging/suvai-cli",
+          "/usr/bin/suvai-code": "../packaging/suvai-code"
         },
         "postInstallScript": "../packaging/debian/postinst",
         "preRemoveScript": "../packaging/debian/prerm",

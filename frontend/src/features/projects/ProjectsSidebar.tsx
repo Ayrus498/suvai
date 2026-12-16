@@ -2,7 +2,8 @@ import { ConfirmDialog, type ConfirmRequest } from "../../components/ui/confirm"
 import { useState } from "react";
 import { SettingsMenu } from "../models/SettingsMenu";
 import { ViewSwitch } from "./ViewSwitch";
-import { Bot, Check, FolderOpen, Workflow, FolderPlus, Pencil, Plus, Sparkles, Trash2, Zap, X } from "lucide-react";
+import { Bot, Check, FolderOpen, Workflow, FolderPlus, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
 import { useApp } from "../../stores/app";
@@ -22,7 +23,7 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
     <Dialog open={open} onOpenChange={(o) => !o && onClose()} title="New project" description="Creates a new empty folder and opens it as a project.">
       <div className="space-y-3 text-sm">
         <div><label className="mb-1 block text-xs text-muted" htmlFor="pn">Project name</label>
-          <input id="pn" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="zeus-notes" className="h-9 w-full rounded-md border border-border bg-surface-2 px-2 outline-none focus:border-accent" /></div>
+          <input id="pn" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="suvai-notes" className="h-9 w-full rounded-md border border-border bg-surface-2 px-2 outline-none focus:border-accent" /></div>
         <div><div className="mb-1 text-xs text-muted">Location</div>
           <div className="flex gap-2"><div className="flex h-9 flex-1 items-center truncate rounded-md border border-border bg-surface-2 px-2 font-mono text-xs">{loc}</div><Button variant="outline" onClick={pick}>Choose…</Button></div>
           <div className="mt-1 font-mono text-xs text-muted">{loc}/{name || "…"}</div></div>
@@ -43,13 +44,13 @@ export function ProjectsSidebar() {
   const [title, setTitle] = useState("");
   return (
     <aside className="flex h-full w-full flex-col border-r border-border bg-surface">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-3"><Zap className="text-accent" size={20} fill="currentColor" />
-        <div><button className="cursor-pointer text-sm font-semibold tracking-wide hover:text-accent" title="Start page" data-testid="go-welcome" onClick={() => useApp.getState().setView("welcome")}>Zeus-Agent</button>
+      <div className="flex items-center gap-2 px-4 pb-2 pt-3"><Logo size={24} />
+        <div><button className="cursor-pointer text-sm font-semibold tracking-wide hover:text-accent" title="Start page" data-testid="go-welcome" onClick={() => useApp.getState().setView("welcome")}>Suvai Agent</button>
           <div className="flex items-center gap-1 text-[11px] text-muted"><span className={cn("h-1.5 w-1.5 rounded-full", engineOk ? "bg-ok" : "bg-danger")} />{ollama?.connected ? "Ollama connected" : "Ollama offline"}</div></div></div>
       <div className="space-y-0.5 px-3 pb-2">
         <Button className="w-full" onClick={() => setChatSetup({ projectId: project && !project.scratch ? project.id : null })} data-testid="sidebar-new-chat"><Plus size={15} /> New {noun}</Button>
         <button className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => setKitOpen("agent")} data-testid="sidebar-new-agent"><Bot size={15} className="text-accent" />New agent</button>
-        <button className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => useApp.getState().setRightTab("skills")} data-testid="sidebar-skills" title="The skills Zeus-Agent can use, and the skill creator"><Sparkles size={15} className="text-accent" />Skills</button>
+        <button className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => useApp.getState().setRightTab("skills")} data-testid="sidebar-skills" title="The skills Suvai Agent can use, and the skill creator"><Sparkles size={15} className="text-accent" />Skills</button>
       </div>
 
       <div className="flex items-center justify-between px-4 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted">Projects
@@ -63,8 +64,8 @@ export function ProjectsSidebar() {
             {(
               <button title="Make this an Orchestrator project " aria-label={`Make ${p.name} an Orchestrator project`} data-testid="make-orchestrator" className="hidden cursor-pointer rounded p-1 text-muted hover:text-accent group-hover:block"
                 onClick={() => setConfirmReq({ title: `Move "${p.name}" to the Orchestrator?`, description: "It becomes an Orchestrator project and leaves this list; open it from the Orchestrator. Its files and conversations stay where they are, and you can move it back from the Orchestrator.", confirmLabel: "Move to the Orchestrator", onConfirm: () => adoptProject(p.id) })}><Workflow size={13} /></button>)}
-            <button title="Remove from Zeus-Agent (files are kept)" aria-label={`Remove ${p.name}`} className="hidden cursor-pointer rounded p-1 text-muted hover:text-danger group-hover:block"
-              onClick={() => setConfirmReq({ title: `Remove "${p.name}" from Zeus-Agent?`, description: "Your files on disk will NOT be deleted. Its conversation history stays in the project's .zeus folder and comes back if you add the folder again.", confirmLabel: "Remove", onConfirm: () => removeProject(p.id) })}><X size={13} /></button>
+            <button title="Remove from Suvai Agent (files are kept)" aria-label={`Remove ${p.name}`} className="hidden cursor-pointer rounded p-1 text-muted hover:text-danger group-hover:block"
+              onClick={() => setConfirmReq({ title: `Remove "${p.name}" from Suvai Agent?`, description: "Your files on disk will NOT be deleted. Its conversation history stays in the project's .suvai folder and comes back if you add the folder again.", confirmLabel: "Remove", onConfirm: () => removeProject(p.id) })}><X size={13} /></button>
           </div>))}
         {!projects.length && <div className="px-2 py-3 text-xs text-muted">No projects yet. Open an existing folder or create a new one.</div>}
       </div>

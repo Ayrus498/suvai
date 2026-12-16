@@ -100,7 +100,7 @@ def test_the_debugger_starts_the_project_and_fixes_what_stops_it_from_starting(d
     debugger.put(f"/api/orchestrator/{debugger.pid}/launch", json={"kind": "terminal", "command": "test -f ready.flag"})   # the program only "starts" when ready.flag exists
     debugger.post(f"/api/orchestrator/{debugger.pid}/debug", json={"text": "Launch failed with exit 127"})
     e = wait_debug(debugger)["entries"][0]
-    assert e["status"] == "done" and e["launch"].startswith("ok") and "ready.flag" in e["files"] and "Confirmed by Zeus-Agent" in e["summary"]
+    assert e["status"] == "done" and e["launch"].startswith("ok") and "ready.flag" in e["files"] and "Confirmed by Suvai Agent" in e["summary"]
     assert any(p.startswith("You fixed the reported problem") for p in debugger.debug_prompts)
 
 

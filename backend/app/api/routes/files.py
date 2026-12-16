@@ -1,6 +1,6 @@
 """Files as the user handles them in the file tree: showing a project's web pages in the Browser tool, opening a file with the system (file manager, default or
 another application), creating, renaming and deleting. Every action is the user's own click, so no approval card; the same safety rules apply as for the agent:
-inside the project only, never in .zeus, not in read-only mode."""
+inside the project only, never in .suvai, not in read-only mode."""
 from __future__ import annotations
 
 import mimetypes
@@ -17,7 +17,7 @@ from ...toolchain.permissions import PathViolation
 from ..guards import require_local_caller
 from ..schemas import FsOp, OsAction
 
-# A project's page runs in the Browser tool with no more rights than any web page: its own scripts work, but it is a separate origin, so it cannot call Zeus-Agent's API.
+# A project's page runs in the Browser tool with no more rights than any web page: its own scripts work, but it is a separate origin, so it cannot call Suvai Agent's API.
 SERVE_HEADERS = {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads", "X-Content-Type-Options": "nosniff",
                  "Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 BAD_NAME = re.compile(r'[/\\\x00]|^\.\.?$')

@@ -1,7 +1,7 @@
 ---
 title: "2. Technology stack"
 aliases: ["Technology stack", "02-technology-stack"]
-tags: [zeus, zeus/guide]
+tags: [suvai, suvai/guide]
 updated: 2026-12-04
 ---
 
@@ -10,7 +10,7 @@ updated: 2026-12-04
 > [!abstract] In short
 > A Tauri window around a React UI, a Python FastAPI backend on loopback, Ollama for models, folders as the source of truth with SQLite as an index, bubblewrap for isolation, and four test layers. Packaged as one self-contained `.deb`.
 
-What Zeus-Agent is built from, and why each piece is there. Versions are the ones in `frontend/package.json`, `backend/requirements.txt`, `src-tauri/Cargo.toml` and `VERSION` (0.2.1) at the time of writing; the files are the source of truth.
+What Suvai Agent is built from, and why each piece is there. Versions are the ones in `frontend/package.json`, `backend/requirements.txt`, `src-tauri/Cargo.toml` and `VERSION` (0.2.1) at the time of writing; the files are the source of truth.
 
 ## At a glance
 
@@ -20,7 +20,7 @@ flowchart LR
         T[Tauri 2 shell<br/>Rust] --> UI[React 19 + TypeScript UI<br/>Vite, Tailwind, zustand, Monaco]
     end
     UI -- "REST + WebSocket<br/>127.0.0.1:8765" --> B[FastAPI backend<br/>Python, uvicorn]
-    CLI[Terminal app zeus --cli<br/>prompt_toolkit + rich] -- "same REST + WebSocket" --> B
+    CLI[Terminal app suvai --cli<br/>prompt_toolkit + rich] -- "same REST + WebSocket" --> B
     B --> O[(Ollama<br/>local models)]
     B --> S[(SQLite index)]
     B --> F[(Project folders<br/>source of truth)]
@@ -48,15 +48,15 @@ flowchart LR
 - The agent loop, tools, permission engine, Orchestrator, memory and model selection are all plain Python packages (see [03](03-logical-structure.md)).
 
 ### Terminal app: prompt_toolkit + rich
-- `zeus --cli` is a client of the same backend: slash-command menu, answer cards with Markdown, permission cards, resume of the desktop conversation.
+- `suvai --cli` is a client of the same backend: slash-command menu, answer cards with Markdown, permission cards, resume of the desktop conversation.
 
 ### Models: Ollama
-- Every model runs locally through Ollama; nothing is hard-coded. Zeus reads each model's own metadata (tool and thinking capability, recommended sampling parameters, context length) and shapes requests per model family.
+- Every model runs locally through Ollama; nothing is hard-coded. Suvai reads each model's own metadata (tool and thinking capability, recommended sampling parameters, context length) and shapes requests per model family.
 - **Model hub**: Arena scores say which model is good at which job; a hardware-fit check (GPU, VRAM, RAM) says whether it will run here. **Auto** mode combines both per prompt.
 
 ### Storage: folders first, SQLite as an index
-- A project's conversations, Orchestrator state, run logs, usage and event logs live in `<project>/.zeus/`. Chats without a folder live in `~/.zeus/chat/<id>/`. Tool-wide settings, skills and memories live in `~/.zeus`.
-- **SQLite** (`~/.local/share/zeus/zeus.db`) indexes projects, sessions, messages, and the `file_changes` table (every write with content before and after). If the database is lost, conversations are restored from the folders.
+- A project's conversations, Orchestrator state, run logs, usage and event logs live in `<project>/.suvai/`. Chats without a folder live in `~/.suvai/chat/<id>/`. Tool-wide settings, skills and memories live in `~/.suvai`.
+- **SQLite** (`~/.local/share/suvai/suvai.db`) indexes projects, sessions, messages, and the `file_changes` table (every write with content before and after). If the database is lost, conversations are restored from the folders.
 
 ### Safety: permission engine and bubblewrap
 - The **permission engine** (`toolchain/permissions.py`) validates paths (no traversal, no symlink escape), classifies commands, and asks you when policy says ask.
@@ -78,7 +78,7 @@ flowchart LR
 
 ### Packaging and release
 - `packaging/build-deb.sh` runs the backend tests, the end-to-end tests, builds the UI and runs `tauri build --bundles deb`. `VERSION` is the single place a version is decided.
-- The `.deb` is self-contained: a bundled wheelhouse and a `postinst` that creates a virtualenv in `/usr/lib/zeus/venv` and installs offline. `prerm` / `postrm` remove it cleanly; **Reset** returns a fresh installation and keeps your files.
+- The `.deb` is self-contained: a bundled wheelhouse and a `postinst` that creates a virtualenv in `/usr/lib/suvai/venv` and installs offline. `prerm` / `postrm` remove it cleanly; **Reset** returns a fresh installation and keeps your files.
 
 ## Choices worth knowing
 

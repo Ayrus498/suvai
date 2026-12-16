@@ -8,7 +8,7 @@ from ..core.database import Database, now
 class SessionManager:
     def __init__(self, db: Database):
         self.db = db
-        self.files = None   # optional ZeusFiles mirror, set by the app
+        self.files = None   # optional SuvaiFiles mirror, set by the app
 
     def create(self, project_id: int, title: str = "New session", model: str | None = None, num_ctx: int | None = None, agent: str | None = None, scope: str = "chat") -> dict:
         t = now()

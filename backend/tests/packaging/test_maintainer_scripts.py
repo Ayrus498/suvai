@@ -27,7 +27,7 @@ def wait_gone(pid: int, seconds: float = 8.0) -> bool:
         time.sleep(0.1)
     return False
 
-# Stand-in "programs" that just stay alive, copied under the names the package scripts look for (zeus, the backend).
+# Stand-in "programs" that just stay alive, copied under the names the package scripts look for (suvai, the backend).
 # Not /bin/sleep: on systems with uutils coreutils (Ubuntu 25.10+) it is a multicall binary that refuses to run under another name.
 SLEEPER = os.path.realpath("/usr/bin/python3")
 SLEEP_ARGS = ["-c", "import time; time.sleep(60)"]
@@ -38,8 +38,8 @@ class Box:
 
     def __init__(self, tmp: Path):
         self.tmp = tmp
-        self.res = tmp / "usr/lib/zeus"
-        self.bin = tmp / "usr/bin/zeus"
+        self.res = tmp / "usr/lib/suvai"
+        self.bin = tmp / "usr/bin/suvai"
         self.stubs = tmp / "stubs"
         self.log = tmp / "runuser.log"
         self.passwd = tmp / "passwd"
@@ -63,21 +63,21 @@ class Box:
         self.homes[name] = home
         self.lines.append(f"{name}:x:{uid}:{uid}::{home}:/bin/bash")
         if data and home_exists:
-            (home / ".zeus").mkdir()
-            (home / ".zeus/settings.json").write_text("{}")
-            (home / ".zeus/state.json").write_text("{}")
-            d = home / ".local/share/zeus"
+            (home / ".suvai").mkdir()
+            (home / ".suvai/settings.json").write_text("{}")
+            (home / ".suvai/state.json").write_text("{}")
+            d = home / ".local/share/suvai"
             d.mkdir(parents=True)
-            (d / "zeus.log").write_text("x")
-            (home / ".local/share/ai.zeus.desktop").mkdir(parents=True)
-            (home / ".local/share/ai.zeus.desktop/localstorage").write_text("x")
+            (d / "suvai.log").write_text("x")
+            (home / ".local/share/ai.suvai.desktop").mkdir(parents=True)
+            (home / ".local/share/ai.suvai.desktop/localstorage").write_text("x")
         (home / "Documents").mkdir(exist_ok=True) if home_exists else None
         (home / "Documents/own.txt").write_text("mine") if home_exists else None
         return home
 
     def run(self, script: Path, action: str, path: str | None = None, extra_env: dict | None = None) -> subprocess.CompletedProcess:
         self.passwd.write_text("\n".join(self.lines) + "\n")
-        env = {"PATH": path or f"{self.stubs}:/usr/bin:/bin", "ZEUS_RES_DIR": str(self.res), "ZEUS_BIN": str(self.bin), "STUB_PASSWD": str(self.passwd), "STUB_LOG": str(self.log),
+        env = {"PATH": path or f"{self.stubs}:/usr/bin:/bin", "SUVAI_RES_DIR": str(self.res), "SUVAI_BIN": str(self.bin), "STUB_PASSWD": str(self.passwd), "STUB_LOG": str(self.log),
                "HOME": str(self.tmp)}
         env.update(extra_env or {})
         return subprocess.run(["sh", str(script), action], env=env, capture_output=True, text=True, timeout=60)
@@ -92,7 +92,7 @@ def box(tmp_path):
 
 
 def has_data(home: Path) -> bool:
-    return any(os.path.lexists(home / p) for p in (".zeus/settings.json", ".local/share/zeus/zeus.log", ".local/share/ai.zeus.desktop"))
+    return any(os.path.lexists(home / p) for p in (".suvai/settings.json", ".local/share/suvai/suvai.log", ".local/share/ai.suvai.desktop"))
 
 
 # ---------------------------------------------------------------- the scripts are valid
@@ -113,7 +113,7 @@ def test_remove_cleans_every_real_user_and_nobody_else(box):
     alice, bob = box.user("alice", 1000), box.user("bob", 1001)
     root = box.user("root", 0)
     daemon = box.user("daemon", 999)                                 # a system account: never touched
-    box.user("carol", 1002, data=False)                              # never used Zeus-Agent: nothing to do (and no helper started)
+    box.user("carol", 1002, data=False)                              # never used Suvai Agent: nothing to do (and no helper started)
     box.user("ghost", 1003, home_exists=False)                       # no home folder
     box.user("nobody", 65534)                                        # the nobody account
     r = box.run(PRERM, "remove")
@@ -126,20 +126,20 @@ def test_remove_cleans_every_real_user_and_nobody_else(box):
 
 def test_a_user_can_opt_out_with_a_keep_file(box):
     alice, bob = box.user("alice", 1000), box.user("bob", 1001)
-    (alice / ".zeus/keep-data").write_text("")
+    (alice / ".suvai/keep-data").write_text("")
     r = box.run(PRERM, "remove")
-    assert r.returncode == 0 and has_data(alice) and not has_data(bob) and "kept the Zeus-Agent data" in r.stdout
+    assert r.returncode == 0 and has_data(alice) and not has_data(bob) and "kept the Suvai Agent data" in r.stdout
 
 
-def test_remove_stops_zeus_agent_but_nothing_else(box, tmp_path):
+def test_remove_stops_suvai_agent_but_nothing_else(box, tmp_path):
     box.user("alice", 1000)
     fake = tmp_path / "fakeapp/app"
     fake.mkdir(parents=True)
     (fake / "__main__.py").write_text("import time\ntime.sleep(60)\n")
     env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "PYTHONPATH": str(tmp_path / "fakeapp")}   # (never the real app: a temp cwd and HOME)
     here = {"cwd": str(tmp_path), "env": env}
-    backend = subprocess.Popen([str(box.res / "venv/bin/python"), "-m", "app"], **here)            # looks like: /usr/lib/zeus/venv/bin/python -m app
-    desktop = subprocess.Popen([str(box.bin), *SLEEP_ARGS], cwd=str(tmp_path))                             # looks like: /usr/bin/zeus
+    backend = subprocess.Popen([str(box.res / "venv/bin/python"), "-m", "app"], **here)            # looks like: /usr/lib/suvai/venv/bin/python -m app
+    desktop = subprocess.Popen([str(box.bin), *SLEEP_ARGS], cwd=str(tmp_path))                             # looks like: /usr/bin/suvai
     bystander_python = subprocess.Popen(["/usr/bin/python3", "-m", "app"], **here)                  # another python: not ours
     try:
         time.sleep(0.3)
@@ -201,7 +201,7 @@ def test_a_failing_cleanup_never_fails_the_removal(box):
     box.user("alice", 1000)
     (box.stubs / "runuser").write_text("#!/bin/sh\nexit 3\n")
     r = box.run(PRERM, "remove")
-    assert r.returncode == 0 and "could not clean the Zeus-Agent data in" in r.stderr
+    assert r.returncode == 0 and "could not clean the Suvai Agent data in" in r.stderr
 
 
 def test_without_runuser_it_explains_and_still_succeeds(box, tmp_path):
@@ -225,15 +225,15 @@ def test_purge_removes_the_virtualenv_and_nothing_in_any_home(box):
     r = box.run(POSTRM, "purge")
     assert r.returncode == 0, r.stderr
     assert not (box.res / "venv").exists()
-    assert (alice / "Documents/own.txt").exists() and (alice / ".zeus/settings.json").exists()      # purge's job is the virtualenv (prerm cleaned the homes)
+    assert (alice / "Documents/own.txt").exists() and (alice / ".suvai/settings.json").exists()      # purge's job is the virtualenv (prerm cleaned the homes)
 
 
-def test_a_full_purge_leaves_no_zeus_agent_folders(box):
+def test_a_full_purge_leaves_no_suvai_agent_folders(box):
     home = box.user("alice", 1000)
     assert box.run(PRERM, "remove").returncode == 0                                # dpkg runs prerm remove, then postrm remove, then postrm purge
     assert box.run(POSTRM, "remove").returncode == 0
     assert box.run(POSTRM, "purge").returncode == 0
-    left = [str(p.relative_to(home)) for p in home.rglob("*") if "zeus" in str(p).lower()]
+    left = [str(p.relative_to(home)) for p in home.rglob("*") if "suvai" in str(p).lower()]
     assert left == [], left
     assert (home / "Documents/own.txt").read_text() == "mine"
 
@@ -246,16 +246,16 @@ def test_postrm_does_nothing_except_on_purge(box, action):
 
 
 def test_removal_never_touches_anything_inside_a_project(box, tmp_path):
-    """A project's own .zeus folder (saved conversations, project memory) is project data: it stays, even though the project is listed in the user's settings."""
+    """A project's own .suvai folder (saved conversations, project memory) is project data: it stays, even though the project is listed in the user's settings."""
     import json
     home = box.user("alice", 1000)
     proj = tmp_path / "work/p1"
-    (proj / ".zeus/sessions").mkdir(parents=True)
-    (proj / ".zeus/sessions/a.json").write_text("{}")
-    (proj / ".zeus/memory.md").write_text("- keep me\n")
+    (proj / ".suvai/sessions").mkdir(parents=True)
+    (proj / ".suvai/sessions/a.json").write_text("{}")
+    (proj / ".suvai/memory.md").write_text("- keep me\n")
     (proj / "main.py").write_text("mine")
-    (home / ".zeus/settings.json").write_text(json.dumps({"projects": [{"path": str(proj)}]}))
+    (home / ".suvai/settings.json").write_text(json.dumps({"projects": [{"path": str(proj)}]}))
     assert box.run(PRERM, "remove").returncode == 0
-    assert not (home / ".zeus/settings.json").exists()                                  # the home locations are cleaned...
-    assert (proj / ".zeus/memory.md").read_text() == "- keep me\n" and (proj / ".zeus/sessions/a.json").exists() and (proj / "main.py").read_text() == "mine"   # ...the project is not
-    assert box.run(POSTRM, "purge").returncode == 0 and (proj / ".zeus/memory.md").exists()
+    assert not (home / ".suvai/settings.json").exists()                                  # the home locations are cleaned...
+    assert (proj / ".suvai/memory.md").read_text() == "- keep me\n" and (proj / ".suvai/sessions/a.json").exists() and (proj / "main.py").read_text() == "mine"   # ...the project is not
+    assert box.run(POSTRM, "purge").returncode == 0 and (proj / ".suvai/memory.md").exists()

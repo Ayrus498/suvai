@@ -27,7 +27,7 @@ pytestmark = pytest.mark.skipif(not sbx.Sandbox(".").ready()[0], reason="bubblew
 def box(db):
     """A project folder in the owner's cache (outside /tmp), a secret beside it, and a ToolContext whose commands run in the sandbox."""
     from ..conftest import Harness
-    base = Path.home() / ".cache" / f"zeus-sbx-test-{uuid.uuid4().hex[:8]}"
+    base = Path.home() / ".cache" / f"suvai-sbx-test-{uuid.uuid4().hex[:8]}"
     proj = base / "proj"
     proj.mkdir(parents=True)
     secret = base / "ssh" / "id_rsa"
@@ -51,8 +51,8 @@ async def test_the_owners_files_are_not_visible_and_the_failure_is_a_finding(box
     assert any("probably denied it" in f for f in r["sandbox"]["findings"])
     assert {"sandbox", "sandbox_denied"} <= {e["type"] for e in box.events}                 # the engine reports both
     listing = (await run(box, f"ls -A {Path.home()}"))["output"].split("\n", 1)[1].split()
-    assert ".cache" in listing and not {".ssh", ".zeus", ".gnupg", ".aws", ".config", ".local", "Downloads"} & set(listing)       # only the way to the project (and to a shown toolchain) exists: no ~/.ssh, ~/.zeus...
-    assert not (await run(box, f"test -e {Path.home() / '.zeus'}"))["ok"] and not (await run(box, f"test -e {Path.home() / '.ssh'}"))["ok"]
+    assert ".cache" in listing and not {".ssh", ".suvai", ".gnupg", ".aws", ".config", ".local", "Downloads"} & set(listing)       # only the way to the project (and to a shown toolchain) exists: no ~/.ssh, ~/.suvai...
+    assert not (await run(box, f"test -e {Path.home() / '.suvai'}"))["ok"] and not (await run(box, f"test -e {Path.home() / '.ssh'}"))["ok"]
 
 
 async def test_a_denied_access_reaches_the_run_log(box, tmp_path):
@@ -70,13 +70,13 @@ async def test_nothing_outside_the_project_can_be_written(box):
     r = await run(box, "echo x > ../outside.txt")                                       # AC3
     assert not r["ok"] and not (box.base / "outside.txt").exists()
     assert (await run(box, "echo mine > inside.txt && cat inside.txt"))["ok"] and (box.proj / "inside.txt").read_text() == "mine\n"
-    assert not (await run(box, "echo x > /usr/zeus-test"))["ok"] and not (await run(box, "echo x > /etc/zeus-test"))["ok"]
+    assert not (await run(box, "echo x > /usr/suvai-test"))["ok"] and not (await run(box, "echo x > /etc/suvai-test"))["ok"]
     (box.proj / ".git").mkdir()
     (box.proj / ".git" / "HEAD").write_text("ref")
     assert not (await run(box, "echo x > .git/HEAD"))["ok"] and (box.proj / ".git" / "HEAD").read_text() == "ref"           # the history is read-only
-    (box.proj / ".zeus").mkdir()
-    (box.proj / ".zeus" / "state.json").write_text("{}")
-    assert not (await run(box, "cat .zeus/state.json"))["ok"]                              # Zeus-Agent's own data is not visible
+    (box.proj / ".suvai").mkdir()
+    (box.proj / ".suvai" / "state.json").write_text("{}")
+    assert not (await run(box, "cat .suvai/state.json"))["ok"]                              # Suvai Agent's own data is not visible
 
 
 async def test_there_is_no_network_unless_it_is_a_dependency_install(box):
@@ -129,7 +129,7 @@ async def test_environment_secrets_do_not_pass_and_home_is_inside_the_sandbox(bo
     r = await run(box, 'echo "[$MY_API_KEY][$AWS_SECRET_ACCESS_KEY][$HOME]"; env | sort')
     assert r["ok"] and "[][][/tmp/home]" in r["output"] and "sk-secret" not in r["output"] and "aws-secret" not in r["output"]
     names = {l.split("=", 1)[0] for l in r["output"].splitlines() if "=" in l and not l.startswith("[")}
-    assert names <= {"PATH", "HOME", "TMPDIR", "LANG", "TERM", "PYTHONUNBUFFERED", "NO_COLOR", "ZEUS_SANDBOX", "PWD", "SHLVL", "_", "OLDPWD", "VIRTUAL_ENV"}, names
+    assert names <= {"PATH", "HOME", "TMPDIR", "LANG", "TERM", "PYTHONUNBUFFERED", "NO_COLOR", "SUVAI_SANDBOX", "PWD", "SHLVL", "_", "OLDPWD", "VIRTUAL_ENV"}, names
 
 
 async def test_the_projects_own_venv_python_and_the_python_shim_work(box):
@@ -172,16 +172,16 @@ async def test_it_fails_closed_when_bubblewrap_is_missing_and_says_how_to_instal
     monkeypatch.setattr(shutil, "which", lambda n, *a, **k: None if n == "bwrap" else real_which(n, *a, **k))
     box.ctx.sandbox = sbx.Sandbox(str(box.proj))                                         # (a new one: the check of the other one is remembered for a minute)
     r = await run(box, "touch ran.txt")                                                 # AC5
-    assert not r["ok"] and r["output"].startswith("Blocked: The sandbox cannot start") and "sudo apt install bubblewrap" in r["output"] and "ZEUS_SANDBOX=off" in r["output"]
+    assert not r["ok"] and r["output"].startswith("Blocked: The sandbox cannot start") and "sudo apt install bubblewrap" in r["output"] and "SUVAI_SANDBOX=off" in r["output"]
     assert not (box.proj / "ran.txt").exists()                                          # it did not run, and nothing fell back by itself
     assert (await box.call("execute_code", code="print(1)"))["output"].startswith("Blocked: The sandbox cannot start")
 
 
 def test_the_owner_can_switch_it_off_and_nothing_else_does(monkeypatch):
-    monkeypatch.delenv("ZEUS_SANDBOX", raising=False)
+    monkeypatch.delenv("SUVAI_SANDBOX", raising=False)
     assert sbx.backend_from(None) == "bwrap" and sbx.backend_from("garbage") == "bwrap" and sbx.backend_from("bwrap") == "bwrap"
     assert sbx.backend_from("off") == "off"
-    monkeypatch.setenv("ZEUS_SANDBOX", "off")
+    monkeypatch.setenv("SUVAI_SANDBOX", "off")
     assert sbx.backend_from("bwrap") == "off"
 
 
@@ -189,7 +189,7 @@ def test_the_setting_is_kept_and_validated(client):
     assert client.get("/api/settings").json()["sandbox"] in ("bwrap", "off")
     assert client.put("/api/settings", json={"sandbox": "docker"}).status_code == 400
     r = client.put("/api/settings", json={"sandbox": "off"}).json()
-    assert r["sandbox"] == "off" or os.environ.get("ZEUS_SANDBOX")                         # (an environment value wins)
+    assert r["sandbox"] == "off" or os.environ.get("SUVAI_SANDBOX")                         # (an environment value wins)
     assert client.put("/api/settings", json={"sandbox": "bwrap"}).status_code == 200
 
 

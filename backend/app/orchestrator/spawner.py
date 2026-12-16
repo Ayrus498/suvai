@@ -98,11 +98,11 @@ class Spawner:
             try:
                 if repo:
                     others = [k for k in lm.active() if k != child_id]
-                    base = await asyncio.to_thread(gitwork.snapshot, path, f"Zeus-Agent: base of {child_id}")
+                    base = await asyncio.to_thread(gitwork.snapshot, path, f"Suvai Agent: base of {child_id}")
                     fields["base"] = base
                     if others:                                                            # another child is active: this one gets its own worktree and branch
-                        branch = f"zeus/{parent.pipeline}/{child_id}"
-                        wt = Path(path) / ".zeus" / "worktrees" / child_id
+                        branch = f"suvai/{parent.pipeline}/{child_id}"
+                        wt = Path(path) / ".suvai" / "worktrees" / child_id
                         await asyncio.to_thread(gitwork.add_worktree, path, wt, branch, base)
                         fields.update(branch=branch, worktree=str(wt), in_main=False)
                         cs = child.load()
@@ -169,8 +169,8 @@ class Spawner:
             if await asyncio.to_thread(gitwork.is_repo, path) and rec.get("base"):
                 scope = [*rec["write_set"], f"{child.docs_rel}/"]
                 source = rec["worktree"] if rec.get("worktree") else path                  # the child's files are in its worktree, or in the project folder
-                tip = await asyncio.to_thread(gitwork.scope_commit, path, source, scope, f"Zeus-Agent: {child.pipeline} ({status})")
-                branch = branch or f"zeus/{par['pipeline']}/{child.pipeline}"
+                tip = await asyncio.to_thread(gitwork.scope_commit, path, source, scope, f"Suvai Agent: {child.pipeline} ({status})")
+                branch = branch or f"suvai/{par['pipeline']}/{child.pipeline}"
                 await asyncio.to_thread(gitwork.set_branch, path, branch, tip)
                 changed = await asyncio.to_thread(gitwork.changed_files, path, "HEAD", tip)
         except (gitwork.GitError, OSError) as e:

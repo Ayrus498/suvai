@@ -14,7 +14,7 @@ const TOOLS = ["list_files", "read_file", "search_files", "create_file", "edit_f
 
 /** Where a new entry is saved, written out so the user sees the folder that will hold it. */
 export const kitPath = (kind: "agent" | "skill", scope: "project" | "user", projectPath: string | undefined, home: string | undefined) =>
-  `${scope === "project" && projectPath ? tidyPath(projectPath, home) : "~"}/.zeus/${kind}s/${kind === "agent" ? "<name>.md" : "<name>/SKILL.md"}`;
+  `${scope === "project" && projectPath ? tidyPath(projectPath, home) : "~"}/.suvai/${kind}s/${kind === "agent" ? "<name>.md" : "<name>/SKILL.md"}`;
 
 /** The "New agent" and "Skills" windows: what exists, and a form to add one. An agent is a persona a chat can start with; a skill is instructions the agent loads when a task matches. */
 export function KitDialog() {

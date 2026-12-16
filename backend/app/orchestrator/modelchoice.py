@@ -1,4 +1,4 @@
-"""Which model each phase of the Orchestrator uses, chosen by Zeus-Agent from the models that are installed: the best one for the job that fits this computer. There is no "default" for the owner to
+"""Which model each phase of the Orchestrator uses, chosen by Suvai Agent from the models that are installed: the best one for the job that fits this computer. There is no "default" for the owner to
 pick; the owner can switch a phase to another model, and switch back to the recommendation. Pure: it scores profiles (agents/router.py) and says why."""
 from __future__ import annotations
 

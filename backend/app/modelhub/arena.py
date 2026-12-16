@@ -2,7 +2,7 @@
 
 Data: Arena's public human-preference leaderboard (CC BY 4.0, Arena Intelligence) as filtered by https://freellmarena.com, which adds parameter
 counts and architecture numbers read from the official Hugging Face repositories, a catalogue of graphics cards with memory bandwidth, and
-speeds calibrated on real llama.cpp runs. Zeus-Agent is not affiliated with either. A snapshot ships in `data/arena_snapshot.json`; `fetch`
+speeds calibrated on real llama.cpp runs. Suvai Agent is not affiliated with either. A snapshot ships in `data/arena_snapshot.json`; `fetch`
 refreshes it from https://freellmarena.com/data.json on request and keeps the last good copy in the settings table.
 
 Privacy: the refresh is one plain GET of a public file; nothing about the user, the machine or the projects is sent.
@@ -31,10 +31,10 @@ COST_MS = {"denso": 1.0, "moe": 2.8}                   # fixed cost per token (m
 READ_TPS = 8                                           # tokens/s a person reads comfortably
 QUANTS = [("Q2_K", 0.40, 56.5, 8.82), ("Q3_K_M", 0.50, 10.5, 4.72), ("Q4_K_M", 0.606, 2.82, 1.20), ("Q5_K_M", 0.711, 0.91, 0.40),
           ("Q6_K", 0.82, 0.35, 0.16), ("Q8_0", 1.0625, 0.04, 0.02), ("F16", 2.0, 0.0, 0.0)]
-# What Zeus-Agent can run: text and vision models. (Image, video and audio models are on the website, not here.)
+# What Suvai Agent can run: text and vision models. (Image, video and audio models are on the website, not here.)
 ACTIVITIES = {
     "code": {"label": "Coding", "arena": "WebDev", "blurb": "Writing and fixing code, building web apps. Arena's WebDev ranking."},
-    "agentcode": {"label": "Agentic coding", "arena": "Agent coding", "blurb": "Coding with tools over many steps: reading files, running commands, fixing tests. What Zeus-Agent does."},
+    "agentcode": {"label": "Agentic coding", "arena": "Agent coding", "blurb": "Coding with tools over many steps: reading files, running commands, fixing tests. What Suvai Agent does."},
     "agent": {"label": "Agents", "arena": "Agents", "blurb": "Long tool-using tasks beyond code: planning, research, operating software."},
     "chat": {"label": "Chat & reasoning", "arena": "Chat", "blurb": "General questions, writing, explanations and reasoning."},
     "vision": {"label": "Vision", "arena": "Vision", "blurb": "Understanding screenshots, diagrams and photos."},
@@ -93,7 +93,7 @@ async def fetch(db=None, force: bool = False) -> dict:
     err = None
     if force:
         try:
-            async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers={"User-Agent": "zeus-agent"}) as c:
+            async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers={"User-Agent": "suvai-agent"}) as c:
                 r = await c.get(URL)
                 r.raise_for_status()
             data = normalize(r.json())
@@ -106,7 +106,7 @@ async def fetch(db=None, force: bool = False) -> dict:
                     except Exception:  # noqa: BLE001
                         pass
                 return data
-            err = "freellmarena.com returned data Zeus-Agent could not read."
+            err = "freellmarena.com returned data Suvai Agent could not read."
         except (httpx.HTTPError, ValueError, OSError) as e:
             err = f"Could not reach freellmarena.com ({type(e).__name__})."
     data = None

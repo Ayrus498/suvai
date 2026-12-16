@@ -1,26 +1,39 @@
 #!/bin/sh
-# Creates the Python virtualenv for the Zeus-Agent backend next to the installed resources.
+# Creates the Python virtualenv for the Suvai Agent backend next to the installed resources.
 # The package carries its own Python ($RES/python) and every dependency as wheels ($RES/wheelhouse, the backend's and the document converter's), so nothing is needed from the system
 # (no python3, no python3-venv, no network). A system Python and PyPI are only a fallback for packages built without the bundled ones.
 set -e
-RES="${ZEUS_RES_DIR:-/usr/lib/zeus}"
+RES="${SUVAI_RES_DIR:-/usr/lib/suvai}"
 if [ -f "$RES/backend/requirements.txt" ]; then
     PYBIN="$RES/python/bin/python3"
     [ -x "$PYBIN" ] || PYBIN="$(command -v python3 || true)"
     if [ -z "$PYBIN" ]; then
-        echo "zeus: no Python found (the package's own Python is missing and python3 is not installed); install python3 and python3-venv, then run: sudo dpkg-reconfigure zeus" >&2
+        echo "suvai: no Python found (the package's own Python is missing and python3 is not installed); install python3 and python3-venv, then run: sudo dpkg-reconfigure suvai" >&2
         exit 0
     fi
     rm -rf "$RES/venv"
-    "$PYBIN" -m venv "$RES/venv" || { echo "zeus: could not create the Python environment with $PYBIN (is python3-venv installed?)" >&2; exit 0; }
+    "$PYBIN" -m venv "$RES/venv" || { echo "suvai: could not create the Python environment with $PYBIN (is python3-venv installed?)" >&2; exit 0; }
     PIP="$RES/venv/bin/pip install --quiet --disable-pip-version-check"
     if [ -d "$RES/wheelhouse" ] && $PIP --no-index --find-links "$RES/wheelhouse" -r "$RES/backend/requirements.txt"; then
         :
     else
         # Bundled wheels don't match this Python (only possible with a system Python): fall back to PyPI.
-        echo "zeus: bundled wheels not usable with $("$RES/venv/bin/python" --version 2>&1); installing from PyPI..." >&2
+        echo "suvai: bundled wheels not usable with $("$RES/venv/bin/python" --version 2>&1); installing from PyPI..." >&2
         $PIP --timeout 60 --retries 5 -r "$RES/backend/requirements.txt" \
-            || echo "zeus: WARNING - could not install backend dependencies. Run: sudo $RES/venv/bin/pip install -r $RES/backend/requirements.txt" >&2
+            || echo "suvai: WARNING - could not install backend dependencies. Run: sudo $RES/venv/bin/pip install -r $RES/backend/requirements.txt" >&2
     fi
+fi
+
+# Zeus-Agent, the earlier name of this tool, left data in home folders (~/.zeus, ~/.local/share/zeus). Moving it to the new names now means removing the old package later cannot wipe it.
+# Each user's folders are moved AS THAT USER (nothing is merged or overwritten; a failure leaves the old folders where they are).
+PY="$RES/venv/bin/python"
+if [ -x "$PY" ] && command -v runuser >/dev/null 2>&1; then
+    getent passwd | while IFS=: read -r name _ uid _ _ home _; do
+        case "$uid" in ''|*[!0-9]*) continue ;; esac
+        if [ "$uid" -ne 0 ] && { [ "$uid" -lt 1000 ] || [ "$uid" -ge 65534 ]; }; then continue; fi
+        [ -e "$home/.zeus" ] || [ -e "$home/.local/share/zeus" ] || continue
+        runuser -u "$name" -- env -i HOME="$home" PATH=/usr/sbin:/usr/bin:/sbin:/bin PYTHONPATH="$RES/backend" PYTHONDONTWRITEBYTECODE=1 \
+            "$PY" -c "import app.core.config" </dev/null >/dev/null 2>&1 || true
+    done
 fi
 exit 0

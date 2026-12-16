@@ -1,12 +1,12 @@
 from __future__ import annotations
-"""Projects are references to real folders; Zeus-Agent never copies project content."""
+"""Projects are references to real folders; Suvai Agent never copies project content."""
 import json
 import os
 import subprocess
 from pathlib import Path
 
 from ..toolchain.permissions import IGNORE, PathViolation, resolve_in_workspace
-from ..core import config
+from ..core import config, legacy
 from ..core.database import Database, now
 
 
@@ -38,7 +38,8 @@ class ProjectManager:
     def add(self, path: str, kind: str = "chat") -> dict:
         p = self.validate(path)
         if self.is_scratch(str(p)):
-            raise ProjectError("that is Zeus-Agent's own scratch folder: choose a folder of your own")
+            raise ProjectError("that is Suvai Agent's own scratch folder: choose a folder of your own")
+        legacy.move_project(p)
         row = self.by_path(str(p))
         if row:
             self.db.x("UPDATE projects SET last_opened=? WHERE id=?", (now(), row["id"]))
@@ -55,7 +56,7 @@ class ProjectManager:
         """Projects that already have an Orchestrator pipeline (from before the two kinds were kept apart) are Orchestrator projects."""
         n = 0
         for r in self.db.q("SELECT id, path FROM projects WHERE kind='chat'"):
-            if (Path(r["path"]) / ".zeus" / "orchestrator" / "state.json").is_file() and not self.is_scratch(r["path"]):
+            if (Path(r["path"]) / ".suvai" / "orchestrator" / "state.json").is_file() and not self.is_scratch(r["path"]):
                 self.set_kind(r["id"], "orchestrator")
                 n += 1
         return n
@@ -109,7 +110,7 @@ class ProjectManager:
         return self.get(pid)
 
     def prune_missing(self) -> list[str]:
-        """Forget the projects whose folder is gone (deleted or moved): their conversations in the database go with them. The database is only an index of what is in the folders' `.zeus`, so
+        """Forget the projects whose folder is gone (deleted or moved): their conversations in the database go with them. The database is only an index of what is in the folders' `.suvai`, so
         nothing is lost that was not already lost with the folder; open the folder again and its history is read back. Returns the names forgotten."""
         gone = []
         for r in self.db.q("SELECT id, name, path FROM projects"):

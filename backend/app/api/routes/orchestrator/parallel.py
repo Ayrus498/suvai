@@ -23,7 +23,7 @@ def mount(r, o) -> None:
 
     @r.post("/api/orchestrator/{pid}/merge/approve")
     async def approve_merge(pid: int, request: Request, pipeline: str = "main"):
-        """The owner approves the merge step: the children's branches are merged, in the order of the plan, into a new branch `zeus/<pipeline>/merged`. A child whose tests failed is never merged. A conflict
+        """The owner approves the merge step: the children's branches are merged, in the order of the plan, into a new branch `suvai/<pipeline>/merged`. A child whose tests failed is never merged. A conflict
         stops it and lists the files. Nothing is committed to your branch and nothing is pushed."""
         require_local_caller(request)
         proj, store = store_of(pid, pipeline)

@@ -35,7 +35,7 @@ from ..workspace.activity import Activity
 from ..workspace.runtime import SessionRuntime
 from ..workspace.sessions import SessionManager
 from ..workspace.state import StateStore
-from ..workspace.zeusdir import ZeusFiles
+from ..workspace.suvaidir import SuvaiFiles
 
 
 class ApiContext:
@@ -45,8 +45,8 @@ class ApiContext:
         self.projects, self.sessions, self.activity = ProjectManager(db), SessionManager(db), Activity(db)
         self.runner, self.tools = Runner(), ToolEngine()
         self.downloads = DownloadManager(db)
-        self.zfiles = zfiles = ZeusFiles(db)
-        self.restored = zfiles.restore_home()          # settings from ~/.zeus; the conversations of each known folder and of the chats with no folder
+        self.zfiles = zfiles = SuvaiFiles(db)
+        self.restored = zfiles.restore_home()          # settings from ~/.suvai; the conversations of each known folder and of the chats with no folder
         self.projects.prune_missing()                  # a folder that was deleted is forgotten, with its conversations here (the index follows the folders)
         self.projects.backfill_kinds()                 # projects that already have a pipeline are Orchestrator projects
         self.sessions.files = zfiles
@@ -74,10 +74,10 @@ class ApiContext:
 
     @staticmethod
     def client_of(request: Request) -> str:
-        return "cli" if request.headers.get("x-zeus-client") == "cli" else "gui"
+        return "cli" if request.headers.get("x-suvai-client") == "cli" else "gui"
 
     def record_state(self, sid: int | None = None, client: str | None = None) -> None:
-        """Remember which conversation, project and model was last used (~/.zeus/state.json)."""
+        """Remember which conversation, project and model was last used (~/.suvai/state.json)."""
         try:
             doc: dict = {"client": client} if client else {}
             sess = self.sessions.get(sid) if sid else None
@@ -100,7 +100,7 @@ class ApiContext:
                 raise HTTPException(404, "unknown session")
             rt = self.runtimes[sid] = SessionRuntime(sid, self.project_perms(self.projects.get(s["project_id"])))
             if layout.valid_uid(s.get("uid")):
-                rt.log = EventLog(s["uid"], lambda: self.event_file(sid), lambda: os.environ.get("ZEUS_EVENT_LOG", "").lower() != "off" and self.db.get_setting("event_log") != "off")
+                rt.log = EventLog(s["uid"], lambda: self.event_file(sid), lambda: os.environ.get("SUVAI_EVENT_LOG", "").lower() != "off" and self.db.get_setting("event_log") != "off")
         return self.runtimes[sid]
 
     def event_file(self, sid: int) -> Path:

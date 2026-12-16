@@ -22,7 +22,7 @@ def test_a_document_gets_properties_links_and_keeps_what_the_agent_wrote(tmp_pat
     out = ob.normalize("# Requirements\n\nThe app adds numbers.\n", st, 1, "calc")
     props, raw, body = ob.split(out)
     assert out.startswith("---\n") and props["title"] == "Requirements - calc" and props["stage"] == "1" and props["project"] == "calc" and props["pipeline"] == "main"
-    assert "zeus/requirements" in props["tags"] and props["aliases"] == "[Requirements]" and re.match(r"\d{4}-\d\d-\d\d", props["created"]) and "updated" in props
+    assert "suvai/requirements" in props["tags"] and props["aliases"] == "[Requirements]" and re.match(r"\d{4}-\d\d-\d\d", props["created"]) and "updated" in props
     assert "## Related" in body and "[[02-system-spec]] (next)" in body and "[[index|Index]]" in body and body.startswith("# Requirements")
     again = ob.normalize(out, st, 1, "calc")
     assert again.count("## Related") == 1 and again.count("created:") == 1 and again.count("updated:") == 1                       # (running it again changes nothing but the date)
@@ -100,7 +100,7 @@ def test_the_changelog_and_the_run_report_have_properties_too(orch):
         approve(orch, n)
     settle(orch)
     orch.post(f"/api/orchestrator/{orch.pid}/change", json={"text": "tweak the wording", "from_stage": 1})
-    assert (orch.p / "docs" / "CHANGELOG.md").read_text().startswith("---\ntitle: Changelog - ") and "zeus/changelog" in (orch.p / "docs" / "CHANGELOG.md").read_text()
+    assert (orch.p / "docs" / "CHANGELOG.md").read_text().startswith("---\ntitle: Changelog - ") and "suvai/changelog" in (orch.p / "docs" / "CHANGELOG.md").read_text()
     rid = orch.get(f"/api/orchestrator/{orch.pid}").json()["current_run"]
     orch.post(f"/api/orchestrator/{orch.pid}/runs/{rid}/report/export")
     assert (orch.p / "docs" / "08-run-report.md").read_text().startswith("---\ntitle: Run report - ")
@@ -133,7 +133,7 @@ def test_only_obsidian_addresses_are_ever_handed_to_the_system():
 
 
 # ------------------------------------------------------------------ the Doxygen skill
-def test_the_doxygen_skill_comes_with_zeus_agent():
+def test_the_doxygen_skill_comes_with_suvai_agent():
     sk = next(s for s in agentkit.list_skills(None) if s["slug"] == "doxygen")
     assert sk["scope"] == "builtin" and "@brief" in sk["instructions"] and "@param" in sk["instructions"] and "Doxyfile" in sk["instructions"] and "doxygen" in sk["tags"]
 
@@ -153,7 +153,7 @@ def test_the_implementation_and_debug_stages_always_get_the_doxygen_skill(orch):
     assert "Doxygen comments" not in [p["skill"]["name"] for p in pl.pick_skills(Ctx, store, state, 2)]
 
 
-def test_the_obsidian_skill_comes_with_zeus_agent_and_the_document_phases_always_get_it(orch):
+def test_the_obsidian_skill_comes_with_suvai_agent_and_the_document_phases_always_get_it(orch):
     from app.orchestrator.pipeline import Pipeline
     from app.workspace import agentkit as ak, skillselect
     sk = next(s for s in ak.list_skills(None) if s["slug"] == "obsidian-documents")
