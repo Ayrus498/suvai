@@ -114,7 +114,7 @@ export function PromptInput() {
     const skill = sk ? skills.find((k) => k.slug === sk[1]) : undefined;
     if (skill && sk) {                                                          // /<skill> <request>: the skill's instructions go with this request
       if (running) return;
-      if (disabled) { toast(!project ? "Open a project first." : noModel ? "Select a model first." : `${engineName} is not available. Start it with ollama serve, or see zeus-agent.web.app`, "error"); return; }
+      if (disabled) { toast(!project ? "Open a project first." : noModel ? "Select a model first." : `${engineName} is not available. Start it with ollama serve, or see suvai-agent.web.app`, "error"); return; }
       deliver(typed, () => sendPrompt(sk[2].trim() || `Apply the "${skill.name}" skill to the current task.`, skill.slug)); return;
     }
     if (typed.startsWith("/") && !attachment) {                               // a command runs even without a model or while Suvai Agent works
@@ -122,7 +122,7 @@ export function PromptInput() {
       return;
     }
     if (running) return;
-    if (disabled) { toast(!project ? "Open a project first." : noModel ? "Select a model first (or type / for commands)." : `${engineName} is not available. Start it with ollama serve, or see zeus-agent.web.app`, "error"); return; }
+    if (disabled) { toast(!project ? "Open a project first." : noModel ? "Select a model first (or type / for commands)." : `${engineName} is not available. Start it with ollama serve, or see suvai-agent.web.app`, "error"); return; }
     if (attachment) { const note = text.trim(), n = Number(rounds), v = verifier; deliver(note, () => sendMission({ note, rounds: n, verifier: v })); return; }
     const t = text.trim();
     if (!t) return;

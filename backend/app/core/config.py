@@ -30,5 +30,5 @@ MAX_OUTPUT_CHARS = 20_000
 VERSION = "0.2.1"
 FOUNDER = "Ayrus498"
 GITHUB_URL = "https://github.com/Ayrus498/suvai"
-WEBSITE_URL = "https://zeus-agent.web.app/"
+WEBSITE_URL = "https://suvai-agent.web.app/"
 LICENSE_NAME = "MIT"

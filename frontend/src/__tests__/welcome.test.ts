@@ -20,5 +20,5 @@ describe("ollamaUnavailable (the New chat setup notice)", () => {
     expect(ollamaUnavailable(status(false))).toBe(true);
     expect(ollamaUnavailable(status(true))).toBe(false);
   });
-  it("points at the Suvai Agent website, which the backend allows to be opened", () => expect(SETUP_URL).toBe("https://zeus-agent.web.app/"));
+  it("points at the Suvai Agent website, which the backend allows to be opened", () => expect(SETUP_URL).toBe("https://suvai-agent.web.app/"));
 });

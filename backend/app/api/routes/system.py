@@ -58,7 +58,7 @@ def router(ctx) -> APIRouter:
         zfiles.write_home()
         return await get_settings()
 
-    OPEN_OK = re.compile(r"https://(?:(?:www\.|docs\.)?ollama\.com|github\.com/(?:ollama|Ayrus498/suvai)|(?:www\.)?huggingface\.co|freellmarena\.com|zeus-agent\.web\.app)(?:[/?#][^\s]*)?")
+    OPEN_OK = re.compile(r"https://(?:(?:www\.|docs\.)?ollama\.com|github\.com/(?:ollama|Ayrus498/suvai)|(?:www\.)?huggingface\.co|freellmarena\.com|suvai-agent\.web\.app)(?:[/?#][^\s]*)?")
 
     @r.post("/api/open-url")
     async def open_url(b: UrlReq):

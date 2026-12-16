@@ -1139,7 +1139,7 @@ class Cli:
                 except ApiError:
                     pass
         if not self.engine_ok:
-            self.c.print(Text(f"  Ollama is not connected ({self.ollama.get('error', 'unknown')}). Start it with `ollama serve`, or set the endpoint in /settings. Setup steps: https://zeus-agent.web.app", style=WARN))
+            self.c.print(Text(f"  Ollama is not connected ({self.ollama.get('error', 'unknown')}). Start it with `ollama serve`, or set the endpoint in /settings. Setup steps: https://suvai-agent.web.app", style=WARN))
         elif not self.installed:
             self.c.print(Text("  No models available yet. Open /settings → Models → Download a model.", style=WARN))
         app_task = asyncio.create_task(self.ui.run())

@@ -10,7 +10,7 @@ import { nounFor } from "../../lib/words";
 import type { KitItem, ModelInfo, OllamaStatus } from "../../services/types";
 
 const PRESETS = [8192, 16384, 32768, 65536];
-export const SETUP_URL = "https://zeus-agent.web.app/";
+export const SETUP_URL = "https://suvai-agent.web.app/";
 
 /** True once Ollama's status has been read and it is not reachable (nothing is claimed while the status is still loading). */
 export const ollamaUnavailable = (ollama: OllamaStatus | null) => !!ollama && !ollama.connected;
@@ -73,7 +73,7 @@ export function NewChatDialog() {
           <div className="rounded-md border border-warn/50 bg-warn/10 px-3 py-2 text-xs" data-testid="no-ollama-notice">
             <div className="font-medium text-warn">Ollama is not available on this computer.</div>
             <p className="mt-1 text-muted">Suvai Agent runs its models with Ollama. Install it and start it (<span className="font-mono">ollama serve</span>), then come back. Step-by-step setup:</p>
-            <div className="mt-1"><ExternalLink href={SETUP_URL}>zeus-agent.web.app</ExternalLink></div>
+            <div className="mt-1"><ExternalLink href={SETUP_URL}>suvai-agent.web.app</ExternalLink></div>
           </div>)}
         {agents.length > 0 && (
           <div><div className="mb-1 text-xs text-muted">Agent</div>

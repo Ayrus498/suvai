@@ -178,7 +178,7 @@ def gui_resume_and_wording(c):
     expect(state_sid() == session_id, f"Resume should reopen the session in the folder ({session_id}): {state_sid()}")
 
 
-@case("gui", "New chat while Ollama is not running points to zeus-agent.web.app for the setup steps")
+@case("gui", "New chat while Ollama is not running points to suvai-agent.web.app for the setup steps")
 def gui_new_chat_without_ollama(c):
     import json
     pg = c.page
@@ -197,7 +197,7 @@ def gui_new_chat_without_ollama(c):
         pg.get_by_test_id("no-ollama-notice").wait_for(timeout=20000)
         note = pg.get_by_test_id("no-ollama-notice")
         link = note.locator("a")
-        expect(link.count() == 1 and link.get_attribute("href") == "https://zeus-agent.web.app/", f"the notice should link to the setup steps: {note.inner_text()}")
+        expect(link.count() == 1 and link.get_attribute("href") == "https://suvai-agent.web.app/", f"the notice should link to the setup steps: {note.inner_text()}")
         expect("Ollama is not available" in note.inner_text() and "llama.cpp" not in note.inner_text(), "the notice should say what is missing")
         expect(pg.get_by_test_id("chat-setup-start").is_enabled(), "the chat can still be started: the model can be chosen later")
     finally:
