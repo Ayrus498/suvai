@@ -161,13 +161,39 @@ def test_renderer_ui_mode_previews_while_streaming_then_commits_one_card():
     buf = io.StringIO()
     r = Renderer(Console(file=buf, width=60, force_terminal=True, color_system=None), ui)
     r.handle({"type": "token", "text": "Hello wor"})
-    assert buf.getvalue() == "" and ui.live[-1] == ("Hello wor", "♨ ")      # nothing committed while streaming
+    assert buf.getvalue().split() == ["♨", "Cooking…"] and ui.live[-1] == ("Hello wor", "♨ ")      # only the phase line, no text committed while streaming
     r.handle({"type": "token", "text": "ld"})
     r.handle({"type": "assistant_end", "text": "Hello world"})
     assert "Hello world" in buf.getvalue() and ui.live[-1][0] == ""
     r.handle({"type": "command_start", "run_id": "x", "command": "ls"})
     r.handle({"type": "command_output", "run_id": "x", "text": "a\nb\n"})
     assert ui.live[-1][0].startswith("$ ls") and "b" in ui.live[-1][0] and ui.live[-1][1] == ""
+
+
+def test_renderer_response_phases_preparing_cooking_served():
+    buf = io.StringIO()
+    r = Renderer(Console(file=buf, width=60, force_terminal=True, color_system=None))
+    assert r.label == "Recipe preparing…"
+    r.handle({"type": "run_start"})
+    assert "Recipe preparing…" in buf.getvalue() and "Cooking" not in buf.getvalue()
+    r.handle({"type": "token", "text": "Hi"})
+    r.handle({"type": "token", "text": " there"})
+    r.handle({"type": "tool_call", "name": "list_files", "args": {}})
+    assert r.label == "Cooking…" and buf.getvalue().count("Cooking…") == 1      # printed once per run
+    assert "Served" not in buf.getvalue()
+    r.handle({"type": "run_end", "status": "done"})
+    out = buf.getvalue()
+    assert out.index("Recipe preparing…") < out.index("Cooking…") < out.index("Served")
+    r.handle({"type": "run_start"})                                              # the next response starts over
+    assert r.label == "Recipe preparing…"
+
+
+def test_renderer_stopped_run_is_not_served():
+    buf = io.StringIO()
+    r = Renderer(Console(file=buf, width=60, force_terminal=True, color_system=None))
+    r.handle({"type": "run_start"})
+    r.handle({"type": "run_end", "status": "stopped"})
+    assert "Served" not in buf.getvalue() and "stopped" in buf.getvalue()
 
 
 def test_renderer_errors_and_mission():

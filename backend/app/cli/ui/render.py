@@ -10,7 +10,7 @@ from rich.text import Text
 
 from .cards import answer_card, clean_output, output_card, preview_text
 from .fmt import clip
-from .theme import DIM, ERR, OK, PURPLE, TAGLINE, WARN
+from .theme import DIM, ERR, OK, PHASE_COOKING, PHASE_PREPARING, PHASE_SERVED, PURPLE, WARN
 
 READ_TOOLS = {"list_files": "listed", "read_file": "read", "search_files": "searched", "git_status": "git status", "git_diff": "git diff"}
 FILE_OPS = {"create": ("✚", OK, "created"), "edit": ("✎", WARN, "edited"), "delete": ("✖", ERR, "deleted")}
@@ -44,11 +44,23 @@ class Renderer:
         self.call: dict | None = None
         self.cmd: dict | None = None
         self.cmd_done = False
+        self.cooking = False         # False: "Recipe preparing…", True: "Cooking…" (the model is producing something)
+
+    @property
+    def label(self) -> str:
+        """The phase shown next to the spinner (and in the full-screen toolbar)."""
+        return PHASE_COOKING if self.cooking else PHASE_PREPARING
+
+    def _cook(self):
+        """First sign of real work in this run: print the "Cooking…" phase once."""
+        if not self.cooking:
+            self.cooking = True
+            self._row(("  ♨ ", PURPLE), (PHASE_COOKING, f"bold {PURPLE}"))
 
     # ------------------------------------------------------------------ spinner (print mode)
     def wait(self):
         if self.ui is None and self.status is None and self.c.is_terminal:
-            self.status = self.c.status(Text(TAGLINE, style=PURPLE), spinner="dots", spinner_style=PURPLE)
+            self.status = self.c.status(Text(self.label, style=PURPLE), spinner="dots", spinner_style=PURPLE)
             self.status.start()
 
     def quiet(self):
@@ -88,7 +100,8 @@ class Renderer:
             fn(ev)
 
     def on_run_start(self, ev):
-        self.edited, self.usage = [], None
+        self.edited, self.usage, self.cooking = [], None, False
+        self._row(("  ♨ ", PURPLE), (PHASE_PREPARING, f"bold {PURPLE}"))
         self.wait()
 
     def on_model_selected(self, ev):
@@ -102,6 +115,7 @@ class Renderer:
         text = ev.get("text", "")
         if not text:
             return
+        self._cook()
         self.quiet()
         self.stream += text
         self._live(self.stream)        # print mode: nothing is shown until the message is complete and cleaned
@@ -112,6 +126,7 @@ class Renderer:
 
     # ---- tools
     def on_tool_call(self, ev):
+        self._cook()
         self._flush_answer()
         self.call = {"name": ev.get("name", "tool"), "args": ev.get("args") or {}}
         self.cmd_done = False
@@ -142,6 +157,7 @@ class Renderer:
 
     # ---- commands
     def on_command_start(self, ev):
+        self._cook()
         self.cmd = {"cmd": ev.get("command", ""), "lines": [], "buf": "", "t0": time.time()}
         self.cmd_done = False
         self._live(preview_text(self.cmd["cmd"], []), glyph="")
@@ -232,6 +248,7 @@ class Renderer:
         self.wait()
 
     def on_mission_round(self, ev):
+        self._cook()
         self.mission_round = ev.get("round", 0)
         self._row((f"▶ Round {ev.get('round')}", f"bold {PURPLE}"))
         self.wait()
@@ -264,6 +281,8 @@ class Renderer:
             self.c.print(Text("  ■ stopped", style=WARN))
         elif st == "step_limit":
             self.c.print(Text("  ■ stopped at the step limit", style=ERR))
+        else:
+            self.c.print(Text.assemble(("  ✓ ", OK), (PHASE_SERVED, f"bold {OK}")))
         u = self.usage
         if u:
             tps = f" · {u['tokens_per_sec']:.0f} tok/s" if u.get("tokens_per_sec") else ""

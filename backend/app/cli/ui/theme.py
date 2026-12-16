@@ -18,4 +18,7 @@ MARK = [
     "             ",
 ]
 
-TAGLINE = "Cooking something up…"
+# The phases of one response, shown as the spinner label and as one line each in the transcript.
+PHASE_PREPARING = "Recipe preparing…"     # the prompt is accepted; the model is loading or getting ready
+PHASE_COOKING = "Cooking…"               # the model is writing, reading files or running commands
+PHASE_SERVED = "Served"                  # the result is delivered

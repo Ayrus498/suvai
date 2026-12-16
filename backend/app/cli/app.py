@@ -302,7 +302,7 @@ class Cli:
                  ("fg:ansigreen" if ok else "fg:ansired", f"● {name}" if ok else f"● {name} offline")]
         if self.working:
             frame = SPINNER[int(time.time() * 10) % len(SPINNER)]
-            frags = [("fg:#a78bfa bold", f"  {frame} Cooking something up…"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
+            frags = [("fg:#a78bfa bold", f"  {frame} {self.r.label}"), ("fg:ansibrightblack", "   Ctrl+C to stop"), ("fg:ansibrightblack", "  ·  "), *frags[2:]]
         return FormattedText(frags)
 
     # ------------------------------------------------------------------ commands
@@ -1018,6 +1018,7 @@ class Cli:
             return
         self.shell_proc = proc
         self.working = True
+        self.r.cooking = True                                   # a /shell command is already "Cooking…"
         lines: list[str] = []
         status = "done"
         t0 = time.time()
