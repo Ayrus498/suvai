@@ -3,7 +3,7 @@
 <p align="center"><img src="docs/screenshots/00-hero.png" alt="Suvai Agent: local AI coding agent for your desktop" width="720"></p>
 
 <p align="center">
-  <a href="https://zeus-agent.web.app/"><b>🌐 Website</b></a> ·
+  <a href="https://suvai-agent.web.app/"><b>🌐 Website</b></a> ·
   <a href="https://github.com/Ayrus498/suvai/releases/latest"><b>⬇️ Download (.deb)</b></a> ·
   <a href="RELEASE_NOTES.md">Release notes</a> ·
   <a href="DEVELOPMENT_STATUS.md">Status</a> ·
@@ -56,7 +56,7 @@ your folder, and every write or command passes through a permission engine you c
 
 More screens and every command: [docs/COMMANDS.md](docs/COMMANDS.md).
 
-*Screenshots are from real runs on a demo project (model: `qwen3.5:9b` for the mission, `qwen2.5-coder:7b` for the others). The terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
+*The first screenshot is the start page of the current build (new Suvai bowl logo); the others are from real runs on a demo project (model: `qwen3.5:9b` for the mission, `qwen2.5-coder:7b` for the others). The terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
 
 ## Features
 
@@ -120,7 +120,7 @@ frontend/node_modules/.bin/tauri dev
 
 ## Build the .deb
 
-Just want to use it? Download the ready-made package from the [website](https://zeus-agent.web.app/) or the [latest release](https://github.com/Ayrus498/suvai/releases/latest). To build it yourself:
+Just want to use it? Download the ready-made package from the [website](https://suvai-agent.web.app/) or the [latest release](https://github.com/Ayrus498/suvai/releases/latest). To build it yourself:
 
 ```bash
 packaging/build-deb.sh                      # builds the stored version (file VERSION): backend tests, end-to-end tests, UI, `tauri build --bundles deb`
@@ -256,7 +256,7 @@ Not affiliated with Arena or FreeLLMArena.
 Suvai Agent runs its models with [Ollama](https://ollama.com) and is built around it: the Models window browses the whole Ollama library, downloads, unloads and uninstalls models
 (`ollama pull`, `ollama rm`), and **Auto** mode picks a coding or a reasoning model from what is installed. The chosen model is loaded as soon as you pick it (the status under the
 model dropdown shows the progress, and Enter waits for it). If Ollama is missing or not running, Suvai Agent says so and points to the setup steps at
-[zeus-agent.web.app](https://zeus-agent.web.app). In the terminal, `suvai --cli --continue` resumes the conversation you had in the desktop app, model included.
+[suvai-agent.web.app](https://suvai-agent.web.app). In the terminal, `suvai --cli --continue` resumes the conversation you had in the desktop app, model included.
 
 
 A model that is slow to answer (a large model on a CPU or a small GPU reading a long prompt) is waited for up to 30 minutes; set `SUVAI_MODEL_TIMEOUT` (seconds) to change that.
