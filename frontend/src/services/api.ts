@@ -1,4 +1,4 @@
-import type { OrchProcess, LogPage, OrchPlan, OrchHistory, OrchRestore, ChangeEntry, Execution, ModelInfo, ModelMeta, OllamaStatus, Project, Session, TreeNode, Mode, Policy, Metrics, Catalog, DownloadRow, Overview, AutoPlan, AutoPreview, MissionRow, ConvertFormats, ConvertResult, Kit, KitItem, LibraryInfo, LibraryList, LibrarySearch, AboutInfo, ResetPlan, ResetReport, MemoryInfo, ContextInfo, CompactResult, ArenaOverview, ArenaFamily, ArenaHardware, ArenaFit, SavedState, ModelLoadResult, ModelLoadState, MemoryModel, MemoryTarget, DeployView, DebugView, ConsolePage, LaunchResult, LaunchView, SkillDraft, SkillPreview, OrchActivity, OrchDocFile, OrchListing, OrchDocument, OrchPending, OrchPipeline, OrchRunDetail, OrchRunSummary, OrchStudio, OrchView, SessionWorkspace, WebProbe, UsageSessions, UsageSessionData, Unchanged } from "./types";
+import type { OrchProcess, LogPage, OrchPlan, OrchHistory, OrchRestore, ChangeEntry, Execution, ModelInfo, ModelMeta, OllamaStatus, OllamaUpdateInfo, OllamaUpdateJob, Project, Session, TreeNode, Mode, Policy, Metrics, Catalog, DownloadRow, Overview, AutoPlan, AutoPreview, MissionRow, ConvertFormats, ConvertResult, Kit, KitItem, LibraryInfo, LibraryList, LibrarySearch, AboutInfo, ResetPlan, ResetReport, MemoryInfo, ContextInfo, CompactResult, ArenaOverview, ArenaFamily, ArenaHardware, ArenaFit, SavedState, ModelLoadResult, ModelLoadState, MemoryModel, MemoryTarget, DeployView, DebugView, ConsolePage, LaunchResult, LaunchView, SkillDraft, SkillPreview, OrchActivity, OrchDocFile, OrchListing, OrchDocument, OrchPending, OrchPipeline, OrchRunDetail, OrchRunSummary, OrchStudio, OrchView, SessionWorkspace, WebProbe, UsageSessions, UsageSessionData, Unchanged } from "./types";
 
 export const API = (import.meta.env.VITE_SUVAI_API as string | undefined) ?? "http://127.0.0.1:8765";
 export const WS = API.replace(/^http/, "ws");
@@ -73,6 +73,8 @@ export const api = {
   settings: () => req<Settings>("/api/settings"),
   saveSettings: (s: Partial<Settings>) => req<Settings>("/api/settings", "PUT", s),
   ollama: () => req<OllamaStatus>("/api/ollama/status"),
+  ollamaUpdate: (refresh = false) => req<OllamaUpdateInfo>("/api/ollama/update" + q({ refresh: refresh ? "true" : undefined })),
+  installOllamaUpdate: () => req<OllamaUpdateJob>("/api/ollama/update", "POST", { approve: true }),
   autoPlan: () => req<AutoPlan>("/api/auto/plan"),
   autoPreview: (prompt: string, last_model?: string | null) => req<AutoPreview>("/api/auto/preview", "POST", { prompt, last_model }),
   autoPins: (b: { code?: string; think?: string; clear?: string[] }) => req<{ code: string | null; think: string | null }>("/api/auto/pins", "PUT", b),

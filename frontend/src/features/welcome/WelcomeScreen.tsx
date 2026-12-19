@@ -3,6 +3,7 @@ import { FolderOpen, FolderPlus, MessageSquare, RotateCcw, Workflow } from "luci
 import { Logo } from "../../components/Logo";
 import { useApp } from "../../stores/app";
 import { api } from "../../services/api";
+import { SettingsTile } from "../models/SettingsMenu";
 import { NewProjectDialog } from "../projects/ProjectsSidebar";
 import { cn } from "../../lib/utils";
 import { displayTitle, nounFor, pickResume } from "../../lib/words";
@@ -41,7 +42,7 @@ export function WelcomeScreen() {
         <p className="text-base text-muted">Local AI coding agent</p>
       </div>
 
-      <div className="grid w-[min(620px,92vw)] grid-cols-4 gap-4">
+      <div className="grid w-[min(760px,92vw)] grid-cols-5 gap-4">
         {resume ? (
           <button className={primary} onClick={() => void openConversation(resume.session)} disabled={!backendUp} data-testid="welcome-resume"
             title={`Continue where you left off: ${displayTitle(resume.session.title, rNoun)}${resume.folder ? ` (in ${resume.folder.name})` : ""}`}>
@@ -62,9 +63,10 @@ export function WelcomeScreen() {
         <button className={tile} onClick={() => setView("orchestrator")} disabled={!backendUp} data-testid="welcome-orchestrator" title="Run a full development process: requirements, design, code, tests, with your approval at each step">
           <Workflow size={38} strokeWidth={1.6} className="text-accent" /><span className={label}>Orchestrator</span>
         </button>
+        <SettingsTile className={tile} labelClass={label} disabled={!backendUp} />
       </div>
 
-      <div className="flex max-h-72 w-[min(620px,92vw)] flex-col rounded-xl border border-border bg-surface p-4 shadow-lg">
+      <div className="flex max-h-72 w-[min(760px,92vw)] flex-col rounded-xl border border-border bg-surface p-4 shadow-lg">
         <div className="mx-3 mb-1 flex items-center justify-between text-[11px] font-medium uppercase tracking-wide text-muted">
           <span>Recent</span>
           {resume && <button className="cursor-pointer normal-case tracking-normal text-accent hover:underline" onClick={newChat} disabled={!backendUp} data-testid="welcome-start-new">Start a new chat</button>}

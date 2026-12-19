@@ -73,7 +73,7 @@ export interface DownloadRow {
 }
 export interface Overview {
   connected: boolean; version?: string; endpoint: string; error?: string;
-  installed: ModelInfo[]; loaded: LoadedModel[]; downloads: DownloadRow[];
+  installed: ModelInfo[]; loaded: LoadedModel[]; downloads: DownloadRow[]; platform?: string; incompatible?: Record<string, string>;
   hardware: { gpu: { total: number; free: number; name: string } | null; ram_total: number | null; ram_available: number | null };
 }
 export interface AboutInfo {
@@ -233,3 +233,5 @@ export interface ConsolePage { lines: ConsoleLine[]; first: number; last: number
 
 /** One message of the conversation beside the pipeline: what you sent (request, feedback, change request, debug report) and what came back. */
 export interface ThreadMsg { id: string; role: "user" | "system"; kind: "request" | "feedback" | "change" | "debug" | "stage" | "approved" | "note"; text: string; at: number; stage?: number; ref?: string; status?: string }
+export interface OllamaUpdateJob { state: "idle" | "running" | "done" | "failed"; message: string; version: string | null; started: number | null; percent: number | null }
+export interface OllamaUpdateInfo { connected: boolean; current: string | null; latest: string | null; update_available: boolean; can_auto_update: boolean; blocker: string | null; download_url: string; command: string; job: OllamaUpdateJob }

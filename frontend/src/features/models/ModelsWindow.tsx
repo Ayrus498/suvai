@@ -1,3 +1,4 @@
+import { OPEN_OLLAMA_UPDATE } from "./OllamaUpdateDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as D from "@radix-ui/react-dialog";
 import { Award, ChevronDown, ChevronRight, Boxes, ChevronsDownUp, ChevronsUpDown, Loader2, RefreshCw, Search, X } from "lucide-react";
@@ -111,7 +112,9 @@ export function ModelsWindow() {
             <D.Title className="text-sm font-semibold">Models</D.Title>
             <span className="flex items-center gap-1.5 text-xs text-muted"><span className={cn("h-2 w-2 rounded-full", ov?.connected ? "bg-ok" : "bg-danger")} />
               {ov ? (ov.connected ? `Ollama ${ov.version ?? ""} · ${ov.installed.length} installed` : "Ollama not detected") : "Reading Ollama…"}</span>
-            <D.Close className="ml-auto cursor-pointer rounded p-1 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Close"><X size={16} /></D.Close>
+            {ov?.connected && <button type="button" className="ml-auto cursor-pointer rounded-md border border-border px-2 py-0.5 text-[11px] text-muted hover:text-foreground" data-testid="check-ollama-update"
+              onClick={() => window.dispatchEvent(new Event(OPEN_OLLAMA_UPDATE))}>Check for Ollama update</button>}
+            <D.Close className={cn(ov?.connected ? "" : "ml-auto", "cursor-pointer rounded p-1 text-muted hover:bg-surface-2 hover:text-foreground")} aria-label="Close"><X size={16} /></D.Close>
           </header>
           <div className="flex min-h-0 flex-1">
             {/* ------------------------------------------------ left: search + families */}
@@ -178,7 +181,7 @@ export function ModelsWindow() {
             <main className="min-w-0 flex-1 overflow-auto p-5">
               {sel === ARENA ? <ArenaPanel /> : !ov ? <div className="text-xs text-muted">Reading Ollama state…</div> : (
                 <div className="space-y-4">
-                  <Downloads rows={ov.downloads} />
+                  <Downloads rows={ov.downloads} incompatible={ov.incompatible} />
                   {sel === OVERVIEW || !selected || !catalog ? (
                     <>
                       {(!ov.connected || ov.installed.length === 0) && <SetupGuide connected={ov.connected} error={ov.error} endpoint={ov.endpoint} hasModels={ov.installed.length > 0} />}

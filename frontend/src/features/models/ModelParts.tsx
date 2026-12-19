@@ -27,7 +27,7 @@ export function Chip({ children, cls, title }: { children: React.ReactNode; cls?
 }
 
 /* ---------------------------------------------------------------- downloads */
-export function Downloads({ rows }: { rows: DownloadRow[] }) {
+export function Downloads({ rows, incompatible }: { rows: DownloadRow[]; incompatible?: Record<string, string> }) {
   const { pullModel, cancelDownload, dismissDownload } = useApp();
   if (!rows.length) return null;
   return (
@@ -45,7 +45,7 @@ export function Downloads({ rows }: { rows: DownloadRow[] }) {
                 <Chip cls={bad ? "bg-danger/15 text-danger" : d.status === "completed" ? "bg-ok/15 text-ok" : undefined}>{d.status}</Chip>
                 <span className="ml-auto flex shrink-0 gap-1">
                   {active && <Button size="sm" variant="outline" onClick={() => void cancelDownload(d.id)}>Cancel</Button>}
-                  {(bad || d.status === "cancelled") && <Button size="sm" variant="secondary" onClick={() => void pullModel(d.model)}><RotateCw size={11} /> Retry</Button>}
+                  {(bad || d.status === "cancelled") && <Button size="sm" variant="secondary" disabled={!!incompatible?.[d.model]} title={incompatible?.[d.model]} onClick={() => void pullModel(d.model)}><RotateCw size={11} /> Retry</Button>}
                   {!active && <button aria-label="Dismiss" title="Remove from list" className="cursor-pointer rounded p-1 text-muted hover:text-foreground" onClick={() => void dismissDownload(d.id)}><X size={12} /></button>}
                 </span>
               </div>
@@ -118,6 +118,15 @@ export function Installed({ ov, catalog }: { ov: Overview; catalog: Catalog | nu
 }
 
 /* ---------------------------------------------------------------- version rows */
+/** Why this version cannot run on this computer (MLX builds are for Apple-silicon Macs), or null. */
+export function incompatibleReason(tag: string, ov: Overview): string | null {
+  const learned = ov.incompatible?.[tag];
+  if (learned) return learned;
+  if (ov.platform && ov.platform !== "macOS" && /(?:^|[-_:.])mlx(?:$|[-_:.])/i.test(tag))
+    return `Not compatible with this computer: it needs the MLX runtime, which Ollama only provides on Apple-silicon Macs (this one runs ${ov.platform}).`;
+  return null;
+}
+
 export function TagRow({ t, family, ov, dl }: { t: CatalogModel["tags"][number]; family: string; ov: Overview; dl?: DownloadRow }) {
   const { pullModel, unloadModel } = useApp();
   const installedNames = new Set(ov.installed.map((m) => norm(m.name)));
@@ -128,8 +137,9 @@ export function TagRow({ t, family, ov, dl }: { t: CatalogModel["tags"][number];
   const label = t.tag.slice(family.length + 1) || t.tag;
   const pl = PLACEMENT_LABEL[place];
   const active = dl && ACTIVE.includes(dl.status);
+  const blocked = incompatibleReason(t.tag, ov);
   return (
-    <div className="flex items-center gap-2 py-1 text-xs">
+    <div className="py-1 text-xs"><div className="flex items-center gap-2">
       <span className="min-w-0 flex-1 truncate font-mono">{label}{t.latest && label !== "latest" && <span className="ml-1 text-[10px] text-muted">(latest)</span>}</span>
       <span className="w-14 shrink-0 text-right font-mono text-muted">{t.size_gb > 0 ? fmtGb(t.size_gb) : "–"}</span>
       <span className="w-[62px] shrink-0 text-center">{pl.text && !installed ? <Chip cls={pl.cls} title={pl.hint}>{pl.text}</Chip> : null}</span>
@@ -138,8 +148,10 @@ export function TagRow({ t, family, ov, dl }: { t: CatalogModel["tags"][number];
           : installed ? <>
               {loadedHit ? <Button size="sm" variant="outline" onClick={() => void unloadModel(loadedName)}><PowerOff size={11} /> Unload</Button> : <Chip cls="bg-ok/15 text-ok"><Check size={10} className="mr-0.5 inline" />installed</Chip>}
             </>
-          : <Button size="sm" disabled={!ov.connected} title={ov.connected ? `Download ${t.tag}${t.size_gb > 0 ? ` (~${fmtGb(t.size_gb)})` : ""}` : "Ollama is not running"} onClick={() => void pullModel(t.tag)}><Download size={11} /> Download</Button>}
+          : <Button size="sm" disabled={!ov.connected || !!blocked} data-testid="tag-download" title={blocked ?? (ov.connected ? `Download ${t.tag}${t.size_gb > 0 ? ` (~${fmtGb(t.size_gb)})` : ""}` : "Ollama is not running")} onClick={() => void pullModel(t.tag)}><Download size={11} /> Download</Button>}
       </span>
+      </div>
+      {blocked && !installed && <p className="mt-0.5 flex items-start gap-1 text-[11px] text-warn" data-testid="tag-incompatible"><AlertTriangle size={11} className="mt-0.5 shrink-0" />{blocked}</p>}
     </div>
   );
 }

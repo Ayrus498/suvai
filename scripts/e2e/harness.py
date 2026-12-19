@@ -68,6 +68,7 @@ class Stack:
         py = Path(backend_python())                                  # the sandbox of the Orchestrator's commands shows only the project and the system: it is told to show the interpreter the fake project's tests use
         self.env["SUVAI_SANDBOX_RO"] = os.pathsep.join(sorted({str(py.parent.parent), str(py.resolve().parent.parent), sys.base_prefix}))
         self.ollama_log = self.tmp / "ollama-requests.jsonl"
+        self.env["SUVAI_NO_OLLAMA_UPDATE_CHECK"] = "1"          # the fake Ollama is "0.0.0-fake": no real update dialog in the tests
         self.env["FAKE_OLLAMA_LOG"] = str(self.ollama_log)
         # Launch opens the system browser and a terminal window: stand-ins that only write what they were asked to open, so it can be tested without a desktop
         self.desktop_log = self.tmp / "desktop-opened.log"

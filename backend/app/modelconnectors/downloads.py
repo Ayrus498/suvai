@@ -5,6 +5,7 @@ import asyncio
 import time
 
 from ..core.database import Database
+from . import compat
 from .base import Connector, ConnectorError
 
 ACTIVE = ("queued", "running")
@@ -66,7 +67,13 @@ class DownloadManager:
             save(status="cancelled", detail="cancelled", error=None)
             raise
         except ConnectorError as e:
-            save(status="failed", detail="failed", error=str(e) or "download failed")
+            msg = str(e) or "download failed"
+            if compat.MLX_ERROR.search(msg):                     # not a transient failure: remember it so the button stays disabled
+                compat.remember(self.db, model)
+                msg = compat.reason()
+            if "newer version of Ollama" in msg:
+                msg += " Open Models and choose Update Ollama, or start Suvai Agent again to be offered the update."
+            save(status="failed", detail="failed", error=msg)
         except Exception as e:  # never let a background task die silently
             save(status="failed", detail="failed", error=f"{type(e).__name__}: {e}")
         finally:

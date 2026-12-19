@@ -66,6 +66,7 @@ COMMANDS: dict[str, tuple[tuple[str, ...], str]] = {
     "changes": (("diff",), "List files Suvai Agent changed (use /changes <file> for the diff)"),
     "usage": ((), "Token usage for this conversation"),
     "status": ((), "Show the welcome screen with current settings"),
+    "ollama-update": (("update-ollama",), "Check for a newer Ollama and install it (asks first)"),
     "doctor": ((), "Check Ollama, the backend and the selected model"),
     "about": ((), "Version, founder, GitHub, device information"),
     "copy": ((), "Copy the last answer or command output to the clipboard"),
@@ -325,6 +326,51 @@ class Cli:
         t.add_row("Alt+Enter", "New line in your prompt")
         t.add_row("Ctrl+C", "Stop a running answer (or clear the prompt)")
         self.c.print(t)
+
+    async def cmd_ollama_update(self, arg):
+        await self.offer_ollama_update(manual=True)
+
+    async def offer_ollama_update(self, manual: bool = False):
+        """Tell the user when a newer Ollama exists and install it only if they say yes."""
+        try:
+            info = await self.api.get("/api/ollama/update", **({"refresh": "true"} if manual else {}))
+        except ApiError:
+            if manual:
+                self.c.print(Text("  Could not check for a newer Ollama right now.", style=WARN))
+            return
+        if not info.get("connected") or not info.get("update_available"):
+            if manual:
+                self.c.print(Text(f"  Ollama {info.get('current') or ''} is up to date.", style=DIM))
+            return
+        self.c.print(Text.assemble(("  ⬆ ", f"bold {GOLD}"), f"A newer Ollama is available: {info['current']} → {info['latest']}. ", ("Some new models need it.", DIM)))
+        if not info.get("can_auto_update"):
+            self.c.print(Text(f"  {info.get('blocker')}  {info.get('command')}", style=WARN))
+            return
+        if not await self._confirm(f"Update Ollama to {info['latest']} now? Your system will ask for your password."):
+            self.c.print(Text("  Skipped. Run /ollama-update whenever you want it.", style=DIM))
+            return
+        try:
+            await self.api.post("/api/ollama/update", {"approve": True})
+        except ApiError as e:
+            self.c.print(Text(f"  ✗ {e}", style=ERR))
+            return
+        last = ""
+        while True:
+            await asyncio.sleep(2)
+            try:
+                job = (await self.api.get("/api/ollama/update"))["job"]
+            except ApiError:
+                continue                                       # the backend answers again once Ollama is back
+            if job["message"] != last and job["state"] == "running":
+                last = job["message"]
+                self.c.print(Text(f"  … {last}", style=DIM))
+            if job["state"] == "done":
+                self.c.print(Text(f"  ✓ {job['message']}", style=OK))
+                await self.refresh()
+                return
+            if job["state"] == "failed":
+                self.c.print(Text(f"  ✗ {job['message']}", style=ERR))
+                return
 
     async def cmd_status(self, arg):
         await self.refresh()
@@ -1143,14 +1189,15 @@ class Cli:
         elif not self.installed:
             self.c.print(Text("  No models available yet. Open /settings → Models → Download a model.", style=WARN))
         app_task = asyncio.create_task(self.ui.run())
+        update_task = asyncio.create_task(self.offer_ollama_update()) if self.engine_ok else None
         work_task = asyncio.create_task(self.worker())
         await asyncio.wait({app_task, work_task}, return_when=asyncio.FIRST_COMPLETED)
         self.should_exit = True
         self.ui.exit()
-        for t in (work_task, app_task):
-            if not t.done():
+        for t in (work_task, app_task, update_task):
+            if t and not t.done():
                 t.cancel()
-        await asyncio.gather(work_task, app_task, return_exceptions=True)
+        await asyncio.gather(*[t for t in (work_task, app_task, update_task) if t], return_exceptions=True)
         self.ui, self.c = None, real_console
         self.c.print(Text("  ♨ goodbye", style=f"bold {GOLD}"))
 

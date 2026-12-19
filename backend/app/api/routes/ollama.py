@@ -6,11 +6,12 @@ import re
 
 from fastapi import APIRouter, HTTPException
 
-from ...modelconnectors import modelinfo
+from ...modelconnectors import compat, modelinfo
 from ...modelconnectors.ollama import catalog as model_catalog
 from ...modelconnectors.ollama import library as model_library
 from ...modelconnectors.ollama.provider import OllamaError
 from ...system import metrics
+from ...system.ollama_update import OllamaUpdater
 from ...system.hardware import system_memory
 from ..schemas import ModelReq
 
@@ -24,6 +25,25 @@ def router(ctx) -> APIRouter:
         st = await provider().status()
         st["loaded"] = [m.get("name") for m in await provider().running()] if st["connected"] else []
         return st
+
+    updater = OllamaUpdater()
+
+    @r.get("/api/ollama/update")
+    async def ollama_update_check(refresh: bool = False):
+        """Is a newer Ollama out? Read-only; installing needs POST /api/ollama/update with approve=true."""
+        return await updater.check(provider(), force=refresh)
+
+    @r.post("/api/ollama/update")
+    async def ollama_update_run(b: dict):
+        """Install the newest Ollama. Only after the user approved it in the app (`approve: true`)."""
+        if b.get("approve") is not True:
+            raise HTTPException(400, "the user has not approved the update")
+        info = await updater.check(provider())
+        if not info["can_auto_update"]:
+            raise HTTPException(409, info["blocker"] or "cannot update automatically here")
+        if not info["update_available"]:
+            raise HTTPException(409, "Ollama is already up to date")
+        return updater.start(provider())
 
     MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-/:@]{0,198}$")
 
@@ -45,7 +65,7 @@ def router(ctx) -> APIRouter:
         loop = asyncio.get_running_loop()
         mem = await loop.run_in_executor(None, system_memory)
         mi = metrics._meminfo()
-        out = {**st, "installed": [], "loaded": [], "downloads": [d for d in downloads.list() if not d["model"].startswith("hf:")],
+        out = {**st, "platform": compat.host_os(), "incompatible": compat.learned(db), "installed": [], "loaded": [], "downloads": [d for d in downloads.list() if not d["model"].startswith("hf:")],
                "hardware": {"gpu": mem["gpu"], "ram_total": mi.get("MemTotal"), "ram_available": mem["ram_available"]}}
         if st["connected"]:
             try:
@@ -58,6 +78,9 @@ def router(ctx) -> APIRouter:
     @r.post("/api/ollama/pull")
     async def ollama_pull(b: ModelReq):
         name = valid_model(b.model)
+        why = compat.why_not(db, name)
+        if why:
+            raise HTTPException(409, why)
         st = await provider().status()
         if not st["connected"]:
             raise HTTPException(503, f"Ollama is not reachable at {st['endpoint']}. Start it with `ollama serve`.")
