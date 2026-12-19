@@ -127,7 +127,7 @@ DEPLOY_START = re.compile(r"^(?:cd\s+[\w./-]+\s*&&\s*)?(?:docker|docker-compose|
 
 
 def deploy_command(root: Path, doc: str | None) -> str | None:
-    """How the project is deployed: the line `Deploy: \`<command>\`` of the deployment document when it starts with a deployment tool, else what the files say (a compose file, a deploy script,
+    r"""How the project is deployed: the line `Deploy: \`<command>\`` of the deployment document when it starts with a deployment tool, else what the files say (a compose file, a deploy script,
     a `deploy` target in a Makefile or script in package.json). None when there is nothing."""
     for m in re.finditer(r"(?im)^\s*[-*]?\s*(?:\*\*)?deploy(?:ment command)?(?:\*\*)?\s*:?\s*`([^`\n]{3,200})`", doc or ""):
         cmd = m.group(1).strip()
