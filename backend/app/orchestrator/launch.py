@@ -112,8 +112,14 @@ def _node(root: Path, d: Path, pkg: dict) -> dict | None:
     return None
 
 
+def _is_test_file(p: Path) -> bool:
+    n = p.name.lower()
+    return n.startswith("test_") or n.endswith("_test.py") or n in ("conftest.py", "tests.py") or p.parent.name.lower() in ("test", "tests")
+
+
 def _python_app(root: Path, d: Path) -> dict | None:
-    files = sorted(p for p in d.glob("*.py") if p.is_file())[:40]
+    # A test script is not the program: a page with tests/test_structure.py is a page, not a "terminal program".
+    files = sorted(p for p in d.glob("*.py") if p.is_file() and not _is_test_file(p))[:40]
     py = _python(root)
     if (d / "manage.py").exists() and "django" in _read(d / "manage.py").lower():
         return _plan("web", f"{_cd(root, d)}{py} manage.py runserver 8000", 8000, "a Django project: manage.py runserver")
@@ -138,7 +144,7 @@ def _python_app(root: Path, d: Path) -> dict | None:
         if re.search(r"^\s*(import tkinter|from tkinter|import pygame|from PyQt\d|from PySide\d|import wx\b|import kivy)", t, re.M):
             return _plan("desktop", f"{_cd(root, d)}{py} {p.name}", None, f"a window program ({p.name})")
     for name in ("main.py", "__main__.py", "cli.py", "app.py", "run.py"):
-        if (d / name).is_file():
+        if (d / name).is_file() and not _is_test_file(d / name):
             return _plan("terminal", f"{_cd(root, d)}{py} {name}", None, f"a terminal program ({name})")
     for p, t in texts.items():
         if re.search(r"^if __name__ == [\"']__main__[\"']", t, re.M):

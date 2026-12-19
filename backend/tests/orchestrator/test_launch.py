@@ -325,3 +325,16 @@ def test_launch_opens_the_projects_own_page_when_the_server_has_only_an_api(proj
         assert "only answers with data" in r.json()["note"] and proj.pages == [str(proj.root / "index.html")] and proj.opened == []
     finally:
         proj.delete(f"/api/orchestrator/{proj.pid}/launch")
+
+
+def test_a_page_with_python_tests_is_a_page_not_a_terminal_program(tmp_path):
+    """A test script with `if __name__ == "__main__"` in tests/ must not be taken for the program (it made the launch check fail on a plain landing page)."""
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "index.html").write_text("<html></html>")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_structure.py").write_text('def test_x():\n    pass\n\nif __name__ == "__main__":\n    test_x()\n')
+    (tmp_path / "tests" / "main.py").write_text("print(1)\n")
+    p = L.detect(tmp_path)
+    assert p["kind"] == "static" and p["url"].endswith("index.html")
+    (tmp_path / "test_things.py").write_text('if __name__ == "__main__":\n    pass\n')
+    assert L.detect(tmp_path)["kind"] == "static"
