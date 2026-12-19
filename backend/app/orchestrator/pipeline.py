@@ -39,7 +39,15 @@ def files_under(root: Path, folder: str) -> int:
 # Skills a phase always gets: its documents are Obsidian Markdown (phases that write one), the code it writes or changes carries Doxygen comments (the building phase and the debugger).
 DOC_SKILL = ("obsidian-documents", "the Orchestrator writes its documents in Obsidian's Markdown")
 CODE_SKILL = ("doxygen", "the Orchestrator documents its code with Doxygen")
-FORCED = {1: (DOC_SKILL,), 2: (DOC_SKILL,), 3: (DOC_SKILL,), 4: (DOC_SKILL,), 5: (CODE_SKILL, DOC_SKILL), 6: (DOC_SKILL,), 8: (DOC_SKILL,), 9: (CODE_SKILL,)}
+SRS_SKILL = ("software-specification", "the requirements phase writes a Software Requirements Specification")
+SYSTEM_SKILL = ("system-specification", "the system design phase writes the system specification")
+MAX_PHASE_SKILLS = 5                                                       # skills in one phase's prompt: the more text, the slower a local model answers
+ARCH_SKILL = ("architecture-design", "the architecture phase writes the high-level design")
+LLD_SKILL = ("detailed-design", "the detailed design phase writes the low-level design")
+IMPL_SKILL = ("implementation", "the implementation phase builds the code from the design")
+TEST_SKILL = ("test-planning", "the testing phase plans and writes the tests")
+FORCED = {1: (SRS_SKILL, DOC_SKILL), 2: (SYSTEM_SKILL, DOC_SKILL), 3: (ARCH_SKILL, DOC_SKILL), 4: (LLD_SKILL, DOC_SKILL), 5: (IMPL_SKILL, CODE_SKILL, DOC_SKILL),
+          6: (TEST_SKILL, DOC_SKILL), 8: (DOC_SKILL,), 9: (CODE_SKILL,)}
 
 
 class Pipeline:
@@ -60,11 +68,14 @@ class Pipeline:
             design = (store.read_doc("04-lld.md") or "")[:1500] if n >= 5 else ""                       # the design says which language and framework the code uses
             text = f"{state.get('request', '')[:1500]} {STAGE_FOCUS.get(n, '')} {extra} {design}"
             picked = skillselect.select(ctx.skills(), text, str(store.root))
+            forced = []
             for slug, why in FORCED.get(n, ()):                                                         # what every phase of this kind uses, whatever the request says
-                if not any(p["skill"]["slug"] == slug for p in picked):
-                    sk = next((s for s in ctx.skills() if s["slug"] == slug), None)
-                    if sk:
-                        picked = [*picked[:3], {"skill": sk, "score": 99, "why": [why]}]
+                sk = next((s for s in ctx.skills() if s["slug"] == slug), None)
+                if sk:
+                    forced.append({"skill": sk, "score": 99, "why": [why]})
+            keep = {f["skill"]["slug"] for f in forced}
+            rest = [p for p in picked if p["skill"]["slug"] not in keep][: max(0, MAX_PHASE_SKILLS - len(forced))]
+            picked = [*forced, *rest]                                                                   # (the phase's own skills first, then what the request matches: a lean prompt)
             return picked
         except Exception:  # noqa: BLE001 - a help, never a reason to stop a phase
             return []

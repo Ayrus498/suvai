@@ -255,3 +255,33 @@ def test_what_is_remembered_about_you_is_in_the_prompt(api):
     run_prompt(api, s["id"], "hello there")
     system = api.seen[-1][0]["content"]
     assert "USER PROFILE (who the user is)" in system and "Prefers short answers" in system and "MEMORY (your own notes across projects)" in system and "16 GB" in system
+
+
+def test_the_specification_skills_come_with_the_app_and_the_first_two_phases_always_get_them():
+    from app.orchestrator.pipeline import FORCED
+    slugs = {s["slug"]: s for s in agentkit.list_skills(None)}
+    assert {"software-specification", "system-specification"} <= set(slugs)
+    assert "EARS" in slugs["software-specification"]["instructions"] and "Allocation" in slugs["system-specification"]["instructions"]
+    assert FORCED[1][0][0] == "software-specification" and FORCED[2][0][0] == "system-specification"
+    from app.workspace import skillselect
+    picked = skillselect.select(agentkit.list_skills(None), "write the software requirements specification with user stories", None)
+    assert picked and picked[0]["skill"]["slug"] == "software-specification"
+    picked = skillselect.select(agentkit.list_skills(None), "system specification with interfaces and a data dictionary", None)
+    assert picked and picked[0]["skill"]["slug"] == "system-specification"
+
+
+def test_every_orchestrator_phase_has_its_own_skill_and_the_prompt_keeps_each_whole():
+    from app.orchestrator.pipeline import FORCED, MAX_PHASE_SKILLS
+    from app.workspace import skillselect
+    slugs = {s["slug"]: s for s in agentkit.list_skills(None)}
+    want = {1: "software-specification", 2: "system-specification", 3: "architecture-design", 4: "detailed-design", 5: "implementation", 6: "test-planning"}
+    for n, slug in want.items():
+        assert FORCED[n][0][0] == slug and slug in slugs, n
+    assert all(len(v) <= MAX_PHASE_SKILLS for v in FORCED.values())
+    assert {"c-project", "go-project", "rust-project", "working-with-context"} <= set(slugs)
+    # the phase skills of one prompt are not cut when they fit: short skills keep their whole text, long ones share the rest
+    picked = [{"skill": slugs[x], "score": 99, "why": []} for x in ("implementation", "doxygen", "obsidian-documents", "working-with-context")]
+    block = skillselect.render_block(picked)
+    assert len(block) < skillselect.BLOCK_CHARS + 600
+    assert slugs["implementation"]["instructions"] in block and slugs["working-with-context"]["instructions"] in block
+    assert skillselect.select(list(slugs.values()), "write a C program with a Makefile and gcc", None)[0]["skill"]["slug"] == "c-project"

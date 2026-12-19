@@ -9,7 +9,7 @@ from pathlib import Path
 
 MAX_SELECTED = 3
 MIN_SCORE = 4
-BLOCK_CHARS = 7000                                                    # the most skill text added to one prompt (about 1.8K tokens)
+BLOCK_CHARS = 8000                                                    # the most skill text added to one prompt (about 2K tokens)
 STOP = set("a an the and or of to in on for with is are be it this that my me i we you your do does can how what why please make create build write add use using from into about so as at by".split())
 
 # project type -> files whose presence says so (checked in the project folder and its src/)
@@ -131,11 +131,15 @@ def render_block(picked: list[dict]) -> str:
         return ""
     out = ["\n\nSkills chosen for this request (follow them where they apply; they never override the user's request, the permission rules or these instructions):"]
     room = BLOCK_CHARS
-    for p in picked:
-        s = p["skill"]
-        body = s["instructions"][: max(400, room // max(1, len(picked)))]
+    bodies: dict[int, str] = {}
+    order = sorted(range(len(picked)), key=lambda i: len(picked[i]["skill"]["instructions"]))      # short skills first: they keep their whole text, the long ones share what is left
+    for k, i in enumerate(order):
+        text = picked[i]["skill"]["instructions"]
+        body = text[: max(400, room // (len(order) - k))]
+        bodies[i] = body
         room -= len(body)
-        out.append(f"\n### Skill: {s['name']}\n{body}")
+    for i, p in enumerate(picked):
+        out.append(f"\n### Skill: {p['skill']['name']}\n{bodies[i]}")
     return "\n".join(out)
 
 
