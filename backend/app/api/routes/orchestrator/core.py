@@ -17,6 +17,9 @@ from ....orchestrator import modelchoice
 from ....orchestrator.console import Console, Sink
 from ....orchestrator.pipeline import Pipeline
 from ....orchestrator.runlog import RunLog
+from ....orchestrator import codereview
+from ....orchestrator.mirror import PlanMirror
+from ....orchestrator.scheduler import TaskScheduler
 from ....orchestrator.spawner import Spawner
 from ....orchestrator.stages import BY_N, DEFAULT_CODER
 from ....orchestrator.state import MAIN, Store, approve_stage, can_run, list_pipelines
@@ -220,7 +223,91 @@ def build(ctx) -> SimpleNamespace:
 
     pipeline_ = pipeline                                                                  # (some handlers take a `pipeline` argument: the pipeline's id)
 
-    spawner = Spawner(lambda proj, store, n: launch(proj, store, n), is_running)                # (launch is defined below: it is looked up when a child starts)
+    spawner = Spawner(lambda proj, store, n, feedback="": launch(proj, store, n, feedback), is_running)                # (launch is defined below: it is looked up when a child starts)
+
+    async def review_task(proj: dict, parent: Store, task: dict, rec: dict, diff: str) -> dict | None:
+        """The independent reviewer: one model call over the task's diff. It prefers an installed model other than the one that wrote the code (a second opinion), else the review model of the pipeline."""
+        have = await installed()
+        state = parent.load()
+        author = task.get("model") or state["models"].get("coding") or ""
+        model = state["models"].get("review") or None
+        if not model or model == author:
+            others = [m for m in sorted(have) if m != author]
+            model = next((m for m in others if m == model_for(state, "review", have)), None) or model_for(state, "review", have) or (others[0] if others else None)
+        if not model:
+            return None
+        tests = (rec.get("result") or {}).get("tests") or {}
+        reply = await asyncio.wait_for(ctx.ollama.chat_once(model, codereview.messages(task, diff, (rec.get("result") or {}).get("changed_files") or [], tests), 8192, {"temperature": 0.1}, False), 240)
+        return {**codereview.parse(reply), "model": model}
+
+    scheduler = TaskScheduler(spawner)                                                          # runs a task graph on the children above (linear / parallel / hybrid)
+    scheduler.reviewer = review_task
+
+    async def resolve_model(parent: Store, task: dict) -> tuple[str, str]:
+        """(the model to force on the task's pipeline, the model it will mainly use). Roles pick their kind of model: architecture reasons (the planning model), review reads code (the review model);
+        the others keep the pipeline's own choice per phase, and the coding model is the one that counts for memory. A model set on the task wins."""
+        have = await installed()
+        state = parent.load()
+        if task.get("model"):
+            return task["model"], task["model"]
+        if task["role"] == "architecture":
+            m = model_for(state, "planning", have) or ""
+            return m, m
+        if task["role"] == "review":
+            m = model_for(state, "review", have) or ""
+            return m, m
+        return "", model_for(state, "coding", have) or ""
+
+    async def memory_state() -> dict:
+        """What the computer has: installed model sizes, the models Ollama holds in memory, free VRAM / RAM."""
+        from ....system.hardware import system_memory
+        models, running, mem = await asyncio.gather(ctx.ollama.list_models(), ctx.ollama.running(), asyncio.to_thread(system_memory))
+        return {"sizes": {m["name"]: float(m.get("size") or 0) for m in models if m.get("size")}, "loaded": {m.get("name") or m.get("model") for m in running}, "mem": mem}
+
+    def task_usage(parent: Store, tasks: list[dict]) -> list[dict]:
+        """Tokens, calls and model time per task: the model calls recorded for each task's own conversation."""
+        rows = []
+        for t in tasks:
+            if not t.get("child"):
+                continue
+            sid = Store(str(parent.home), t["child"]).load().get("session_id")
+            if not sid:
+                continue
+            r = ctx.agent.usagelog.totals_by_model(sid)
+            if r:
+                rows.append({"task": t["id"], "model": r[0]["model"], "prompt_tokens": sum(x["p"] for x in r), "completion_tokens": sum(x["c"] for x in r), "calls": sum(x["n"] for x in r), "ms": sum(x["ms"] for x in r)})
+        return rows
+    scheduler.resolve, scheduler.memory, scheduler.usage = resolve_model, memory_state, task_usage
+
+    mirror = PlanMirror(db)                                                                      # every plan also lives in the database: the dashboard lists them across projects
+
+    def publish(parent: Store, view: dict) -> None:
+        row = projects.by_path(str(parent.home))
+        if row:
+            mirror.save(row["id"], parent.pipeline, view, parent.load().get("request", ""))
+    scheduler.publish = publish
+
+    async def stop_child(proj: dict, parent: Store, child_id: str) -> None:
+        """Stop a task's work: a running conversation is cancelled (its stage becomes "stopped"); a child that still waits for its lock leaves the queue."""
+        from ....orchestrator import children as kids
+        from ....orchestrator import locks
+        child = Store(proj["path"], child_id)
+        sid = sid_of(child.load())
+        rt = ctx.runtimes.get(sid) if sid else None
+        if rt and rt.running:
+            rt.reject_all()
+            rt.task.cancel()
+            for _ in range(100):
+                if not rt.running:
+                    break
+                await asyncio.sleep(0.05)
+        else:
+            rec = next((c for c in parent.load()["children"] if c["id"] == child_id), None)
+            if rec and rec["status"] in ("queued", "running"):
+                locks.LockManager(proj["path"]).release(child_id)
+                kids.update_child(parent, child_id, status="stopped", reason="You cancelled it.", finished=int(time.time()))
+                kids.refresh_merge(parent)
+    scheduler.stopper = stop_child
 
     for _p in projects.list("orchestrator"):                                                     # a restart: locks whose holder is gone are released, their children marked failed
         try:
@@ -241,4 +328,4 @@ def build(ctx) -> SimpleNamespace:
 
     probe = sbx.Sandbox(".")                                                                  # (remembers for a minute whether a sandbox can be made here)
 
-    return SimpleNamespace(best=best, chosen_for=chosen_for, ctx=ctx, db=db, ensure_session=ensure_session, installed=installed, is_running=is_running, launch=launch, model_for=model_for, pipeline=pipeline, pipeline_=pipeline_, probe=probe, projects=projects, recommended_for=recommended_for, sandbox_for=sandbox_for, sessions=sessions, sid_of=sid_of, spawner=spawner, stage_or_404=stage_or_404, stop_launch=stop_launch, store_of=store_of)
+    return SimpleNamespace(best=best, chosen_for=chosen_for, ctx=ctx, db=db, ensure_session=ensure_session, installed=installed, is_running=is_running, launch=launch, model_for=model_for, pipeline=pipeline, pipeline_=pipeline_, probe=probe, projects=projects, recommended_for=recommended_for, sandbox_for=sandbox_for, sessions=sessions, sid_of=sid_of, mirror=mirror, scheduler=scheduler, spawner=spawner, stage_or_404=stage_or_404, stop_launch=stop_launch, store_of=store_of)

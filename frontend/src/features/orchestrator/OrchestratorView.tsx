@@ -23,6 +23,7 @@ import { Studio } from "./Studio";
 import { OrchPermissions } from "./OrchPermissions";
 import { SandboxChip } from "./SandboxChip";
 import { PipelineChildren } from "./PipelineChildren";
+import { TeamDashboard } from "./TeamDashboard";
 import { stageTitle } from "./phaseUi";
 import { LaunchButton } from "./LaunchButton";
 import { launchReport } from "./debugUi";
@@ -35,7 +36,7 @@ import { waiting } from "./board";
 
 const LEFT_MIN = 288, RIGHT_MIN = 320, CENTER_MIN = 560, SPLIT_MIN = 260, TALK_MIN = 300;                                       // the panes can be dragged wider, never so wide that the middle gets unusable
 const LAYOUT_KEY = "suvai.orch.layout";
-const kept: { pid: number | null; pl: string; page: "pipeline" | "studio"; sel: number; tab: PaneTab } = { pid: null, pl: "main", page: "pipeline", sel: 1, tab: "document" };   // what was open, kept while the chat is shown
+const kept: { pid: number | null; pl: string; page: "pipeline" | "studio" | "team"; sel: number; tab: PaneTab } = { pid: null, pl: "main", page: "pipeline", sel: 1, tab: "document" };   // what was open, kept while the chat is shown
 
 /** Suvai-Agentic Orchestrator: a project's staged development pipeline, laid out like a chat session. The left column has the projects and the pipeline runs, the middle is
  *  the pipeline as a conversation (one card per stage, the prompt box under it), and the right pane has the stage's document, the run's timeline, the analyzer report, the
@@ -45,7 +46,7 @@ export function OrchestratorView() {
   const [creating, setCreating] = useState(false);
   const [listing, setListing] = useState<OrchListing>({ projects: [], candidates: [] });   // the Orchestrator projects (with their pipelines) and the normal projects that could join
   const [pl, setPl] = useState(kept.pl);                                                       // the pipeline of the project that is open
-  const [page, setPage] = useState<"pipeline" | "studio">(kept.page);                          // one pipeline, or the studio over all of them
+  const [page, setPage] = useState<"pipeline" | "studio" | "team">(kept.page);                          // one pipeline, or the studio over all of them
   const oa = useMemo(() => orchApi(pl), [pl]);
   const real = listing.projects;
   const [pid, setPid] = useState<number | null>(kept.pid);
@@ -155,9 +156,9 @@ export function OrchestratorView() {
   }, [sid, load, loadDetail]);
   useEffect(() => { if (!running) return; const t = setInterval(() => { void load(); void loadDetail(); }, 2000); return () => clearInterval(t); }, [running, load, loadDetail]);
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
-    try { await fn(); await load(); } catch (e) { toast(String(e instanceof Error ? e.message : e), "error"); } finally { setBusy(false); }
+    try { await fn(); await load(); return true; } catch (e) { toast(String(e instanceof Error ? e.message : e), "error"); return false; } finally { setBusy(false); }
   };
   /** Changes to the projects: the answer is the new listing, and a project just made or added is selected. */
   const apply = async (fn: () => Promise<OrchListing & { project?: { id: number } }>) => {
@@ -180,9 +181,9 @@ export function OrchestratorView() {
   useEffect(() => { if (runningN) setSel(runningN); }, [runningN]);                           // follow the pipeline as it moves from stage to stage
   /** The one prompt box: the backend works out whether the message is a new request, feedback, a change request or an error to debug and handles it; a new request in a project that has one
    *  starts another pipeline, which is opened. */
-  const submit = async (text: string, intent?: Intent) => {
-    if (pid === null || !view) return;
-    await act(async () => {
+  const submit = async (text: string, intent?: Intent): Promise<boolean> => {
+    if (pid === null || !view) return false;
+    return act(async () => {
       const r = await oa.prompt(pid, text, stage?.n, intent);
       
       if (r.pipeline !== pl) { await loadListing(); setPl(r.pipeline); }
@@ -238,7 +239,7 @@ export function OrchestratorView() {
 
   return (
     <div className="flex min-h-0 flex-1" data-testid="orchestrator">
-      <div className="shrink-0" style={{ width: left }}><OrchSidebar skills={skillsNode} pending={pendingNow} projects={real} candidates={listing.candidates} pid={pid} pl={pl} page={page} onStudio={() => setPage("studio")} onPipeline={() => setPage("pipeline")}
+      <div className="shrink-0" style={{ width: left }}><OrchSidebar skills={skillsNode} pending={pendingNow} projects={real} candidates={listing.candidates} pid={pid} pl={pl} page={page} onStudio={() => setPage("studio")} onTeam={() => setPage("team")} onPipeline={() => setPage("pipeline")}
         onProject={(id, plid) => { setPid(id); setPl(plid); setPage("pipeline"); }}
         onOpenFolder={() => void openFolder()} onNewProject={() => setCreating(true)} onAdopt={(id) => void apply(() => api.orchAdopt(id))}
         onDeletePipeline={(id, plid) => setConfirm({ title: "Remove this pipeline?", confirmLabel: "Remove", description: "Its state and run logs are forgotten. Its documents stay in the project's docs folder.",
@@ -255,7 +256,7 @@ export function OrchestratorView() {
           <div className="flex items-center gap-3">
           <Workflow size={20} className="text-accent" />
           <div className="min-w-0"><h1 className="text-base font-semibold" data-testid="orch-title">{ORCHESTRATOR_TITLE}</h1>
-            <div className="truncate text-[11px] text-muted" data-testid="orch-project-line">{page === "studio" ? "Studio · every pipeline in every project" : view ? `${view.project.name} · ${view.pipeline.name} · ${view.project.path}` : "Choose a project"}</div></div></div>
+            <div className="truncate text-[11px] text-muted" data-testid="orch-project-line">{page === "team" ? "Team · specialist agents working on one request" : page === "studio" ? "Studio · every pipeline in every project" : view ? `${view.project.name} · ${view.pipeline.name} · ${view.project.path}` : "Choose a project"}</div></div></div>
           <div className="flex flex-wrap items-center justify-start gap-3" data-testid="orch-controls">
           {page === "pipeline" && view && <div className="flex rounded-md border border-border p-0.5" role="tablist" aria-label="Layout">
             {([["pipeline", "Conversation", MessagesSquare], ["board", "Board", KanbanSquare]] as const).map(([id, label, Icon]) => (
@@ -274,7 +275,7 @@ export function OrchestratorView() {
           </div>
         </header>
         {page === "pipeline" && layout === "board" && asksNode}
-        {page === "studio" ? <Studio onOpen={(id, plid, stage) => { setPid(id); setPl(plid); setPage("pipeline"); if (stage) setSel(stage); }} /> : layout === "board" && view?.request ? <div className="min-h-0 flex-1 overflow-hidden" data-testid="orch-stream">
+        {page === "team" ? <TeamDashboard pid={pid} pipeline={pl} toast={toast} onOpenProject={(id, plid) => { setPid(id); setPl(plid); }} /> : page === "studio" ? <Studio onOpen={(id, plid, stage) => { setPid(id); setPl(plid); setPage("pipeline"); if (stage) setSel(stage); }} /> : layout === "board" && view?.request ? <div className="min-h-0 flex-1 overflow-hidden" data-testid="orch-stream">
           <Board stages={view.stages} selected={sel} busy={busy} running={running} onSelect={(n) => { setSel(n); setTab("document"); }} onRun={(n) => { setSel(n); void run(n); }}
             onApprove={(n) => void act(async () => { if (pid !== null) await oa.approve(pid, n); })} onRefuse={(why) => toast(why, "error")} onStop={() => void stopRun()} /></div> :
         <div className="flex min-h-0 flex-1" data-testid="orch-center">

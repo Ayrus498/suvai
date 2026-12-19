@@ -19,6 +19,7 @@ Start here. The three documents at the repository root say what Suvai Agent is (
 | [Requirements](agentic/REQUIREMENTS.md) | the numbered functional and non-functional requirements and the check that covers each |
 | [Design](agentic/DESIGN.md) | the design behind them: layers, contracts, safety |
 | [Testing](agentic/TESTING.md) | the test layers (backend, frontend, end-to-end, real-model), what each must cover, the sandbox and benchmark checks |
+| [Multi-agent orchestration](MULTI_AGENT.md) | running one request as a team plan: linear, parallel or hybrid, review, resources, the Team dashboard and `/team` |
 | [Development](agentic/DEVELOPMENT.md), [Agent orchestration](agentic/ORCHESTRATION.md), [Suvai Agent: multi-agent development structure](agentic/README.md) | how the repository is built, changed, tested and released by a team of agents, and the rules for it |
 | [Orchestrator benchmark (FR-19)](benchmark/README.md) | the Orchestrator benchmark: the specs, how a run is scored, the results and the sandbox overhead |
 | [Baseline (measured 2026-11-28, version 0.2.1, Python 3.12, Linux x86_64)](BASELINE.md), [Suvai Agent: architecture, performance and build consolidation plan](OPTIMIZATION_PLAN.md) | the measured start of the optimisation work and its plan (history) |

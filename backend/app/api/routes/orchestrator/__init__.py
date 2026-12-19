@@ -7,6 +7,7 @@ One module per concern (the order matters: FastAPI matches routes in the order t
   studio       every pipeline at a glance, the activity log, what waits for approval
   pipelines    one pipeline: view, setup, the one prompt, documents, run / stop / approve / reset, change requests
   parallel     child pipelines and their merge
+  tasks        the multi-agent task plan (linear / parallel / hybrid) and its controls
   launching    Launch (in the sandbox)
   deployment   deployment
   debugging    the Debug prompt
@@ -17,12 +18,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from . import core, debugging, deployment, history, launching, parallel, pipelines, projects, reports, studio
+from . import core, debugging, deployment, history, launching, parallel, pipelines, projects, reports, studio, tasks
 
 
 def router(ctx) -> APIRouter:
     r = APIRouter()
     o = core.build(ctx)
-    for module in (projects, studio, pipelines, parallel, launching, deployment, debugging, reports, history):
+    for module in (projects, studio, pipelines, parallel, tasks, launching, deployment, debugging, reports, history):
         module.mount(r, o)
     return r

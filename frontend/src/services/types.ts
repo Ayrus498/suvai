@@ -235,3 +235,23 @@ export interface ConsolePage { lines: ConsoleLine[]; first: number; last: number
 export interface ThreadMsg { id: string; role: "user" | "system"; kind: "request" | "feedback" | "change" | "debug" | "stage" | "approved" | "note"; text: string; at: number; stage?: number; ref?: string; status?: string }
 export interface OllamaUpdateJob { state: "idle" | "running" | "done" | "failed"; message: string; version: string | null; started: number | null; percent: number | null }
 export interface OllamaUpdateInfo { connected: boolean; current: string | null; latest: string | null; update_available: boolean; can_auto_update: boolean; blocker: string | null; download_url: string; command: string; job: OllamaUpdateJob }
+
+/** The multi-agent plan of a pipeline (backend/app/orchestrator/taskgraph.py, scheduler.py). */
+export type TeamStatus = "pending" | "queued" | "running" | "reviewing" | "fixing" | "done" | "failed" | "stopped" | "blocked";
+export interface TeamReview { round: number; verdict: "approved" | "changes"; tests: boolean | null; issues: string[]; note?: string; conflicts?: { with: string; files: string[] }[] }
+export interface TeamTask {
+  id: string; title: string; role: string; request: string; write_set: string[]; depends_on: string[]; model: string; status: TeamStatus; child: string | null;
+  attempts: number; reason: string; rounds: number; reviews: TeamReview[];
+}
+export interface TeamUsageRow { task: string; model: string | null; prompt_tokens: number; completion_tokens: number; calls: number; ms: number; elapsed_s: number }
+export interface TeamPlan {
+  mode: "linear" | "parallel" | "hybrid"; paused: boolean; max_concurrent: number; started: boolean; review: boolean; max_fix_rounds: number; max_inference: number;
+  inference: { limit: number; active: number; waiting: number; peak: number; served: number };
+  tasks: TeamTask[]; waves: string[][]; roles: Record<string, string>; modes: string[];
+  progress: { total: number; done: number; failed: number; blocked: number; stopped: number; running: number; percent: number };
+  usage: { tasks: TeamUsageRow[]; total: { tokens: number; calls: number; ms: number; elapsed_s: number } };
+}
+export interface TeamResources { memory: { gpu: { total: number; free: number; name: string } | null; ram_available: number | null }; loaded: string[]; sizes: Record<string, number>; waiting: Record<string, string> }
+export interface TeamLog { task: string; steps: { t: number; kind: string; tool?: string; args?: string; ok?: boolean; result?: string; stage?: number; agent?: string }[]; reviews: TeamReview[]; events: { id: number; task: string | null; kind: string; detail: string; at: number }[] }
+export interface TeamSession { project_id: number; project: string | null; pipeline: string; mode: string; started: number; paused: number; total: number; done: number; failed: number; tokens: number; elapsed_s: number; request: string; updated: number }
+export interface TeamDraft { model: string; request: string; tasks: Pick<TeamTask, "id" | "title" | "role" | "request" | "write_set" | "depends_on">[] }

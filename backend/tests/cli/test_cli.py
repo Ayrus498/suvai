@@ -469,3 +469,16 @@ def test_ui_turns_fold_to_one_row_and_unfold_on_click():
     assert "output 1 b" in plain()
     ui.clear_log()
     assert ui.turns == {} and ui.turn_of == []
+
+
+def test_team_command_is_listed_and_renders_a_plan():
+    from app.cli.app import COMMANDS, ALIAS
+    from app.cli.commands import team
+    assert "team" in COMMANDS and ALIAS["agents"] == "team"
+    view = {"mode": "hybrid", "max_concurrent": 2, "started": True, "paused": False, "progress": {"done": 1, "total": 2, "percent": 50},
+            "tasks": [{"id": "db", "role": "database", "status": "done", "depends_on": [], "rounds": 0, "reason": ""},
+                      {"id": "api", "role": "backend", "status": "failed", "depends_on": ["db"], "rounds": 2, "reason": "still wrong"}],
+            "usage": {"tasks": [{"task": "db", "prompt_tokens": 100, "completion_tokens": 20, "calls": 3, "elapsed_s": 75}], "total": {"tokens": 120, "calls": 3, "elapsed_s": 75}}}
+    out = "\n".join(team.render_plan(view))
+    assert "hybrid" in out and "1/2 done" in out and "✓ db" in out and "after db" in out and "fix round 2" in out and "still wrong" in out and "120 tokens" in out and "1m15s" in out
+    assert team.render_plan({"tasks": []})[0].startswith("No plan yet")

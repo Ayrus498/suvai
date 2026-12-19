@@ -105,3 +105,23 @@ def merge_branches(path: str | Path, worktree: Path, target: str, base: str, bra
             return {"merged": merged, "conflict": {"branch": b, "files": files or ["(see the merge output)"], "output": (p.stdout + p.stderr).strip()[-400:]}}
         merged.append(b)
     return {"merged": merged, "conflict": None}
+
+
+def diff_text(path: str | Path, base: str, tip: str, limit: int = 14000) -> str:
+    """What a branch changed (a unified diff, cut at `limit` characters, `.suvai` left out)."""
+    out = git(path, "diff", "--no-color", "-U2", base, tip, "--", ".", ":(exclude).suvai", check=False)
+    return out if len(out) <= limit else out[:limit] + "\n... (the diff continues; it was cut for the review)"
+
+
+def merge_conflicts(path: str | Path, a: str, b: str) -> list[str]:
+    """The files two branches would conflict on if merged (none when they merge cleanly). Nothing is changed: `git merge-tree` works on objects only."""
+    p = subprocess.run(["git", *IDENT, "merge-tree", "--write-tree", "--name-only", a, b], cwd=str(path), capture_output=True, text=True, timeout=120)
+    if p.returncode == 0:
+        return []
+    lines = [l for l in p.stdout.splitlines()[1:] if l.strip()]
+    files = []
+    for l in lines:
+        if not l or l.startswith(("CONFLICT", "Auto-merging", "Merge")):
+            break
+        files.append(l)
+    return files or ["(see git merge-tree)"]

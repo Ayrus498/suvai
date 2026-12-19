@@ -7,6 +7,7 @@ from typing import AsyncIterator
 
 import httpx
 
+from ...core.gate import GATE
 from ..base import ConnectorError
 
 
@@ -197,6 +198,13 @@ class OllamaProvider:
 
     async def chat_stream(self, model: str, messages: list[dict], tools: list[dict] | None, num_ctx: int | None,
                           options: dict | None = None, think=None) -> AsyncIterator[dict]:
+        """One model request, held back while the shared limit on simultaneous requests is reached (system/gate.py: no limit unless a multi-agent plan sets one)."""
+        async with GATE.slot():
+            async for chunk in self._chat_stream(model, messages, tools, num_ctx, options, think):
+                yield chunk
+
+    async def _chat_stream(self, model: str, messages: list[dict], tools: list[dict] | None, num_ctx: int | None,
+                           options: dict | None = None, think=None) -> AsyncIterator[dict]:
         """`options`: sampling parameters (temperature, top_p, top_k, ...); `think`: True/False/"low"|"medium"|"high" for
         models that report the `thinking` capability (never send it to others: Ollama rejects it)."""
         self.used.add(model)

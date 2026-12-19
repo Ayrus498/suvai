@@ -91,6 +91,7 @@ Type `/` to open the live command menu (arrow keys and Tab).
 | `/mission <file>` | Run a Markdown, Word, PDF… document as a goal-driven mission |
 | `/new`, `/resume` | New conversation, or continue an earlier one |
 | `/changes [file]` (alias `/diff`) | Files Suvai Agent changed, or the diff of one |
+| `/team` (`/agents`) | The multi-agent plan: `plan`, `start`, `pause`, `resume`, `cancel`, `retry`, `log`, `resources` (see [MULTI_AGENT.md](MULTI_AGENT.md)) |
 | `/usage`, `/status`, `/doctor`, `/about` | Usage, session state, environment check, version and machine |
 | `/copy` | Copy the last answer or command output to the clipboard |
 | `/fold` (alias `/collapse`), `/unfold` (alias `/expand`) | Fold every earlier prompt to one row, or open them all again |

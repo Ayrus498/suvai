@@ -31,6 +31,10 @@ class UsageLog:
     def __init__(self, db: Database):
         self.db = db
 
+    def totals_by_model(self, session_id: int) -> list[dict]:
+        """Tokens, calls and model time of one conversation, per model (the most used first)."""
+        return self.db.q("SELECT model, COALESCE(SUM(prompt_tokens),0) p, COALESCE(SUM(completion_tokens),0) c, COUNT(*) n, COALESCE(SUM(total_ms),0) ms FROM turns WHERE session_id=? GROUP BY model ORDER BY n DESC", (session_id,))
+
     def record(self, session_id: int, *, model: str | None, usage: dict, started: float, first: float | None, ended: float,
                ctx: int | None = None, tool_calls: int = 0) -> None:
         """Store one model call. `started`/`first`/`ended` are time.monotonic() readings: before the request, at the first chunk, after the last.

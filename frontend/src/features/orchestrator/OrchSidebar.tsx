@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, CircleAlert, Sparkles, Trash2, FolderOpen, FolderPlus, GitBranch, LayoutDashboard, MessageSquare, Workflow, X } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, Sparkles, Trash2, FolderOpen, FolderPlus, GitBranch, LayoutDashboard, MessageSquare, Users, Workflow, X } from "lucide-react";
 import { Logo } from "../../components/Logo";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
@@ -13,8 +13,8 @@ export type PendingMap = Record<string, { review: number[]; permissions?: number
 const need = (e?: { review: number[]; permissions?: number }) => (e?.review.length ?? 0) + (e?.permissions ?? 0);      // documents to approve + permission questions to answer
 
 /** The left column, laid out like the chat's: the app name (back to the start page), the studio, the Orchestrator projects with their pipelines, and the runs of the open pipeline. */
-export function OrchSidebar({ skills, projects, candidates, pid, pl, page, onStudio, onPipeline, onProject, onOpenFolder, onNewProject, onDeletePipeline, onAdopt, onRelease, onDeleteProject, runs, runId, onRun, pending }: {
-  skills: React.ReactNode; projects: OrchProjectRow[]; candidates: OrchListing["candidates"]; pid: number | null; pl: string; page: "pipeline" | "studio"; onStudio(): void; onPipeline(): void; onProject(id: number, pipeline: string): void;
+export function OrchSidebar({ skills, projects, candidates, pid, pl, page, onStudio, onTeam, onPipeline, onProject, onOpenFolder, onNewProject, onDeletePipeline, onAdopt, onRelease, onDeleteProject, runs, runId, onRun, pending }: {
+  skills: React.ReactNode; projects: OrchProjectRow[]; candidates: OrchListing["candidates"]; pid: number | null; pl: string; page: "pipeline" | "studio" | "team"; onStudio(): void; onTeam(): void; onPipeline(): void; onProject(id: number, pipeline: string): void;
   onOpenFolder(): void; onNewProject(): void; onDeletePipeline(id: number, pipeline: string): void;
   onAdopt(id: number): void; onRelease(id: number): void; onDeleteProject(id: number, name: string): void; runs: OrchRunSummary[]; runId: string | null; onRun(id: string): void; pending: PendingMap;
 }) {
@@ -32,6 +32,7 @@ export function OrchSidebar({ skills, projects, candidates, pid, pl, page, onStu
       <div className="flex min-h-0 flex-1 flex-col overflow-auto border-t border-border pt-2">
       <div className="space-y-1 px-3 pb-2">
         <Button className="w-full" variant={page === "studio" ? "default" : "secondary"} onClick={onStudio} data-testid="orch-studio-button"><LayoutDashboard size={14} />Studio{totalWaiting > 0 && <span className="ml-1 flex items-center gap-0.5 rounded-full bg-warn/20 px-1.5 text-[11px] text-warn" data-testid="orch-studio-badge" title={`${totalWaiting} approval(s) wait for you`}><CircleAlert size={12} strokeWidth={2.4} />{totalWaiting}</span>}</Button>
+        <Button className="w-full" variant={page === "team" ? "default" : "secondary"} onClick={onTeam} data-testid="orch-team-button"><Users size={14} />Team</Button>
         <Button className="w-full" variant={page === "pipeline" ? "default" : "secondary"} onClick={onPipeline} data-testid="orch-page-pipeline"><Workflow size={14} />Pipeline</Button>
       </div>
 

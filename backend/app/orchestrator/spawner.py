@@ -28,10 +28,11 @@ def in_progress(project_path: str, running: Callable[[Store, dict], bool] = lamb
 
 
 class Spawner:
-    def __init__(self, launch: Callable[[dict, Store, int], Awaitable[dict]], running: Callable[[Store, dict], bool]):
+    def __init__(self, launch: Callable[..., Awaitable[dict]], running: Callable[[Store, dict], bool]):
         self.launch = launch
         self.running = running
         self._guard = asyncio.Lock()
+        self.after_finish: Callable[[dict, Store], Awaitable[None]] | None = None      # the task scheduler: told when a child ended, to start what waited for it
 
     # ---- the tool the Orchestrator's agent calls
     async def spawn(self, proj: dict, parent: Store, args: dict) -> dict:
@@ -54,7 +55,10 @@ class Spawner:
         entry = add_pipeline(path, name, parent=parent.pipeline)
         child = Store(path, entry["id"])
         cs = child.load()
-        cs.update(request=request, models=dict(state["models"]), test_command=state["test_command"], auto_proceed=True, parent={"pipeline": parent.pipeline, "request": state["request_id"]},
+        models = dict(state["models"])
+        if args.get("model"):                                                                  # a task's own model (its agent role may use a different one)
+            models.update({k: str(args["model"]) for k in ("planning", "coding", "review")})
+        cs.update(request=request, models=models, test_command=state["test_command"], auto_proceed=True, parent={"pipeline": parent.pipeline, "request": state["request_id"]},
                   write_set=write_set, request_id=state["request_id"])
         child.save(cs)
         child.say("user", "request", request)
@@ -94,6 +98,8 @@ class Spawner:
                 return False
             kids.log_event(parent, "lock_acquired", child=child_id, write_set=rec["write_set"])
             child = Store(path, child_id)
+            if rec.get("resume") is not None:                                                # a fix round: the same branch and worktree, the building stage again with the feedback
+                return await self._resume(proj, parent, child, rec, lm)
             fields: dict = {"status": "running", "waiting_for": None, "waiting_on": None, "reason": "", "started": int(time.time())}
             try:
                 if repo:
@@ -124,6 +130,29 @@ class Spawner:
                 kids.log_event(parent, "lock_released", child=child_id, why="could not start")
                 kids.refresh_merge(parent)
                 return False
+
+    async def _resume(self, proj: dict, parent: Store, child: Store, rec: dict, lm) -> bool:
+        feedback = rec["resume"]
+        try:
+            kids.update_child(parent, child.pipeline, status="running", waiting_for=None, waiting_on=None, reason="", resume=None, finished=None, result=None, started=int(time.time()))
+            child.mutate({}, lambda s: [s["stages"][k].update(status="stale", reason="Fix round: the review or the tests asked for changes.", updated=int(time.time())) for k in ("5", "6", "7")])
+            kids.log_event(parent, "fix_round_started", child=child.pipeline, round=rec.get("rounds", 0))
+            await self.launch(proj, Store(proj["path"], child.pipeline), 5, feedback)
+            return True
+        except Exception as e:  # noqa: BLE001
+            lm.release(child.pipeline)
+            kids.update_child(parent, child.pipeline, status="failed", reason=f"The fix round could not start: {getattr(e, 'detail', e)}"[:300], finished=int(time.time()))
+            kids.refresh_merge(parent)
+            return False
+
+    async def resume(self, proj: dict, parent: Store, child_id: str, feedback: str, rounds: int) -> bool:
+        """Send a finished child back to work on `feedback` (failed tests, review issues): the same branch and worktree, queued behind its write-set lock like any start."""
+        rec = next((c for c in parent.load()["children"] if c["id"] == child_id), None)
+        if not rec or rec["status"] not in kids.FINISHED:
+            return False
+        kids.update_child(parent, child_id, status="queued", resume=feedback[:6000], rounds=rounds, reason="fix round queued")
+        kids.refresh_merge(parent)
+        return await self.try_start(proj, parent, child_id)
 
     async def pump(self, proj: dict) -> int:
         """Start the queued children whose write sets are free now, oldest first. Returns how many started."""
@@ -184,6 +213,8 @@ class Spawner:
         parent.say("system", "note", f"Child {child.pipeline} {status}: {result['summary']}", status="approved" if status == "done" else "failed")
         kids.refresh_merge(parent)
         await self.pump(proj)
+        if self.after_finish:
+            await self.after_finish(proj, parent)
 
     # ---- after a restart
     def recover(self, project_path: str) -> list[str]:

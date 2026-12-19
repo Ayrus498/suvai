@@ -65,6 +65,7 @@ COMMANDS: dict[str, tuple[tuple[str, ...], str]] = {
     "resume": (("sessions",), "Continue an earlier conversation in this project"),
     "changes": (("diff",), "List files Suvai Agent changed (use /changes <file> for the diff)"),
     "usage": ((), "Token usage for this conversation"),
+    "team": (("agents",), "Multi-agent plan: /team plan | start | pause | resume | cancel | retry | log | resources (no argument shows the plan)"),
     "status": ((), "Show the welcome screen with current settings"),
     "ollama-update": (("update-ollama",), "Check for a newer Ollama and install it (asks first)"),
     "doctor": ((), "Check Ollama, the backend and the selected model"),
@@ -737,6 +738,61 @@ class Cli:
             col = {"created": OK, "modified": WARN, "deleted": ERR}.get(r["status"], DIM)
             self.c.print(Text.assemble((f"  {r['status']:<9}", col), (r["path"], "bold")))
         self.c.print(Text("  /changes <file> shows the diff", style=DIM))
+
+    async def cmd_team(self, arg):
+        """The multi-agent plan of this folder's Orchestrator project: the same plan the desktop app shows."""
+        from .commands import team
+        words = (arg or "").split()
+        sub = words[0].lower() if words else "show"
+        try:
+            pid = (await self.api.post("/api/orchestrator/projects", {"path": str(self.cwd)}))["project"]["id"]
+            base = f"/api/orchestrator/{pid}/tasks"
+            if sub in ("show", "status"):
+                for l in team.render_plan(await self.api.get(base)):
+                    self.c.print(Text("  " + l))
+            elif sub == "plan":
+                modes = ("linear", "parallel", "hybrid")
+                mode = words[1].lower() if len(words) > 1 and words[1].lower() in modes else "hybrid"
+                text = " ".join(words[2 if len(words) > 1 and words[1].lower() in modes else 1:])
+                if text:
+                    await self.api.put(f"/api/orchestrator/{pid}/setup", {"request": text})
+                self.c.print(Text("  Asking the planning model to break the request into tasks…", style=DIM))
+                d = await self.api.req("POST", base + "/draft", json_body={}, timeout=240)
+                for l in team.render_draft(d):
+                    self.c.print(Text("  " + l))
+                if not await self._confirm(f"Save this plan in {mode} mode?"):
+                    self.c.print(Text("  Not saved.", style=DIM))
+                    return
+                v = await self.api.put(base, {"mode": mode, "tasks": d["tasks"]})
+                self.c.print(Text(f"  ✓ Saved ({mode}). /team start runs it.", style=OK))
+            elif sub in ("start", "pause", "resume"):
+                await self.api.post(f"{base}/{sub}")
+                self.c.print(Text(f"  ✓ {sub}", style=OK))
+            elif sub == "cancel":
+                if not words[1:] and not await self._confirm("Cancel the whole plan? Running tasks are stopped."):
+                    return
+                await self.api.post(f"{base}/cancel", {"task": words[1] if len(words) > 1 else ""})
+                self.c.print(Text("  ✓ cancelled", style=OK))
+            elif sub == "retry" and len(words) > 1:
+                await self.api.post(f"{base}/{words[1]}/retry", {"model": words[2] if len(words) > 2 else ""})
+                self.c.print(Text(f"  ✓ {words[1]} runs again", style=OK))
+            elif sub == "log" and len(words) > 1:
+                got = await self.api.get(f"{base}/{words[1]}/log")
+                for st in got["steps"][-25:]:
+                    self.c.print(Text(f"  {st.get('kind')} {st.get('tool', '')} {st.get('args', '')} {'' if st.get('ok', True) else 'FAILED'}", style=DIM))
+                for rv in got["reviews"]:
+                    self.c.print(Text(f"  review round {rv['round']}: {rv['verdict']}" + "".join(f"\n    - {i}" for i in rv["issues"])))
+            elif sub == "resources":
+                r = await self.api.get(f"{base}/resources")
+                gpu = (r["memory"] or {}).get("gpu")
+                self.c.print(Text(f"  free VRAM {fmt_bytes(gpu['free']) if gpu else 'n/a'} · free RAM {fmt_bytes(r['memory']['ram_available']) if r['memory'].get('ram_available') else 'n/a'} · loaded: {', '.join(r['loaded']) or 'none'}"))
+                i = r["inference"]
+                self.c.print(Text(f"  model requests: {i['active']} running, {i['waiting']} waiting, limit {i['limit'] or 'none'}; tokens {r['usage']['total']['tokens']}", style=DIM))
+            else:
+                for l in team.HELP.splitlines():
+                    self.c.print(Text("  " + l, style=DIM))
+        except ApiError as e:
+            self.c.print(Text(f"  ✗ {e}", style=ERR))
 
     async def cmd_usage(self, arg):
         s = self.session

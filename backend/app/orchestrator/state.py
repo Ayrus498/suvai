@@ -111,7 +111,7 @@ class Store:
     # ---- state.json
     def fresh(self) -> dict:
         return {"version": 1, "request": "", "session_id": None, "session_uid": None, "current_run": None, "models": {}, "test_command": "", "auto_proceed": False, "launch": {}, "deploy": {"status": "pending", "reason": "", "updated": 0, "command": "", "skills": []}, "debug": [], "thread": [],
-                "request_id": "", "parent": None, "write_set": [], "children": [], "work": "", "spawn": {"max_children": 4, "max_running": 2}, "merge": {"status": "none"},
+                "request_id": "", "parent": None, "write_set": [], "children": [], "work": "", "spawn": {"max_children": 4, "max_running": 2}, "merge": {"status": "none"}, "graph": {"mode": "linear", "max_concurrent": 2, "tasks": [], "started": False, "review": True, "max_fix_rounds": 2, "max_inference": 0, "paused": False},
                 "stages": {str(s.n): {"status": "pending", "attempts": 0, "reason": "", "approved_sha": "", "updated": 0, "change": "", "skills": []} for s in STAGES}, "changes": []}
 
     def load(self) -> dict:
@@ -159,9 +159,37 @@ class Store:
         kids = []
         for c in data.get("children", []) if isinstance(data.get("children"), list) else []:
             if isinstance(c, dict) and isinstance(c.get("id"), str) and PIPELINE_ID.match(c["id"]):
-                kids.append({k: c[k] for k in ("id", "name", "request_id", "write_set", "status", "reason", "branch", "worktree", "waiting_for", "waiting_on", "spawned", "started", "finished", "result", "base", "in_main")
+                kids.append({k: c[k] for k in ("id", "name", "request_id", "write_set", "status", "reason", "branch", "worktree", "waiting_for", "waiting_on", "spawned", "started", "finished", "result", "base", "in_main", "resume", "rounds")
                              if k in c and isinstance(c[k], (str, int, float, bool, list, dict, type(None)))})
         st["children"] = kids[:24]
+        g = data.get("graph")
+        if isinstance(g, dict):
+            from . import taskgraph as tg
+            st["graph"]["mode"] = g.get("mode") if g.get("mode") in tg.MODES else "linear"
+            mc = g.get("max_concurrent")
+            st["graph"]["max_concurrent"] = max(1, min(6, mc)) if isinstance(mc, int) and not isinstance(mc, bool) else 2
+            st["graph"]["started"] = g.get("started") is True
+            st["graph"]["review"] = g.get("review") is not False
+            st["graph"]["paused"] = g.get("paused") is True
+            fr = g.get("max_fix_rounds")
+            st["graph"]["max_fix_rounds"] = max(0, min(5, fr)) if isinstance(fr, int) and not isinstance(fr, bool) else 2
+            mi = g.get("max_inference")
+            st["graph"]["max_inference"] = max(0, min(6, mi)) if isinstance(mi, int) and not isinstance(mi, bool) else 0
+            tasks = []
+            for t in g.get("tasks", []) if isinstance(g.get("tasks"), list) else []:
+                try:
+                    c = tg.clean_task(t, len(tasks) + 1)
+                except tg.PlanError:
+                    continue
+                if t.get("status") in ("pending", "queued", "running", "reviewing", "fixing", "done", "failed", "stopped", "blocked"):
+                    c["status"] = t["status"]
+                c["child"] = t["child"] if isinstance(t.get("child"), str) and PIPELINE_ID.match(t["child"]) else None
+                c["attempts"] = t["attempts"] if isinstance(t.get("attempts"), int) else 0
+                c["reason"] = str(t.get("reason") or "")[:300]
+                c["rounds"] = t["rounds"] if isinstance(t.get("rounds"), int) else 0
+                c["reviews"] = [r for r in t.get("reviews", []) if isinstance(r, dict)][-6:] if isinstance(t.get("reviews"), list) else []
+                tasks.append(c)
+            st["graph"]["tasks"] = tasks[:12]
         m = data.get("merge")
         if isinstance(m, dict) and isinstance(m.get("status"), str):
             st["merge"] = {k: m[k] for k in ("status", "order", "merged", "skipped", "conflicts", "branch", "worktree", "message", "updated", "at") if k in m}

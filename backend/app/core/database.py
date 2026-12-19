@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS turns(
   first_token_ms INTEGER, total_ms INTEGER NOT NULL DEFAULT 0, load_ms INTEGER, prompt_eval_ms INTEGER, eval_ms INTEGER, tokens_per_sec REAL,
   tool_calls INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS idx_turns_session ON turns(session_id, id);
+CREATE TABLE IF NOT EXISTS orch_plans(
+  project_id INTEGER NOT NULL, pipeline TEXT NOT NULL, mode TEXT NOT NULL, started INTEGER NOT NULL DEFAULT 0, paused INTEGER NOT NULL DEFAULT 0, max_concurrent INTEGER NOT NULL DEFAULT 2,
+  total INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0, elapsed_s INTEGER NOT NULL DEFAULT 0,
+  request TEXT NOT NULL DEFAULT '', updated REAL NOT NULL, PRIMARY KEY(project_id, pipeline));
+CREATE TABLE IF NOT EXISTS orch_tasks(
+  project_id INTEGER NOT NULL, pipeline TEXT NOT NULL, task TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', role TEXT NOT NULL, model TEXT, status TEXT NOT NULL, child TEXT, branch TEXT,
+  depends_on TEXT NOT NULL DEFAULT '[]', rounds INTEGER NOT NULL DEFAULT 0, prompt_tokens INTEGER NOT NULL DEFAULT 0, completion_tokens INTEGER NOT NULL DEFAULT 0, elapsed_s INTEGER NOT NULL DEFAULT 0,
+  reason TEXT NOT NULL DEFAULT '', updated REAL NOT NULL, PRIMARY KEY(project_id, pipeline, task));
+CREATE TABLE IF NOT EXISTS orch_events(
+  id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, pipeline TEXT NOT NULL, task TEXT, kind TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_orch_events ON orch_events(project_id, pipeline, id);
 """
 
 log = logging.getLogger("suvai.db")

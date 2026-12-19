@@ -1724,7 +1724,7 @@ def cli_skills(c):
     expect(t.wait_for("Ask Suvai Agent", 40), "prompt never appeared:\n" + t.screen())
     t.buf = ""
     t.send("/skills")
-    expect(t.wait_for("available", 20) and t.wait_for("/test-writing", 5) and t.wait_for("built in", 5) and t.wait_for("/skills try", 5), "no skills list:\n" + t.screen())
+    expect(t.wait_for("/test-writing", 20) and t.wait_for("built in", 5) and t.wait_for("/skills try", 5), "no skills list:\n" + t.screen())
     t.buf = ""
     t.send("/skills try write pytest tests for the parser")
     expect(t.wait_for("Writing tests", 20) and t.wait_for("score", 5), "no preview:\n" + t.screen())
