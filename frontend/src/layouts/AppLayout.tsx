@@ -12,6 +12,7 @@ import { SettingsDialog } from "../features/models/SettingsDialog";
 import { UsagePanel } from "../features/models/UsagePanel";
 import { ModelsWindow } from "../features/models/ModelsWindow";
 import { OllamaUpdateDialog } from "../features/models/OllamaUpdateDialog";
+import { Mascot } from "../features/mascot/Mascot";
 import { ToastHost } from "../features/models/ToastHost";
 import { FileTree } from "../features/file-explorer/FileTree";
 import { SkillsPanel } from "../features/skills/SkillsPanel";
@@ -84,7 +85,7 @@ export function AppLayout() {
           {openFile && !tool?.fullHeight && <div className="min-h-0 flex-1"><Suspense fallback={<div className="p-3 text-xs text-muted-foreground">Loading editor…</div>}><FileViewer /></Suspense></div>}
         </section>
       </div>}
-      <StatusBar /><NewChatDialog /><KitDialog /><SettingsDialog /><ModelsWindow /><OllamaUpdateDialog /><MemoryDialog /><ResetDialog /><ToastHost />
+      <StatusBar /><NewChatDialog /><KitDialog /><SettingsDialog /><ModelsWindow /><OllamaUpdateDialog /><MemoryDialog /><ResetDialog /><ToastHost /><Mascot />
     </div>
   );
 }

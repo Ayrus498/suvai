@@ -28,6 +28,11 @@ class CancelIn(BaseModel):
     task: str = Field("", max_length=40)             # blank: the whole plan
 
 
+class AnswerIn(BaseModel):
+    id: str = Field(..., max_length=80)
+    decision: str = Field(..., pattern="^(once|session|reject)$")
+
+
 class RetryIn(BaseModel):
     model: str = Field("", max_length=120)
     role: str = Field("", max_length=20)
@@ -38,6 +43,37 @@ def mount(r, o) -> None:
 
     def mirror_events(pid: int, pipeline: str) -> list[dict]:
         return o.mirror.events(pid, pipeline, 60)
+
+    @r.get("/api/orchestrator/{pid}/tasks/asks")
+    async def task_asks(pid: int, pipeline: str = "main"):
+        """The permission questions the tasks' agents wait on. A task's agent runs in a child pipeline of its own, so its questions are not in the open conversation: they are listed here to answer."""
+        proj, store = store_of(pid, pipeline)
+        out = []
+        for t in store.load()["graph"]["tasks"]:
+            if t["status"] not in ("running", "fixing") or not t.get("child"):
+                continue
+            rt = runtime_for(proj, t["child"])
+            for _, q in (rt.pending.values() if rt else []):
+                out.append({"task": t["id"], "id": q.get("id"), "action": q.get("action"), "target": str(q.get("target", ""))[:300], "child": t["child"]})
+        return {"asks": out}
+
+    def runtime_for(proj: dict, child: str):
+        from ....orchestrator.state import Store
+        sid = o.sid_of(Store(proj["path"], child).load())
+        return ctx.runtimes.get(sid) if sid else None
+
+    @r.post("/api/orchestrator/{pid}/tasks/{task_id}/answer")
+    async def task_answer(pid: int, task_id: str, b: AnswerIn, pipeline: str = "main"):
+        """Answer a task agent's permission question (once, for the session, or reject): the same answer the conversation gives."""
+        proj, store = store_of(pid, pipeline)
+        t = next((x for x in store.load()["graph"]["tasks"] if x["id"] == task_id), None)
+        if not t or not t.get("child"):
+            raise HTTPException(404, "That task has no running agent.")
+        rt = runtime_for(proj, t["child"])
+        if not rt or b.id not in {q.get("id") for _, q in rt.pending.values()}:
+            raise HTTPException(404, "That question was already answered.")
+        rt.respond(b.id, b.decision)
+        return {"ok": True}
 
     @r.get("/api/orchestrator/{pid}/tasks")
     async def get_tasks(pid: int, pipeline: str = "main"):

@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/button";
 import { ExternalLink } from "../../components/ui/external-link";
 import { api } from "../../services/api";
 import { useApp } from "../../stores/app";
+import { useMascot } from "../mascot/mood";
 import { fmtBytes, fmtNum } from "../../lib/utils";
 import type { AboutInfo, SettingsView } from "../../services/types";
 
@@ -28,6 +29,15 @@ const Card = ({ title, children, testid }: { title: string; children: React.Reac
     <div className="rounded-md border border-border bg-surface-2/40 px-3">{children}</div></section>
 );
 
+function MascotToggle() {
+  const { enabled, setEnabled } = useMascot();
+  return (
+    <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border bg-surface-2/50 p-3 text-xs" data-testid="mascot-toggle">
+      <input type="checkbox" className="mt-0.5 accent-[#f5a524]" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+      <span><span className="block font-medium">Helper robot</span><span className="text-muted">A small chef robot that runs about while work is in progress and shows a yellow ! when it needs your permission. Turn it off if you do not want it.</span></span>
+    </label>);
+}
+
 function Endpoint() {
   const { settingsOpen, settings, saveSettings, ollama } = useApp();
   const [url, setUrl] = useState("");
@@ -45,6 +55,7 @@ function Endpoint() {
         <div className="mt-1 text-xs">{ollama?.connected ? <span className="text-ok">Connected · Ollama {ollama.version}</span> : <span className="text-danger">Not connected{ollama?.error ? ` – ${ollama.error}` : ""}</span>}
           {msg && <span className="ml-2 text-muted">{msg}</span>}</div>
       </div>
+      <MascotToggle />
       <div className="rounded-md border border-border bg-surface-2/50 p-3 text-xs" data-testid="storage-info">
         <div className="mb-1 font-medium">Where Suvai Agent keeps your data</div>
         <div className="text-muted">Conversation history (the context sent to Ollama) is saved in each project's <span className="font-mono text-foreground">.suvai/</span> folder, and settings in <span className="font-mono text-foreground">{settings?.home ?? "~"}/.suvai/</span>.

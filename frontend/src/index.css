@@ -46,3 +46,35 @@ body { background: var(--color-background); color: var(--color-foreground); font
 @keyframes orch-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .orch-indeterminate > span { animation: orch-slide 1.3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .orch-indeterminate > span { animation: none; width: 100%; opacity: 0.4; } }
+
+/* The helper robot (features/mascot): it walks across the bottom of the window; its pace and pose follow what the agent is doing. */
+.suvai-bot { position: absolute; bottom: 0; left: 40px; }
+.suvai-body { animation: suvai-bob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.suvai-bot-cooking .suvai-body { animation: suvai-bounce .35s ease-in-out infinite; }
+.suvai-bot-asking .suvai-body { animation: suvai-hopping .7s ease-in-out infinite; }
+.suvai-bot-thinking .suvai-body { animation: suvai-tilt 2.4s ease-in-out infinite; }
+.suvai-hop { animation: suvai-hopping .5s ease-out 1; }
+.suvai-eyes { animation: suvai-blink 4s infinite; transform-origin: 32px 29px; }
+.suvai-bang { animation: suvai-hopping .7s ease-in-out infinite; display: inline-block; }
+.suvai-stir { animation: suvai-stirring .5s ease-in-out infinite alternate; }
+.suvai-pot { animation: suvai-shake .5s ease-in-out infinite alternate; transform-origin: 52px 30px; }
+.suvai-walking .suvai-leg { animation: suvai-stride .42s ease-in-out infinite alternate; }
+.suvai-walking .suvai-leg-b { animation-direction: alternate-reverse; }
+.suvai-bot-cooking.suvai-walking .suvai-leg { animation-duration: .22s; }
+.suvai-walking .suvai-body { animation-name: suvai-waddle; animation-duration: .42s; }
+.suvai-bot-cooking.suvai-walking .suvai-body { animation-name: suvai-bounce; animation-duration: .35s; }
+.suvai-steam { animation: suvai-steam 1.2s ease-in-out infinite; }
+@keyframes suvai-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes suvai-bounce { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
+@keyframes suvai-hopping { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+@keyframes suvai-tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes suvai-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes suvai-shake { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-2px); } }
+@keyframes suvai-stirring { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }
+@keyframes suvai-stride { from { transform: rotate(-28deg) translateY(0); } to { transform: rotate(28deg) translateY(-2px); } }
+@keyframes suvai-waddle { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(2deg); } }
+@keyframes suvai-steam { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .9; } 100% { transform: translateY(-6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .suvai-bot, .suvai-body, .suvai-eyes, .suvai-bang, .suvai-stir, .suvai-leg, .suvai-steam, .suvai-pot, .suvai-hop { animation: none !important; }
+  .suvai-bot { left: calc(100% - 96px) !important; }
+}

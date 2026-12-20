@@ -10,6 +10,7 @@ import { Socket } from "../../services/socket";
 import { setWindowTitle } from "../../lib/windowTitle";
 import { useApp } from "../../stores/app";
 import type { OrchDocFile, OrchListing, OrchDocument, OrchRunDetail, OrchRunSummary, OrchView, PermissionRequest } from "../../services/types";
+import { useOrchSignals } from "../mascot/mood";
 import { ORCHESTRATOR_TITLE, pendingOf } from "./feed";
 import { OrchPrompt, type Intent } from "./OrchPrompt";
 import { OrchSidebar } from "./OrchSidebar";
@@ -112,6 +113,7 @@ export function OrchestratorView() {
   useEffect(() => { setView2(null); setAsks([]); setRunId(null); setDetail(null); setSel(1); void load(); }, [load]);                 // (a new project or pipeline: everything is read again)
   const stage = view?.stages[sel - 1];
   const running = !!view?.running || view?.stages.some((s) => s.status === "running") === true;
+  useEffect(() => { useOrchSignals.getState().set({ running, asks: asks.length }); return () => useOrchSignals.getState().set({ running: false, asks: 0 }); }, [running, asks.length]);          // the helper robot follows this screen
 
   const loadDoc = useCallback(async () => {
     if (pid === null || !stage) return;

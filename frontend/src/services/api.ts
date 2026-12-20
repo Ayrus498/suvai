@@ -39,6 +39,8 @@ export function orchApi(pl: string) {
     console: (pid: number, o: { stage?: number; after?: number; before?: number; limit?: number } = {}) => req<ConsolePage>(`/api/orchestrator/${pid}/console` + pq({ ...o })),
     team: (pid: number) => req<import("./types").TeamPlan>(`/api/orchestrator/${pid}/tasks` + pq()),
     teamResources: (pid: number) => req<import("./types").TeamResources>(`/api/orchestrator/${pid}/tasks/resources` + pq()),
+    teamAsks: (pid: number) => req<{ asks: Array<{ task: string; id: string; action: string; target: string; child: string }> }>(`/api/orchestrator/${pid}/tasks/asks` + pq()),
+    teamAnswer: (pid: number, task: string, id: string, decision: "once" | "session" | "reject") => req<{ ok: boolean }>(`/api/orchestrator/${pid}/tasks/${encodeURIComponent(task)}/answer` + pq(), "POST", { id, decision }),
     teamLog: (pid: number, task: string) => req<import("./types").TeamLog>(`/api/orchestrator/${pid}/tasks/${encodeURIComponent(task)}/log` + pq()),
     teamDraft: (pid: number, request = "") => req<import("./types").TeamDraft>(`/api/orchestrator/${pid}/tasks/draft` + pq(), "POST", { request }),
     teamSave: (pid: number, b: { mode: string; max_concurrent: number; tasks: unknown[]; review?: boolean; max_fix_rounds?: number; max_inference?: number }) => req<import("./types").TeamPlan>(`/api/orchestrator/${pid}/tasks` + pq(), "PUT", b),

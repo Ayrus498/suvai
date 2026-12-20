@@ -501,3 +501,36 @@ def test_the_api_has_the_controls_the_task_log_and_the_sessions_list(tmp_path):
     assert log["steps"] == [] and log["reviews"] == []
     assert client.get(f"/api/orchestrator/{pid}/tasks/zz/log").status_code == 404
     assert client.get("/api/orchestrator/team/sessions").status_code == 200
+
+
+def test_a_tasks_permission_question_is_listed_and_can_be_answered(tmp_path):
+    """A task's agent runs in a child pipeline: its question must reach the Team page, or the task waits for ever with no sign of why."""
+    from ..workspace.test_layout import make
+    client, app = make(tmp_path)
+    proj = tmp_path / "p"
+    proj.mkdir()
+    pid = client.post("/api/orchestrator/projects", json={"path": str(proj)}).json()["project"]["id"]
+    client.put(f"/api/orchestrator/{pid}/tasks", json={"mode": "hybrid", "tasks": [T("a")]})
+    assert client.get(f"/api/orchestrator/{pid}/tasks/asks").json() == {"asks": []}
+    parent = Store(str(proj), "main")
+    child = Store(str(proj), "kid")
+    cs = child.load()
+    cs["session_id"] = 4242
+    child.save(cs)
+    parent.mutate({}, lambda s: s["graph"]["tasks"][0].update(status="running", child="kid"))
+
+    class Fut:
+        def __init__(self): self.value = None
+        def done(self): return self.value is not None
+        def set_result(self, v): self.value = v
+    fut = Fut()
+    rt = type("RT", (), {})()
+    rt.pending = {"q1": (fut, {"id": "q1", "action": "run_command", "target": "pytest -q"})}
+    rt.respond = lambda i, d: fut.set_result(d) or True
+    app.state.runtimes[4242] = rt
+    got = client.get(f"/api/orchestrator/{pid}/tasks/asks").json()["asks"]
+    assert got == [{"task": "a", "id": "q1", "action": "run_command", "target": "pytest -q", "child": "kid"}]
+    assert client.post(f"/api/orchestrator/{pid}/tasks/a/answer", json={"id": "nope", "decision": "once"}).status_code == 404
+    assert client.post(f"/api/orchestrator/{pid}/tasks/a/answer", json={"id": "q1", "decision": "bogus"}).status_code == 422
+    assert client.post(f"/api/orchestrator/{pid}/tasks/a/answer", json={"id": "q1", "decision": "once"}).json() == {"ok": True}
+    assert fut.value == "once"

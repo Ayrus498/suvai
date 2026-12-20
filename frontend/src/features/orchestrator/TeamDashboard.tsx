@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 import { api, orchApi } from "../../services/api";
 import type { TeamDraft, TeamLog, TeamPlan, TeamResources, TeamSession, TeamTask } from "../../services/types";
+import { useOrchSignals } from "../mascot/mood";
 import { canCancel, canRetry, controls, gb, secs, TEAM_TONE, tokens, waitingLine } from "./team";
 
 type Toast = (text: string, level?: "info" | "error" | "success") => void;
@@ -58,18 +59,23 @@ export function TeamDashboard({ pid, pipeline, toast, onOpenProject }: { pid: nu
   const [open, setOpen] = useState<string | null>(null);
   const [logs, setLogs] = useState<Record<string, TeamLog>>({});
   const [busy, setBusy] = useState(false);
+  const [asks, setAsks] = useState<Array<{ task: string; id: string; action: string; target: string; child: string }>>([]);
 
   const refresh = useCallback(async () => {
     if (pid === null) return;
     try {
       const [p, r, s] = await Promise.all([oa.team(pid), oa.teamResources(pid), api.teamSessions()]);
       setPlan(p); setRes(r); setSessions(s.sessions);
+      const q = await oa.teamAsks(pid).catch(() => ({ asks: [] }));                       // what the tasks' agents wait on (they run in their own pipelines)
+      setAsks(q.asks);
       if (p.tasks.length) { setMode((m) => (p.started || p.tasks.length ? p.mode : m)); setConc(p.max_concurrent); }
     } catch { /* the backend may be restarting: the next poll tries again */ }
   }, [pid, oa]);
   useEffect(() => { void refresh(); const t = setInterval(() => void refresh(), 3000); return () => clearInterval(t); }, [refresh]);
   useEffect(() => { if (pid !== null && open) void oa.teamLog(pid, open).then((l) => setLogs((x) => ({ ...x, [open]: l }))).catch(() => undefined); }, [pid, open, oa, plan?.tasks]);
 
+  useEffect(() => { useOrchSignals.getState().setTeam(asks.length); return () => useOrchSignals.getState().setTeam(0); }, [asks.length]);
+  const answer = (a: { task: string; id: string }, d: "once" | "session" | "reject") => void act(async () => { await oa.teamAnswer(pid!, a.task, a.id, d); setAsks((x) => x.filter((y) => y.id !== a.id)); });
   const act = async (fn: () => Promise<unknown>, ok?: string) => {
     setBusy(true);
     try { await fn(); if (ok) toast(ok, "success"); await refresh(); } catch (e) { toast(String(e instanceof Error ? e.message : e), "error"); } finally { setBusy(false); }
@@ -103,6 +109,15 @@ export function TeamDashboard({ pid, pipeline, toast, onOpenProject }: { pid: nu
             <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>Discard</Button></div></div>}
       </section>
 
+      {asks.length > 0 && <section className="space-y-2 rounded-xl border border-warn/50 bg-warn/5 p-3" role="alert" data-testid="team-asks">
+        <h3 className="text-xs font-semibold text-warn">❗ {asks.length === 1 ? "An agent is waiting for your permission" : `${asks.length} agents are waiting for your permission`}: they cannot go on until you answer.</h3>
+        {asks.map((a) => <div key={a.id} className="rounded-lg border border-warn/50 bg-surface p-2 text-xs" data-testid="team-ask">
+          <div className="font-medium">Task <span className="font-mono">{a.task}</span> wants to: {a.action}</div><div className="mt-1 break-all font-mono text-muted">{a.target}</div>
+          {a.action === "clarify" ? <Button size="sm" variant="outline" className="mt-2" onClick={() => onOpenProject(pid, a.child)}>Open its pipeline to answer</Button>
+            : <div className="mt-2 flex gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={() => answer(a, "reject")}>Reject</Button><Button size="sm" disabled={busy} data-testid="team-ask-once" onClick={() => answer(a, "once")}>Approve once</Button>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => answer(a, "session")}>Approve for this session</Button></div>}
+        </div>)}
+      </section>}
       {plan && plan.tasks.length > 0 && <>
         <section className="grid gap-2 sm:grid-cols-4" aria-label="Progress" data-testid="team-progress">
           <div className="rounded-lg border border-border bg-surface px-3 py-2 sm:col-span-2"><div className="flex justify-between text-xs"><span>{plan.progress.done} of {plan.progress.total} tasks done{plan.paused && <b className="ml-2 text-warn">paused</b>}</span><span>{plan.progress.percent}%</span></div>
