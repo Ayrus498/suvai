@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
-/** What the helper robot shows. Pure, so it is tested without a browser. */
+/** What Chef Su (the helper robot) shows. Pure, so it is tested without a browser. */
+export const MASCOT_NAME = "Chef Su";
 export type Mood = "idle" | "thinking" | "cooking" | "asking";
 
 export interface Signals {
@@ -21,7 +22,7 @@ export function moodOf(s: Signals): Mood {
 }
 
 export const SAYS: Record<Mood, string[]> = {
-  idle: ["Hello! 👋", "Ready when you are", "Hungry for a task?"],
+  idle: ["Hi, I'm Chef Su! 👋", "Ready when you are", "Hungry for a task?"],
   thinking: ["Hmm…", "Let me think…", "Tasting the idea…"],
   cooking: ["Cooking…", "Stirring the code!", "Almost ready…"],
   asking: ["Allow permission?"],

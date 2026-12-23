@@ -1,6 +1,6 @@
 [package]
 name = "suvai"
-version = "0.2.1"
+version = "3.0.0"
 description = "Suvai Agent - local AI coding desktop application powered by Ollama"
 edition = "2021"
 license = "MIT"

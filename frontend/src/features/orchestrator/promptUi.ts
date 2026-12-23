@@ -22,3 +22,15 @@ export function threadOf(thread: ThreadMsg[] | undefined, request: string): Thre
   if (thread?.length) return thread;
   return request ? [{ id: "request", role: "user", kind: "request", text: request, at: 0 }] : [];
 }
+
+/** A message that was just sent and has not been answered yet: it is shown at once, before the backend has worked out what it is. */
+export interface Sending { text: string; intent?: string; fresh: boolean }
+
+/** What the screen says while the message is on its way: the label of the bubble and the status line under it. */
+export function sendingLines(s: Sending): { label: string; status: string } {
+  if (s.intent === "request" || (s.fresh && !s.intent)) return { label: "Request", status: "Received. Saving your request and starting the requirements phase…" };
+  if (s.intent === "feedback") return { label: "Feedback", status: "Received. Sending your feedback to the phase…" };
+  if (s.intent === "change") return { label: "Change request", status: "Received. Marking the phases that must be redone…" };
+  if (s.intent === "debug") return { label: "Debug", status: "Received. Starting the debugger…" };
+  return { label: "Sending", status: "Received. Working out whether this is feedback, a change request or an error to debug…" };
+}

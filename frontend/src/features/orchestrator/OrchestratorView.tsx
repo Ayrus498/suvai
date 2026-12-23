@@ -13,6 +13,7 @@ import type { OrchDocFile, OrchListing, OrchDocument, OrchRunDetail, OrchRunSumm
 import { useOrchSignals } from "../mascot/mood";
 import { ORCHESTRATOR_TITLE, pendingOf } from "./feed";
 import { OrchPrompt, type Intent } from "./OrchPrompt";
+import { sendingLines, type Sending } from "./promptUi";
 import { OrchSidebar } from "./OrchSidebar";
 import { RightPane, type PaneTab } from "./RightPane";
 import { StageCard } from "./StageCard";
@@ -183,15 +184,19 @@ export function OrchestratorView() {
   useEffect(() => { if (runningN) setSel(runningN); }, [runningN]);                           // follow the pipeline as it moves from stage to stage
   /** The one prompt box: the backend works out whether the message is a new request, feedback, a change request or an error to debug and handles it; a new request in a project that has one
    *  starts another pipeline, which is opened. */
+  const [sending, setSending] = useState<Sending | null>(null);                                  // shown at once: the message, and that it was received, before the backend has answered
   const submit = async (text: string, intent?: Intent): Promise<boolean> => {
     if (pid === null || !view) return false;
-    return act(async () => {
+    setSending({ text, intent, fresh: !view.request });
+    const ok = await act(async () => {
       const r = await oa.prompt(pid, text, stage?.n, intent);
       
       if (r.pipeline !== pl) { await loadListing(); setPl(r.pipeline); }
       if (r.intent === "request") setSel(1); else if (r.stage) setSel(r.stage);
       if (r.intent === "change") { const v = await orchApi(r.pipeline).view(pid); const first = v.stages.find((s) => s.status === "stale"); if (first) setSel(first.n); }
     });
+    setSending(null);
+    return ok;
   };
   const filesVersion = filesTick + (view?.stages.reduce((a, s) => a + s.chars + s.updated, 0) ?? 0);                 // (a stage that finishes writes files)
   useEffect(() => { if (pid === null) return; api.getPerms(pid).then((p) => setPermMode(p.mode)).catch(() => undefined); }, [pid, page]);
@@ -212,6 +217,9 @@ export function OrchestratorView() {
   }, [view?.stages]);
   const pipelineNode = view ? (
     <div className="space-y-3 p-3" data-testid="orch-monitor">
+      {sending && <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-xs" data-testid="orch-received-bar" role="status">
+        <Loader2 size={13} className="animate-spin text-accent" /><span className="min-w-0 flex-1">{sendingLines(sending).status}</span></div>}
+      {sending && !view.request && <div className="rounded-xl border border-accent/40 bg-surface p-3 text-xs" data-testid="orch-starting-card"><div className="flex items-center gap-2 text-sm font-medium"><Loader2 size={13} className="animate-spin text-accent" />{stageTitle(1)}</div><div className="mt-1 text-muted">Starting…</div></div>}
       {running && <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/5 px-3 py-2 text-xs" data-testid="orch-running-bar" role="status">
         <Loader2 size={13} className="animate-spin text-accent" /><span className="min-w-0 flex-1 truncate">{runningN ? `${stageTitle(runningN)} is running` : "Something is running in this pipeline"}</span>
         <Button size="sm" variant="outline" onClick={() => void stopRun()} data-testid="orch-stop" title="Stop what is running now. A phase you stop can be retried."><Square size={12} fill="currentColor" />Stop</Button></div>}
@@ -225,7 +233,7 @@ export function OrchestratorView() {
         <DeployPanel key={`deploy:${pid}:${pl}`} pid={pid} pipeline={pl} toast={toast} />
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ok/30 pt-3 text-xs text-muted"><Sparkles size={13} className="text-accent" />Keep what worked for next time:
           <Button size="sm" variant="outline" onClick={() => setSkillFromRun(true)} disabled={!view?.session_id} data-testid="orch-skill-from-run">Make a skill from this run</Button></div></div>}
-      {!view.request && <p className="text-xs text-muted" data-testid="orch-pipeline-empty">The phases appear here, and you follow them as they run, once you send a request.</p>}
+      {!view.request && !sending && <p className="text-xs text-muted" data-testid="orch-pipeline-empty">The phases appear here, and you follow them as they run, once you send a request.</p>}
     </div>) : null;
   /** The questions and permission requests of the running pipeline. In the Conversation layout they sit in the conversation division, just above the prompt box (they never move the pipeline); they scroll when there are many. */
   const skillsNode = <SkillsPanel project={view ? { id: view.project.id, path: view.project.path, name: view.project.name } : null} usedBy={usedBy} sessionId={view?.session_id ?? null} />;                                                // the skills the phases use: in the left panel and in the right pane
@@ -277,13 +285,13 @@ export function OrchestratorView() {
           </div>
         </header>
         {page === "pipeline" && layout === "board" && asksNode}
-        {page === "team" ? <TeamDashboard pid={pid} pipeline={pl} toast={toast} onOpenProject={(id, plid) => { setPid(id); setPl(plid); }} /> : page === "studio" ? <Studio onOpen={(id, plid, stage) => { setPid(id); setPl(plid); setPage("pipeline"); if (stage) setSel(stage); }} /> : layout === "board" && view?.request ? <div className="min-h-0 flex-1 overflow-hidden" data-testid="orch-stream">
+        {page === "team" ? <TeamDashboard pid={pid} pipeline={pl} toast={toast} pipe={{ running, stage: runningN ? stageTitle(runningN) : "A phase" }} onOpenProject={(id, plid) => { setPid(id); setPl(plid); }} /> : page === "studio" ? <Studio onOpen={(id, plid, stage) => { setPid(id); setPl(plid); setPage("pipeline"); if (stage) setSel(stage); }} /> : layout === "board" && view?.request ? <div className="min-h-0 flex-1 overflow-hidden" data-testid="orch-stream">
           <Board stages={view.stages} selected={sel} busy={busy} running={running} onSelect={(n) => { setSel(n); setTab("document"); }} onRun={(n) => { setSel(n); void run(n); }}
             onApprove={(n) => void act(async () => { if (pid !== null) await oa.approve(pid, n); })} onRefuse={(why) => toast(why, "error")} onStop={() => void stopRun()} /></div> :
         <div className="flex min-h-0 flex-1" data-testid="orch-center">
           <section className="flex min-w-0 flex-1 flex-col " aria-label="Conversation" data-testid="orch-conversation-division">
             <div className="min-h-0 flex-1 space-y-3 overflow-auto px-4 py-3" data-testid="orch-stream">
-              {view && pid !== null && <Conversation view={view} pid={pid} pipeline={pl} onExample={(text) => setPrefill((p) => ({ text, n: p.n + 1 }))} />}
+              {view && pid !== null && <Conversation view={view} pid={pid} pipeline={pl} sending={sending} onExample={(text) => setPrefill((p) => ({ text, n: p.n + 1 }))} />}
             </div>
             {asksNode}
             <OrchPrompt request={view?.request ?? ""} blocked={blockedReason} busy={busy} onSubmit={submit} prefill={prefill} />

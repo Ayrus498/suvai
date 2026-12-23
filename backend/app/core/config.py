@@ -27,7 +27,7 @@ COMMAND_TIMEOUT = int(os.environ.get("SUVAI_CMD_TIMEOUT", "120"))
 MAX_FILE_BYTES = 1_000_000
 MAX_OUTPUT_CHARS = 20_000
 
-VERSION = "0.2.1"
+VERSION = "3.0.0"
 FOUNDER = "Ayrus498"
 GITHUB_URL = "https://github.com/Ayrus498/suvai"
 WEBSITE_URL = "https://suvai-agent.web.app/"

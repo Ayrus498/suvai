@@ -19,8 +19,26 @@
 Pick a project folder, pick a local model, describe what you want. Suvai Agent reads, creates, edits and runs code in
 your folder, and every write or command passes through a permission engine you control. Nothing leaves your machine.
 
-> **Status: Phase 1 (single agent).** Working on Ubuntu/Debian as an installable `.deb`. See
+> **Version 3.0.0: single agent, staged Orchestrator and a multi-agent Team.** Working on Ubuntu/Debian as an
+> installable `.deb`. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for what is new and
 > [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for exactly what is verified and what is not.
+
+## New in 3.0.0
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/orch-01-sent.png" alt="The Orchestrator shows your message at once, with a Received line and the Requirements phase starting"><br><sub><b>It answers at once.</b> Your message appears the moment you send it, with what happens next; the first phase shows as starting.</sub></td>
+    <td width="50%"><img src="docs/screenshots/orch-03-permission.png" alt="A permission question in the Orchestrator while Chef Su shows a yellow Allow permission bubble"><br><sub><b>Permission questions.</b> A write or command waits for you; Chef Su shows a yellow ! so you do not miss it.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/team-01-dashboard.png" alt="The Team page with a four-task plan, a status panel, progress and the order of work"><br><sub><b>Team.</b> A plan of tasks for specialist agents, run linear, parallel or hybrid, with a status line saying what the team is doing or waiting for.</sub></td>
+    <td width="50%"><img src="docs/screenshots/team-02-review-loop.png" alt="A task sent back by the reviewer with two issues, fix round 1"><br><sub><b>Review and fix loop.</b> A second model reads each finished task; its issues go back to the same agent on the same branch.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/mascot-01-chef-su.png" alt="Chef Su, the helper robot, idle, thinking, cooking and asking for permission"><br><sub><b>Chef Su.</b> The helper robot: it walks, cooks while an agent works and asks when it needs you. Drag it anywhere; hide it in Settings.</sub></td>
+    <td width="50%"><img src="docs/screenshots/usage-01-window.png" alt="The Token usage window: tokens, time to first token, speed, context in use and charts per response"><br><sub><b>Token usage.</b> Tokens, time to first token, speed and context use per response, live, for chat and Orchestrator runs.</sub></td>
+  </tr>
+</table>
 
 ## Screenshots
 
@@ -56,7 +74,7 @@ your folder, and every write or command passes through a permission engine you c
 
 More screens and every command: [docs/COMMANDS.md](docs/COMMANDS.md).
 
-*All screenshots are taken from the installed Suvai Agent 0.2.1 on a demo project, with real local models (`qwen3-coder:30b` for the mission and the terminal agent run, `qwen2.5-coder:7b` for the rest). The desktop screens are the app's own interface; the terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
+*The "New in 3.0.0" pictures come from Suvai Agent 3.0.0 on demo projects: the Orchestrator and Token usage screens are a real run with `qwen2.5-coder:7b`; the Team page shows a prepared demo plan (tasks in different states) so every state is visible at once; the Chef Su picture is drawn from the robot's own artwork. The other screenshots were taken from the installed Suvai Agent 0.2.1 on a demo project, with real local models (`qwen3-coder:30b` for the mission and the terminal agent run, `qwen2.5-coder:7b` for the rest). The desktop screens are the app's own interface; the terminal screenshots are the real `suvai --cli` screen captured through a pseudo-terminal and drawn in a window frame.*
 
 ## Features
 
@@ -327,6 +345,10 @@ project's real test runner). You approve or edit each document before the next s
 run adds a line to `runs.log` there. A stage stops, with the reason shown, on a denied permission, the step cap, a loop or an error, and after three failures in a row until you reset it.
 A change request is recorded in `docs/CHANGELOG.md` and marks the stages it touches as needing to be redone and approved again. Code: `backend/app/orchestrator/`,
 `api/routes/orchestrator/`, `frontend/src/features/orchestrator/`. This is the product feature; `docs/agentic/` describes how Suvai itself is built.
+
+**Team (multi-agent)**: the Team page (and `/team` in the terminal) splits a request into a plan of tasks for specialist agents (frontend, backend, database, testing, architecture, review) and runs it **linear**, **parallel** or **hybrid**. Every task is a child pipeline in its own git worktree and branch with a write-set lock, under the same permission engine and sandbox; a second model reviews each finished task and sends what it finds back to the same agent (up to 2 rounds); you approve the merge. Tasks start only when their model fits the free VRAM/RAM, and tokens and time are shown per task. See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+
+**Chef Su** is the helper robot: it walks along the window, runs with a pot while an agent works, thinks in emoji while a model loads and shows a yellow ! when a permission question waits. Drag it anywhere (it stays where you drop it), double-click to let it walk again, hide it in Settings.
 
 **Documents for Obsidian.** Every pipeline document is written in Obsidian's Markdown: YAML properties (title, tags, stage, project, dates), `[[wikilinks]]` between the documents (by their path from `docs/`, so pipelines do not clash), callouts for assumptions, risks and decisions, and Mermaid diagrams. Suvai Agent adds what the model leaves out and keeps an `index.md` note (the request, a table of the phases with links and status, a status-coloured Mermaid map). The Document tab's **Open in Obsidian** button opens the `docs/` folder as a vault (or the document you picked); the first time, `docs/.obsidian/app.json` is written so links use full paths, and an existing one is never changed. Obsidian itself is not needed for the documents to read well as plain Markdown.
 

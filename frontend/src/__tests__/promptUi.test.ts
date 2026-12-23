@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { looksLikeError, messageLabel, threadOf } from "../features/orchestrator/promptUi";
+import { looksLikeError, messageLabel, sendingLines, threadOf } from "../features/orchestrator/promptUi";
 import type { ThreadMsg } from "../services/types";
 
 const msg = (o: Partial<ThreadMsg>): ThreadMsg => ({ id: "a", role: "user", kind: "request", text: "x", at: 1, ...o });
@@ -30,5 +30,14 @@ describe("the conversation", () => {
     expect(threadOf([msg({ id: "1" })], "r").map((m) => m.id)).toEqual(["1"]);
     expect(threadOf(undefined, "build a thing")[0]).toMatchObject({ kind: "request", text: "build a thing", role: "user" });
     expect(threadOf([], "")).toEqual([]);
+  });
+});
+
+describe("a message that was just sent", () => {
+  it("says it was received, and what happens next", () => {
+    expect(sendingLines({ text: "x", fresh: true }).status).toMatch(/starting the requirements phase/);
+    expect(sendingLines({ text: "x", fresh: false }).label).toBe("Sending");
+    expect(sendingLines({ text: "x", fresh: false }).status).toMatch(/Received/);
+    expect(sendingLines({ text: "x", intent: "debug", fresh: false }).label).toBe("Debug");
   });
 });

@@ -34,7 +34,7 @@ function MascotToggle() {
   return (
     <label className="flex cursor-pointer items-start gap-2 rounded-md border border-border bg-surface-2/50 p-3 text-xs" data-testid="mascot-toggle">
       <input type="checkbox" className="mt-0.5 accent-[#f5a524]" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-      <span><span className="block font-medium">Helper robot</span><span className="text-muted">A small chef robot that runs about while work is in progress and shows a yellow ! when it needs your permission. Turn it off if you do not want it.</span></span>
+      <span><span className="block font-medium">Chef Su, the helper robot</span><span className="text-muted">A small chef robot that runs about while work is in progress and shows a yellow ! when it needs your permission. Turn it off if you do not want it.</span></span>
     </label>);
 }
 

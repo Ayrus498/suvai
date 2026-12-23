@@ -5,7 +5,7 @@ import { orchApi } from "../../services/api";
 import type { DebugEntry, DebugView, OrchView, ThreadMsg } from "../../services/types";
 import { OrchIntro } from "./OrchIntro";
 import { outcomeLine, STATUS_TEXT } from "./debugUi";
-import { messageLabel, threadOf } from "./promptUi";
+import { messageLabel, sendingLines, threadOf, type Sending } from "./promptUi";
 import { stageTitle } from "./phaseUi";
 
 /** What the debugger did for one report: its report, the files it changed and the tests, or (while it works) its latest steps. */
@@ -27,7 +27,7 @@ function DebugResult({ entry, steps }: { entry: DebugEntry; steps: DebugView["st
 
 /** The conversation beside the pipeline: what you sent (the request, feedback for a stage, a change request, a debug report) and what came back (a stage is ready, an approval, what the debugger
  *  found and changed). The pipeline itself is monitored on the right. */
-export function Conversation({ view, pid, pipeline, onExample }: { view: OrchView; pid: number; pipeline: string; onExample(text: string): void }) {
+export function Conversation({ view, pid, pipeline, onExample, sending }: { view: OrchView; pid: number; pipeline: string; onExample(text: string): void; sending?: Sending | null }) {
   const msgs = threadOf(view.thread, view.request);
   const [dbg, setDbg] = useState<DebugView | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -36,12 +36,12 @@ export function Conversation({ view, pid, pipeline, onExample }: { view: OrchVie
   const lastId = msgs.at(-1)?.id;
   useEffect(() => { if (wantsDebug) void load(); }, [wantsDebug, lastId, load]);
   useEffect(() => { if (!dbg?.running) return; const t = setInterval(() => void load(), 1500); return () => clearInterval(t); }, [dbg?.running, load]);
-  useEffect(() => { bottom.current?.scrollIntoView({ block: "end" }); }, [lastId, dbg?.steps.length, dbg?.running]);
+  useEffect(() => { bottom.current?.scrollIntoView({ block: "end" }); }, [lastId, dbg?.steps.length, dbg?.running, sending?.text]);
   const entry = (ref?: string) => dbg?.entries.find((e) => e.id === ref);
   const stageName = (n: number) => view.stages.find((s) => s.n === n)?.name ?? stageTitle(n);
   const answered = new Set(msgs.filter((m) => m.role === "system" && m.kind === "debug").map((m) => m.ref));
   const live = dbg?.entries.find((e) => e.status === "running" && !answered.has(e.id));
-  if (!msgs.length) return <OrchIntro project={view.project.name} onExample={onExample} />;
+  if (!msgs.length && !sending) return <OrchIntro project={view.project.name} onExample={onExample} />;
   return (
     <div className="space-y-3" data-testid="orch-conversation">
       {msgs.map((m: ThreadMsg) => m.role === "user" ? (
@@ -61,6 +61,11 @@ export function Conversation({ view, pid, pipeline, onExample }: { view: OrchVie
         </div>))}
       {live && <div className="max-w-[92%] rounded-xl border border-accent/40 bg-surface px-3 py-2 text-xs" data-testid="orch-system-message" data-kind="debug-live">
         <div className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-accent"><Bug size={10} />Debugger</div><DebugResult entry={live} steps={dbg?.steps ?? []} /></div>}
+      {sending && <>
+        <div className="ml-auto max-w-[88%]" data-testid="orch-sending-bubble">
+          <div className="mb-0.5 flex items-center justify-end gap-1 text-[10px] font-medium uppercase tracking-wide text-muted">{sendingLines(sending).label}</div>
+          <div className="whitespace-pre-wrap rounded-2xl rounded-br-sm bg-surface-2 px-4 py-2 text-sm">{sending.text}</div></div>
+        <div className="flex max-w-[92%] items-start gap-1.5 text-xs text-muted" role="status" data-testid="orch-sending-status"><Loader2 size={12} className="mt-0.5 shrink-0 animate-spin text-accent" /><span>{sendingLines(sending).status}</span></div></>}
       <div ref={bottom} />
     </div>
   );

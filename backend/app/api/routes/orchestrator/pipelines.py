@@ -129,11 +129,13 @@ def mount(r, o) -> None:
             return said, "command", body
         statuses = {s.n: state["stages"][str(s.n)]["status"] for s in STAGES}
         has = bool(state.get("request"))
+        if not has:
+            return "request", "rules", body                                                  # nothing exists yet: whatever it is, it is the request (no model call, so it starts at once)
         try:
             models = await ctx.ollama.list_models()
             model = intents.pick_model(models, db.get_setting("intent_model") or "")
             if model:
-                reply = await asyncio.wait_for(ctx.ollama.chat_once(model, intents.messages(body, has, statuses, {s.n: s.name for s in STAGES}), 2048, {"temperature": 0}, False), 60)
+                reply = await asyncio.wait_for(ctx.ollama.chat_once(model, intents.messages(body, has, statuses, {s.n: s.name for s in STAGES}), 2048, {"temperature": 0}, False), 15)           # (a slow answer: the rules decide)
                 got = intents.parse(reply)
                 if got:
                     if got == "feedback" and not any(v in ("review", "failed", "running") for v in statuses.values()):

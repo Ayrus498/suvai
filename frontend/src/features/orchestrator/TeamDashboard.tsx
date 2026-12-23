@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils";
 import { api, orchApi } from "../../services/api";
 import type { TeamDraft, TeamLog, TeamPlan, TeamResources, TeamSession, TeamTask } from "../../services/types";
 import { useOrchSignals } from "../mascot/mood";
-import { canCancel, canRetry, controls, gb, secs, TEAM_TONE, tokens, waitingLine } from "./team";
+import { canCancel, canRetry, controls, gb, secs, TEAM_TONE, teamStatus, tokens, waitingLine } from "./team";
 
 type Toast = (text: string, level?: "info" | "error" | "success") => void;
 const MODE_HELP = { linear: "One task at a time, in order.", parallel: "Independent tasks together (no dependencies).", hybrid: "Tasks start when what they need is done; independent ones run together." } as const;
@@ -48,7 +48,7 @@ function TaskRow({ t, usage, byId, log, open, onToggle, onRetry, onCancel }: {
 
 /** The Orchestrator's team dashboard: the multi-agent plan, who works on what, dependencies, reviews, the computer's memory, tokens and time, with the controls to start, pause, resume, cancel and retry.
  *  The plan is the same one the terminal's /team shows (it lives in the project's .suvai folder). */
-export function TeamDashboard({ pid, pipeline, toast, onOpenProject }: { pid: number | null; pipeline: string; toast: Toast; onOpenProject(id: number, pipeline: string): void }) {
+export function TeamDashboard({ pid, pipeline, toast, onOpenProject, pipe }: { pid: number | null; pipeline: string; toast: Toast; onOpenProject(id: number, pipeline: string): void; pipe: { running: boolean; stage: string } }) {
   const oa = useMemo(() => orchApi(pipeline), [pipeline]);
   const [plan, setPlan] = useState<TeamPlan | null>(null);
   const [res, setRes] = useState<TeamResources | null>(null);
@@ -63,13 +63,13 @@ export function TeamDashboard({ pid, pipeline, toast, onOpenProject }: { pid: nu
 
   const refresh = useCallback(async () => {
     if (pid === null) return;
-    try {
-      const [p, r, s] = await Promise.all([oa.team(pid), oa.teamResources(pid), api.teamSessions()]);
-      setPlan(p); setRes(r); setSessions(s.sessions);
-      const q = await oa.teamAsks(pid).catch(() => ({ asks: [] }));                       // what the tasks' agents wait on (they run in their own pipelines)
-      setAsks(q.asks);
-      if (p.tasks.length) { setMode((m) => (p.started || p.tasks.length ? p.mode : m)); setConc(p.max_concurrent); }
-    } catch { /* the backend may be restarting: the next poll tries again */ }
+    const keep = <T,>(f: Promise<T>, set: (v: T) => void) => f.then(set).catch(() => undefined);        // each part shows as soon as it arrives (the backend may be busy or restarting: the next poll tries again)
+    await Promise.all([
+      keep(oa.team(pid), (p) => { setPlan(p); if (p.tasks.length) { setMode(p.mode); setConc(p.max_concurrent); } }),
+      keep(oa.teamResources(pid), setRes),
+      keep(api.teamSessions(), (s) => setSessions(s.sessions)),
+      keep(oa.teamAsks(pid), (q) => setAsks(q.asks)),                                                  // what the tasks' agents wait on (they run in their own pipelines)
+    ]);
   }, [pid, oa]);
   useEffect(() => { void refresh(); const t = setInterval(() => void refresh(), 3000); return () => clearInterval(t); }, [refresh]);
   useEffect(() => { if (pid !== null && open) void oa.teamLog(pid, open).then((l) => setLogs((x) => ({ ...x, [open]: l }))).catch(() => undefined); }, [pid, open, oa, plan?.tasks]);
@@ -87,6 +87,13 @@ export function TeamDashboard({ pid, pipeline, toast, onOpenProject }: { pid: nu
 
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-auto p-4" data-testid="team-dashboard">
+      {(() => {
+        const st = teamStatus({ plan, asks: asks.length, pipeline: pipe, usage: use });
+        const tone = { busy: "border-accent/40 bg-accent/5", wait: "border-warn/50 bg-warn/5", ok: "border-ok/40 bg-ok/5", bad: "border-danger/40 bg-danger/5", idle: "border-border bg-surface" }[st.tone];
+        return <section className={cn("rounded-xl border p-3 text-xs", tone)} role="status" aria-live="polite" data-testid="team-status" data-tone={st.tone}>
+          <div className="flex items-center gap-2 text-sm font-medium">{st.tone === "busy" ? <Loader2 size={14} className="animate-spin text-accent" /> : st.tone === "wait" ? <span aria-hidden>⏳</span> : null}<span data-testid="team-status-headline">{st.headline}</span></div>
+          {st.lines.length > 0 && <ul className="mt-1 space-y-0.5 pl-6 text-muted" data-testid="team-status-lines">{st.lines.slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>}</section>;
+      })()}
       <section className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3">
         <Users size={16} className="text-accent" /><h2 className="text-sm font-semibold">Team plan</h2>
         <div role="radiogroup" aria-label="Execution mode" className="ml-2 flex rounded-md border border-border p-0.5">

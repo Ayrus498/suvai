@@ -48,7 +48,7 @@ body { background: var(--color-background); color: var(--color-foreground); font
 @media (prefers-reduced-motion: reduce) { .orch-indeterminate > span { animation: none; width: 100%; opacity: 0.4; } }
 
 /* The helper robot (features/mascot): it walks across the bottom of the window; its pace and pose follow what the agent is doing. */
-.suvai-bot { position: absolute; bottom: 0; left: 40px; }
+.suvai-bot { position: absolute; }
 .suvai-body { animation: suvai-bob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .suvai-bot-cooking .suvai-body { animation: suvai-bounce .35s ease-in-out infinite; }
 .suvai-bot-asking .suvai-body { animation: suvai-hopping .7s ease-in-out infinite; }
@@ -57,7 +57,7 @@ body { background: var(--color-background); color: var(--color-foreground); font
 .suvai-eyes { animation: suvai-blink 4s infinite; transform-origin: 32px 29px; }
 .suvai-bang { animation: suvai-hopping .7s ease-in-out infinite; display: inline-block; }
 .suvai-stir { animation: suvai-stirring .5s ease-in-out infinite alternate; }
-.suvai-pot { animation: suvai-shake .5s ease-in-out infinite alternate; transform-origin: 52px 30px; }
+.suvai-pot { animation: suvai-shake .5s ease-in-out infinite alternate; transform-origin: 50px 30px; }
 .suvai-walking .suvai-leg { animation: suvai-stride .42s ease-in-out infinite alternate; }
 .suvai-walking .suvai-leg-b { animation-direction: alternate-reverse; }
 .suvai-bot-cooking.suvai-walking .suvai-leg { animation-duration: .22s; }
@@ -74,7 +74,3 @@ body { background: var(--color-background); color: var(--color-foreground); font
 @keyframes suvai-stride { from { transform: rotate(-28deg) translateY(0); } to { transform: rotate(28deg) translateY(-2px); } }
 @keyframes suvai-waddle { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(2deg); } }
 @keyframes suvai-steam { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .9; } 100% { transform: translateY(-6px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .suvai-bot, .suvai-body, .suvai-eyes, .suvai-bang, .suvai-stir, .suvai-leg, .suvai-steam, .suvai-pot, .suvai-hop { animation: none !important; }
-  .suvai-bot { left: calc(100% - 96px) !important; }
-}

@@ -1,8 +1,16 @@
 # Suvai Agent release notes
 
-## 0.2.2: UNRELEASED, project memory, rolling summary, command menu, model benchmarks (2026-11-23)
+## 3.0.0: multi-agent Team, Chef Su, an Orchestrator that answers at once (2026-12-23)
 
 ### New
+- **Multi-agent Team.** The Orchestrator can split one request into a plan of tasks for specialist agents (frontend, backend, database, testing, architecture, review, general) and run it **linear** (one at a time), **parallel** (independent tasks together) or **hybrid** (dependency order, independent tasks together). Every task is a child pipeline, so the git worktrees, branches, write-set locks, permission engine, sandbox and the owner-approved merge all apply. Draft a plan with the planning model, edit it, then Start. Details: [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+- **Review and fix loop.** When a task ends, its own tests are read first; if they pass, a second model (a different installed model when there is one) reads the diff and says approve or changes. Feedback goes back to the same agent on the same branch for up to 2 rounds (setting: 0 to 5), then the task waits for you to retry or reassign it. A merge conflict between finished tasks is found early and told to you before the merge.
+- **Resource-aware queue.** A task starts only when its model fits the free VRAM (or RAM without a GPU); a model that is already loaded is shared. Otherwise it waits with the reason ("waiting for memory..."). A limit on simultaneous model requests is available. Tokens, model calls and time are shown per task.
+- **Team page and `/team`.** A dashboard with the task cards, the order of work, progress, tokens and time, the computer's memory, past sessions and the controls Start, Pause, Resume, Cancel (a task or the plan), Retry and Reassign. The terminal has the same through `/team plan|start|pause|resume|cancel|retry|log|resources`. The page always says what the team is doing or waiting for (reading the plan, a task loading its model, reviewing, fixing, waiting for memory, waiting for you), and the permission questions of the task agents are listed there to answer; before, a task could wait for ever for an answer nobody could see.
+- **Chef Su, the helper robot.** A small chef robot that walks a random path along the window, runs with a pot and a spoon while an agent works, thinks in emoji while a model loads, and shows a yellow ! "Allow permission?" when it needs you. Drag it anywhere and it stays where you drop it; double-click and it walks again. Hide it from the small x or in Settings.
+- **The Orchestrator answers at once.** Your message appears in the conversation the moment you send it, with a "Received" line saying what happens next and a "Starting" card for the first phase. On a project with no request yet the message is the request and no model is asked what it is; for later messages the intent model gets 15 seconds (it was 60) before simple rules decide.
+- **Ten new Orchestrator skills** (software and system specification, architecture, detailed design, implementation, test planning, working with context, C, Go and Rust projects), forced per phase.
+- **Ollama updates with your approval.** `/ollama-update` and an update dialog with a real progress bar; a Settings tile on the start page; models that only run on macOS (MLX) cannot be downloaded on Linux and say why; a project with a static page and `tests/test_*.py` is launched as a page, not as a program.
 - **Zeus-Agent is now Suvai Agent, with a new logo.** "Suvai" is Tamil for taste. The mark is a saffron bowl with three curls of steam (app icon, window, start page, sidebars, favicon, terminal welcome screen; made by `packaging/gen_logo.py`). The command is `suvai` (`suvai --cli`), the package `suvai`, the project folder `.suvai/`, the tool's home `~/.suvai`, the data folder `~/.local/share/suvai` and the environment variables `SUVAI_*`. Nothing is lost on upgrade: old `ZEUS_*` variables are still read, and `~/.zeus`, `~/.local/share/zeus` and every project's `.zeus` folder are moved to the new names the first time Suvai Agent runs (never merged or overwritten; the package's post-install step does it for every user). The old `zeus` package is not replaced automatically: start Suvai Agent once, then remove `zeus`. The GitHub repository is now `Ayrus498/suvai`; the website is now https://suvai-agent.web.app (the old `zeus-agent.web.app` address is switched off).
 - **The test command is found in a Makefile.** A project with a `test` or `check` target in its Makefile (C, C++ and others) now gets `make test` / `make check` as its test command instead of stopping at "No way to run the tests was found".
 - **Dependency security.** The DOMPurify pin that Monaco bundles moved to 3.5.1 (`npm audit`: 0 vulnerabilities).
@@ -98,6 +106,14 @@
 - **Choosing a model with no project open did nothing.** On a fresh install or right after a reset, picking a model in the dropdown was silently ignored. The choice is now remembered for your first conversation, the dropdown shows it, and a message says so; a new conversation without a project explains that a project is needed.
 - Links to Hugging Face, FreeLLMArena and the Suvai Agent project now open in your browser; only Ollama links did before ("Could not open the browser").
 
+
+### Download and upgrade
+`suvai_3.0.0_amd64.deb` (about 176 MiB, Ubuntu/Debian amd64)  
+SHA-256: `d899e60ba88fec26b29aca9a5203c7dfbcb54f42b25697b4092852618ebf64e1`
+```bash
+sudo apt install --reinstall ./suvai_3.0.0_amd64.deb
+```
+Your projects, conversations and settings are kept.
 
 ## 0.2.1: Suvai Agent name, Ollama library in the Models window, detached launch and scrolling (2026-11-23)
 
